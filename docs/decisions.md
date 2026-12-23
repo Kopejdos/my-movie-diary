@@ -381,8 +381,12 @@ Nejdřív se uklidí a rozšíří to, co už na webu je (V3.0), a teprve podle 
 | 47e | V4.4.5 | Coming soon: hledání a filtr ✅ | na stránce Coming soon **hledání** (název, rok, kolekce) a **filtr** jako na přehledu (druh kolekce, žánr) + **jen můj watchlist**; balíčky umí **přidat filmy do existujících kolekcí** (`addFilms`) – 14 chystaných a letos vydaných filmů do kolekcí z V4.4.x |
 | 47f | V4.4.6 | Optimalizace rozhraní a rozšíření admin týmu ✅ | **detail filmu** (klik na plakát / název – větší plakát, popis v jazyce aplikace, kolekce, **trailer na YouTube**, TMDB); český film česky (**původní název v původním jazyce**); **admin tým** – vlastník a další správci, **deník správců** (záložka Activity), **návod pro správce** (`docs/admin-guide.md`); přesnější import (hledání podle přesného názvu ±1 rok) a **opravy 19 špatně spárovaných filmů** (`fix` v balíčcích), filmy do správné skupiny (`addFilms` podle roku), import bez dvojí synchronizace seedu; Bud Spencer & Terence Hill sólo, Short Circuit, Hřbitov zvířátek |
 | 47f.1 | V4.4.6.1 | Agenti ✅ | správci se v rozhraní jmenují **agenti** (`Agent_A`, `Agent_F`); **vyhrazená slova** v nickách (*admin*, *agent*, *staff*…) – běžný uživatel ne, agent ano, urážky nikdo; vyhrazená slova se nekontrolují v názvech seznamů; přepínání v záložce Nicknames |
-| 48 | V4.5 | Wrapped | rok v kostce – **poprvé za rok 2027** (prosinec 2027): nováček si na začátku doplní stovky filmů, první celý rok dat bude 2027; filmy „Seen before“ se nepočítají |
-| 49 | V4.6 | Optimalizace před seriály | úklid a výkon s velkým katalogem (načítání, hledání, import), **katalog v mezipaměti prohlížeče** pro opakované návštěvy – připravit půdu pro kapitolu V5 |
+| 48 | V4.5 | Stránka filmu | každý film má **vlastní stránku** `#/film/<id>` (z okna detailu z V4.4.6): zhlédnutí s daty, +1 / −1, *Seen before*, watchlist, hodnocení, popis, **herci a štáb** z TMDB, žánry, země, trailer, **kolekce, ve kterých film je**; hledání filmu vede na jeho stránku; inspirace rozložením ČSFD, data jen z TMDB |
+| 49 | V4.6 | Samostatné filmy a automatické řazení | film nemusí být v kolekci (schválený požadavek *No collection* – dnes jen v hledání – dostane stránku a je vidět všude); **nový film se sám zařadí** do kolekcí svého režiséra, herců a studia (režisér rovnou, herec a studio jako návrh pro agenty); typ kolekce **Actors**; první vlna samostatných filmů z požadavků |
+| 50 | V4.7 | Dýško | dobrovolný příspěvek na provoz přes externí odkaz (Ko-fi / Buy Me a Coffee / GitHub Sponsors) – **nic neodemyká**, žádné platby na webu, nikde se neukazuje, kdo přispěl |
+| 51 | V4.8 | Optimalizace před seriály | úklid a výkon s velkým katalogem (načítání, hledání, import), **katalog v mezipaměti prohlížeče** pro opakované návštěvy – připravit půdu pro kapitolu V5 (dřív V4.6) |
+| 52 | V4.9 | Wrapped | rok v kostce – **poprvé za rok 2027** (vydat nejpozději v prosinci 2027): první celý rok dat bude 2027; filmy „Seen before“ se nepočítají (dřív V4.5) |
+| 53 | V5.0 | Nové jméno a doména | univerzální název pro filmy, seriály i knihy, **jedna vlastní doména**, přejmenování všude (repozitář, web, PWA, Google přihlášení, e-maily, Supabase, Turnstile, složky) |
 
 #### V4.3 – velké doplnění filmů (plán 9. 11. 2026)
 **Cíl:** z dnešních **1 264 filmů na 2 000**, pak dál po 500 (2 500, 3 000…). Rozděleno na **osm částí** (od 18. 11.; od 14. 11. šest) –
@@ -511,8 +515,78 @@ kde to jde; každá část je hotová a vydaná zvlášť.
   komunitních seznamů a v hlavičce; přiděluje a odebírá jen admin (karta *Users* v admin panelu), uživatel
   si ho sám nastavit nemůže. Ukládá se obecně (odznaky uživatele), aby šly později přidat další.
 
+#### V4.5–V5.0 – stránka filmu, samostatné filmy, nové jméno (plán 23. 12. 2026)
+Podněty od uživatelů a agentů: web je postavený na kolekcích, takže film mimo kolekci nemá kde být a deník
+filmů je nepřehledný; chybí jednotlivé filmy (hlavně menší a nezávislé); kolekce podle herců; časem seriály
+a knihy. Pořadí: nejdřív stránka filmu (na ní stojí všechno další), pak samostatné filmy, pak drobnosti
+a výkon, nakonec nové jméno před seriály.
+
+**V4.5 – Stránka filmu**
+- Adresa `#/film/<tmdb_id>`; okno detailu z V4.4.6 zůstane jako rychlý náhled s odkazem *Celá stránka*.
+- Nahoře záběr z filmu, plakát, název (přeložený i původní), rok, délka, žánry, země, režie.
+- **Můj film:** počet zhlédnutí a jejich data (přidat / odebrat, datum), *Seen before*, watchlist, hodnocení,
+  průměr uživatelů MMD.
+- **Popis** v jazyce aplikace, **trailer**, **herci** (hlavní role s fotkami, *Zobrazit vše*) a **štáb**
+  (režie, scénář, hudba, kamera) – z TMDB `credits`, uložené v databázi (načtou se při prvním otevření, jako trailer).
+- **Kolekce, ve kterých film je** (dole), odkaz na kolekci režiséra / herce, pokud existuje.
+- Hledání: klik na film vede na jeho stránku (ne do kolekce); odkazy na film z kolekcí, watchlistu, Coming
+  soon, profilu a seznamů.
+- ČSFD jen jako inspirace rozložení – texty, hodnocení ani fotky z ČSFD se nepřebírají (autorská práva),
+  data jsou z TMDB s uvedením zdroje.
+
+**V4.6 – Samostatné filmy a automatické řazení**
+- **Film bez kolekce** je plnohodnotný: má stránku, je vidět i mimo hledání (watchlist, profil, statistiky,
+  Coming soon). Schválený požadavek s volbou *No collection* takový film vytvoří už dnes, web ho ale ukáže
+  jen v hledání (štítek *Other movie*, od V3.5.1).
+- **Automatické řazení do kolekcí osob a studií:** kolekce typu Director / Actors / Studio si pamatuje svůj
+  zdroj v TMDB (osoba + role, nebo společnost; nové sloupce u `universes`, stavitel z V4.3.2 je vyplní sám,
+  u stávajících ~120 kolekcí se doplní jednorázovým skriptem s kontrolou). Když film přibude do MMD
+  (požadavek, admin panel, balíček), server přečte jeho `credits` a produkční společnosti a:
+  - **režisér** → film se rovnou přidá do kolekce režiséra, do správné dekády podle roku;
+  - **herec** (jen hlavní role) a **studio** → návrh v admin panelu (*New movies for your collections*,
+    jako dnešní *New movies in your series*) s jedním kliknutím *Add*, protože vedlejší role, cameo
+    a distributoři by kolekce zaplevelili; u kolekce půjde přepnout na „přidávat rovnou“.
+  - Série, žánrové výběry a cesty zůstávají ruční (jsou to výběry, ne úplné seznamy). Kategorie patří
+    kolekcím, ne filmům – film sám dostane jen žánry z TMDB na své stránce.
+  - Změny z aplikace se propíšou do seedu jako dnes (`sync-seed`).
+- Typ kolekce **Actors** (záložka na přehledu, achievement) – stavitel umí osobu s rolí *Acting* už od V4.3.2.
+- **První vlna samostatných filmů:** čekající požadavky uživatelů (i menší a nezávislé filmy – podmínkou je
+  jen záznam na TMDB), nevydané filmy rovnou do Coming soon.
+
+**V4.7 – Dýško**
+- Odkaz *Support the site* v patičce a v Settings na externí službu; text „příspěvek na provoz (doména,
+  server)“. Nic neodemyká – ani funkce, ani vzhled, ani odznak; nikde se neukazuje, kdo přispěl.
+- Žádné platby ani platební údaje na webu; doplnit zásady ochrany soukromí; ověřit daňovou stránku darů.
+
+**V5.0 – Nové jméno a doména**
+- Univerzální název (filmy, seriály, knihy) s **jednou doménou**, sekce jako podstránky – ne tři domény
+  pro *movie / series / book diary*. Před koupí ověřit doménu, ochrannou známku a obchody s aplikacemi.
+- Přejmenovat: repozitář na GitHubu (staré odkazy přesměruje sám), vlastní doména na Pages, Supabase Auth
+  (Site URL, adresy pro přesměrování), Google přihlášení (povolené adresy, název na obrazovce souhlasu),
+  Turnstile (povolené domény), odesílatel a šablony e-mailů, PWA (název, ikony), service worker, klíče
+  v `localStorage`, dokumentace, složky v PC. Projekt v Supabase jde jen přejmenovat, adresa API zůstane.
+- Na nové doméně se všichni jednou znovu přihlásí (přihlášení je vázané na adresu webu); data účtů zůstanou.
+
 **Kapitola V5.x – seriály** (jen seriály): TMDB má seriály, řady i epizody se stejným klíčem; sledování po epizodách,
-řady jako skupiny, běžící seriály „čeká na novou řadu“.
+řady jako skupiny, běžící seriály „čeká na novou řadu“. Nápady: Reacher (seriál i filmy).
+
+**Kapitola V6 – knihy (nápad):** jiný zdroj dat (TMDB knihy nemá – např. Open Library), vlastní datový model;
+až po seriálech.
+
+#### Rozhodnutí k plánu (23. 12. 2026)
+- **Stránka filmu před vším ostatním** – samostatné filmy, automatické řazení i hledání potřebují místo,
+  kde film „bydlí“, když není v kolekci.
+- **Režisér automaticky, herec a studio jako návrh** – režie je jednoznačná, u herců a studií by se do
+  kolekcí dostávaly vedlejší role, cameo a distributoři.
+- **Žánrové výběry a série zůstávají ruční** – výběr 15 nejlepších není „všechno s žánrem horor“.
+- **Dýško jako externí odkaz** – žádné platby v kódu a žádné výhody, aby nikdo neměl pocit, že bez
+  příspěvku dostává horší web.
+- **Wrapped až jako V4.9** – poprvé poběží v prosinci 2027, nespěchá; dřív přijde to, co lidé chtějí teď.
+- **Jedno jméno a jedna doména, až před seriály** – přejmenování se dělá jednou; s doménou a před novou
+  sekcí, aby se adresy neměnily dvakrát.
+- **Seriály před knihami** – seriály stojí na stejném zdroji (TMDB) a na stejném modelu sledování.
+- **Další práce v Claude Code** – předávací soubor `HANDOFF.md` (stav a další krok) a trvalá pravidla
+  v `CLAUDE.md`; oba bez hesel a klíčů (repozitář je veřejný).
 
 **Později / nápady:** export / import; nastavení uložené k účtu (stejný vzhled na všech zařízeních).
 

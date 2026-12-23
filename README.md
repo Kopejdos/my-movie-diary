@@ -10,7 +10,7 @@ Instead of a simple checkbox, every viewing is logged, so you can see how many t
 
 ## Features
 
-- 420 collections, curated paths and about 4,000 movies from TMDB – MCU, Star Wars, James Bond, Mission: Impossible, Marvel, DC, Warner Bros., Lucasfilm, Disney, Pixar, DreamWorks, Illumination, Studio Ghibli, horror series, hand-picked horror genres and themed picks (Time Travel, Heist, Christmas…), each with its own color and banner
+- Over 420 collections, curated paths and over 4,000 movies from TMDB – MCU, Star Wars, James Bond, Mission: Impossible, Marvel, DC, Warner Bros., Lucasfilm, Disney, Pixar, DreamWorks, Illumination, Studio Ghibli, horror series, hand-picked horror genres and themed picks (Time Travel, Heist, Christmas…), each with its own color and banner
 - Two-level filter: collection type (series, studios, genre picks, paths), then genre (Superhero, Sci-fi, Fantasy, Animation, Horror…); collections sorted A–Z, by recently added or by your progress; view a collection by release, in story order or by series
 - +1 / −1 viewing counter – every viewing is logged with a date; movies you saw long ago can be marked *Seen before* (one by one or a whole collection)
 - Your own lists – any movies from My Movie Diary, in your order; private, for friends or public – trending public ones show up in **Community** and in search; follow the ones you like
@@ -42,8 +42,13 @@ Instead of a simple checkbox, every viewing is logged, so you can see how many t
 - Phone-friendly: a compact layout with a bottom bar
 - Installable on a phone or computer (PWA), opens even offline
 
-**Coming next** – new features
-- V4 – a yearly Wrapped and speed-ups for the bigger catalog (over 2,400 movies now); V5 – TV shows
+**Coming next** – see the roadmap in [docs/decisions.md](docs/decisions.md)
+- V4.5 – a page for every movie: your viewings, rating and watchlist, the story, cast & crew, trailer and every collection it's in; search takes you straight to it
+- V4.6 – movies outside collections, and new movies filed automatically into their director's, actors' and studio's collections; actor collections
+- V4.7 – an optional tip jar (it unlocks nothing)
+- V4.8 – speed-ups for the bigger catalog (over 4,000 movies now)
+- V4.9 – a yearly Wrapped (first one in December 2027)
+- V5 – a new name and our own domain, then TV shows; books later
 
 ## Tech stack
 
@@ -59,6 +64,8 @@ Instead of a simple checkbox, every viewing is logged, so you can see how many t
 ```
 my-movie-diary/
 ├── .github/workflows/   GitHub Actions (Pages deployment, keep-alive)
+├── HANDOFF.md           where the project stands and what comes next
+├── CLAUDE.md            working rules for Claude Code
 ├── docs/                project documentation
 ├── scripts/             helper scripts (movie import, seed sync, title translations, collection packs)
 ├── supabase/            database migrations, Edge Functions, the seed and collection packs (`supabase/packs/`)
@@ -69,6 +76,7 @@ my-movie-diary/
 ## Documentation
 
 - [Changelog](CHANGELOG.md)
+- [Handoff](HANDOFF.md) – current state and the next step (in Czech)
 - [Decisions and roadmap](docs/decisions.md)
 - [Data model](docs/data-model.md)
 - [Setup guide](docs/setup.md)
