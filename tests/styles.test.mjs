@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const { SETTING_OPTIONS } = await import(web("settings.js"));
+const { readableAccent } = await import(web("colors.js"));
 const read = (name) => readFile(new URL(`../web/css/${name}`, import.meta.url), "utf8").catch(() => "");
 const css = (await read("style.css") + await read("themes.css")).replace(/\/\*[\s\S]*?\*\//g, "");
 
@@ -56,7 +57,7 @@ function contrast(a, b) {
 const PAIRS = [
     ...["--text", "--heading", "--muted", "--accent", "--gold"].flatMap((ink) => [[ink, "--bg"], [ink, "--panel"]]),
     ["--muted", "--bg-deep"], ["--accent", "--bg-deep"], ["--danger", "--panel"], ["--success", "--panel"],
-    ["--accent-ink", "--accent"], ["--btn-ink", "--btn"], ["--btn-ink", "--btn-strong"],
+    ["--accent-ink", "--accent"], ["--accent-ink", "--accent-strong"], ["--btn-ink", "--btn"], ["--btn-ink", "--btn-strong"],
     ["--velvet-heading", "--velvet"], ["--velvet-muted", "--velvet"], ["--velvet-gold", "--velvet"], ["--velvet-muted", "--velvet-panel"],
     ...[1, 2, 3, 4, 5, 6].map((n) => ["--party-ink", `--party-${n}`]),
 ];
@@ -89,4 +90,27 @@ test("pevná mosazná barva je mosazná v každém vzhledu", () => {
         assert.equal(variables({ style, theme: "dark", accent: "brass" })("--accent"), "#d4a75a", style);
         assert.equal(variables({ style, theme: "light", accent: "brass" })("--accent"), "#825a1c", style);
     }
+});
+
+test("vlastní barva (V4.9.1) je po úpravě čitelná v každém vzhledu", () => {
+    const steps = ["00", "33", "66", "80", "99", "cc", "ff"];
+    const colors = steps.flatMap((r) => steps.flatMap((g) => steps.map((b) => `#${r}${g}${b}`)));
+    for (const style of SETTING_OPTIONS.style) {
+        for (const theme of ["light", "dark"]) {
+            const value = variables({ style, theme, accent: "custom" });
+            const backgrounds = ["--bg", "--panel", "--bg-deep"].map(value);
+            for (const color of colors) {
+                const { accent, strong, ink } = readableAccent(color, backgrounds, theme === "light");
+                for (const background of backgrounds) assert.ok(contrast(accent, background) >= 4.5, `${style}/${theme} ${color} → ${accent} na ${background}`);
+                assert.ok(contrast(ink, accent) >= 4.5, `${style}/${theme} ${color}: písmo na tlačítku`);
+                assert.ok(contrast(ink, strong) >= 4.5, `${style}/${theme} ${color}: písmo na tlačítku po najetí`);
+            }
+        }
+    }
+});
+
+test("vlastní barva, která je čitelná, se nemění", () => {
+    assert.equal(readableAccent("#ffff00", ["#12161c", "#1a1f26"], false).accent, "#ffff00");
+    assert.equal(readableAccent("#101060", ["#f1ebe0", "#fffaf2"], true).accent, "#101060");
+    assert.equal(readableAccent("#ff0001", [], false).accent, "#ff0001");      // bez známého pozadí
 });

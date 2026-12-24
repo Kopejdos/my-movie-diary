@@ -4,6 +4,7 @@
 import { SETTING_OPTIONS, getSettings, setSetting, onSettingsChange } from "../settings.js";
 import { isSignedIn } from "../auth.js";
 import { markLanguageChanged } from "../account-language.js";
+import { normalizeHex } from "../colors.js";
 import { TEXTS, LANGUAGES } from "../texts.js";
 import { h } from "../dom.js";
 import { openModal } from "./modal.js";
@@ -60,13 +61,61 @@ function languageSelect() {
         h("p", { class: "hint setting__hint" }, TEXTS.settingsLanguageHint));
 }
 
+/** Vlastní barva (V4.9.1): paleta prohlížeče + kód; web se přebarvuje rovnou při výběru. */
+function customAccentPicker() {
+    const { accent, customAccent } = getSettings();
+    const picker = h("input", {
+        class: "custom-accent__picker", type: "color", value: customAccent, "aria-label": TEXTS.settingsCustomPicker,
+    });
+    const code = h("input", {
+        class: "admin-input custom-accent__code", type: "text", value: customAccent, maxlength: "7",
+        spellcheck: "false", autocapitalize: "off", autocomplete: "off", "aria-label": TEXTS.settingsCustomCode,
+    });
+    picker.addEventListener("input", () => setSetting("customAccent", picker.value));
+    code.addEventListener("input", () => {
+        const valid = normalizeHex(code.value) !== null;
+        code.setAttribute("aria-invalid", String(!valid));
+        // zkrácený zápis (#0af) až po opuštění pole – jinak by přebarvoval uprostřed psaní
+        if (valid && code.value.replace("#", "").length === 6) setSetting("customAccent", code.value);
+    });
+    code.addEventListener("change", () => {
+        setSetting("customAccent", code.value);
+        code.value = getSettings().customAccent;           // neplatný kód se vrátí na poslední platný
+        code.setAttribute("aria-invalid", "false");
+    });
+    const root = h("div", { class: "custom-accent", hidden: accent !== "custom" },
+        h("div", { class: "custom-accent__row" }, picker, code),
+        h("p", { class: "hint setting__hint" }, TEXTS.settingsCustomHint));
+    root.sync = (settings) => {
+        root.hidden = settings.accent !== "custom";
+        picker.value = settings.customAccent;
+        if (document.activeElement !== code) code.value = settings.customAccent;
+    };
+    return root;
+}
+
+/** Skupina barev: kolečka, pod nimi vlastní barva. */
+function accentGroup() {
+    const group = choiceGroup("accent", TEXTS.settingsAccent, { swatches: true, hint: TEXTS.settingsAccentHint });
+    const custom = customAccentPicker();
+    const dot = group.querySelector(".swatch__dot--custom");
+    const sync = (settings) => {
+        custom.sync(settings);
+        dot.style.setProperty("--custom", settings.customAccent);
+    };
+    sync(getSettings());
+    group.querySelector(".swatches").after(custom);
+    return { group, sync };
+}
+
 /** Všechny volby vzhledu. Po změně (i z jiného místa) se označení samo přepne. */
 export function appearanceControls() {
+    const accent = accentGroup();
     const root = h("div", { class: "settings-group" },
         languageSelect(),
         choiceGroup("mode", TEXTS.settingsMode),
         choiceGroup("style", TEXTS.settingsStyle),
-        choiceGroup("accent", TEXTS.settingsAccent, { swatches: true, hint: TEXTS.settingsAccentHint }),
+        accent.group,
         choiceGroup("density", TEXTS.settingsDensity, { wideOnly: true }),
         choiceGroup("motion", TEXTS.settingsMotion));
 
@@ -75,6 +124,7 @@ export function appearanceControls() {
             unsubscribe();
             return;
         }
+        accent.sync(settings);
         root.querySelectorAll("fieldset").forEach((fieldset) => {
             fieldset.querySelectorAll("input[type=radio]").forEach((input) => {
                 const key = input.name.split("-")[1];

@@ -1,7 +1,8 @@
 // Nastavení vzhledu (V4.0) – uložené v prohlížeči, platí hned bez obnovení stránky.
 //   mode     dark (výchozí od V4.9) / light / system (podle systému, mění se s ním)
 //   style    modern (výchozí) / paper (style.css) / simple / theater / party (themes.css, V4.9)
-//   accent   collection (barva podle kolekce, dnešní chování) / brass / pink / blue / green / purple
+//   accent   collection (barva podle kolekce, výchozí) / pevná barva (brass, pink…) / custom (vlastní – V4.9.1)
+//   customAccent  vlastní barva #rrggbb, jak ji uživatel vybral; čitelnou verzi dopočítá readableAccent()
 //   density  comfortable / compact (menší karty a řádky filmů)
 //   motion   system (podle systému) / reduce (bez animací)
 //   language auto (podle prohlížeče) / en / cs / de / es / uk – čte ho texts.js při startu (V4.2)
@@ -9,13 +10,16 @@
 // a data-motion; styly v style.css podle nich přepínají barvy. Stejné čtení dělá i krátký skript
 // v <head> index.html, aby stránka při startu neproblikla.
 
+import { normalizeHex, readableAccent } from "./colors.js";
+
 const STORAGE_KEY = "mmd-settings";
+const SHOWN_ACCENT_KEY = "mmd-accent";      // vlastní barva po úpravě – skript v <head> ji použije hned při startu
 const OLD_THEME_KEY = "mmd-theme";          // do V3.6 jen světlý / tmavý režim
 
 export const SETTING_OPTIONS = {
     mode: ["system", "light", "dark"],
     style: ["simple", "modern", "paper", "theater", "party"],
-    accent: ["collection", "brass", "pink", "blue", "green", "purple"],
+    accent: ["collection", "brass", "yellow", "orange", "red", "pink", "purple", "blue", "teal", "green", "lime", "silver", "custom"],
     density: ["comfortable", "compact"],
     motion: ["system", "reduce"],
     language: ["auto", "en", "cs", "de", "es", "uk"],     // V4.2 – změna znovu načte aplikaci
@@ -23,6 +27,7 @@ export const SETTING_OPTIONS = {
 
 export const DEFAULT_SETTINGS = {
     mode: "dark", style: "modern", accent: "collection", density: "comfortable", motion: "system", language: "auto",
+    customAccent: "#ff7a45",
 };
 
 const listeners = new Set();
@@ -48,6 +53,7 @@ function sanitize(values) {
     for (const [key, options] of Object.entries(SETTING_OPTIONS)) {
         if (options.includes(values?.[key])) clean[key] = values[key];
     }
+    clean.customAccent = normalizeHex(values?.customAccent) ?? clean.customAccent;
     return clean;
 }
 
@@ -64,7 +70,9 @@ export function resolvedMode() {
 
 /** Změní jednu volbu, uloží ji a hned použije. */
 export function setSetting(key, value) {
-    if (!SETTING_OPTIONS[key]?.includes(value) || settings[key] === value) return;
+    if (key === "customAccent") value = normalizeHex(value);
+    const valid = key === "customAccent" ? value !== null : SETTING_OPTIONS[key]?.includes(value);
+    if (!valid || settings[key] === value) return;
     settings = { ...settings, [key]: value };
     try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
@@ -82,6 +90,26 @@ export function onSettingsChange(listener) {
     return () => listeners.delete(listener);
 }
 
+/** Vlastní barva (V4.9.1): na <html> zapíše verzi čitelnou na pozadí aktuálního vzhledu a režimu. */
+function applyCustomAccent(root) {
+    const names = ["--accent", "--accent-strong", "--accent-ink"];
+    const custom = settings.accent === "custom";
+    let values = null;
+    if (custom) {
+        const styles = getComputedStyle(root);
+        const backgrounds = ["--bg", "--panel", "--bg-deep"].map((name) => styles.getPropertyValue(name));
+        const { accent, strong, ink } = readableAccent(settings.customAccent, backgrounds, resolvedMode() === "light");
+        values = [accent, strong, ink];
+    }
+    names.forEach((name, i) => (values ? root.style.setProperty(name, values[i]) : root.style.removeProperty(name)));
+    try {
+        if (values) localStorage.setItem(SHOWN_ACCENT_KEY, JSON.stringify(values));
+        else localStorage.removeItem(SHOWN_ACCENT_KEY);
+    } catch {
+        // bez úložiště se barva použije až po načtení aplikace
+    }
+}
+
 /** Zapíše nastavení na <html> a obarví lištu prohlížeče (theme-color). */
 export function applySettings() {
     const root = document.documentElement;
@@ -90,6 +118,7 @@ export function applySettings() {
     root.dataset.accent = settings.accent;
     root.dataset.density = settings.density;
     root.dataset.motion = settings.motion;
+    applyCustomAccent(root);
     const background = getComputedStyle(root).getPropertyValue("--bg").trim();
     if (background) {
         document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.setAttribute("content", background));

@@ -3,6 +3,10 @@
 All notable changes to My Movie Diary. Versions follow **V<major>.<minor>.<patch>** –
 see [docs/decisions.md](docs/decisions.md#verzování) for the rules.
 
+## V4.9.1 – December 2026
+- Six more app colors: yellow, orange, red, turquoise, lime and silver
+- Your own color: pick *Custom* in Settings → Color and choose any shade, or type its code. If it would be hard to read, the app shifts it slightly darker or lighter for you
+
 ## V4.9 – December 2026
 - Three new looks in Settings → Style: **Simple** (black, white and nothing else), **Theater** (velvet curtains, gold and stars) and **Party** (confetti, stickers and crooked buttons) – each in light and dark
 - Dark mode is now the default. If you never changed your appearance settings, the app may switch to dark – pick *Light* or *System* in ⚙ to change it back

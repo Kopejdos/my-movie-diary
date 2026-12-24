@@ -1091,6 +1091,12 @@ button {
     text-align: center;
 }
 
+/* vlastní barva (V4.9.1) může být čitelná jen tak tak – podklad počtu by kontrast ještě snížil */
+:root[data-accent="custom"] .chip--active .chip__count {
+    background: none;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 35%, transparent);
+}
+
 .collection-sections {
     display: grid;
     gap: 28px;
@@ -5824,6 +5830,13 @@ a.friend-row__name:hover {
 :root[data-accent="pink"],
 :root[data-accent="blue"],
 :root[data-accent="green"],
+:root[data-accent="yellow"],
+:root[data-accent="orange"],
+:root[data-accent="red"],
+:root[data-accent="teal"],
+:root[data-accent="lime"],
+:root[data-accent="silver"],
+:root[data-accent="custom"],
 :root[data-accent="purple"] {
     --btn: var(--accent);
     --btn-strong: var(--accent-strong);
@@ -5850,6 +5863,37 @@ a.friend-row__name:hover {
     --accent-strong: #cbb0f6;
 }
 
+/* další barvy (V4.9.1); vlastní barvu zapisuje js/settings.js přímo na <html> */
+:root[data-accent="yellow"] {
+    --accent: #f2d24b;
+    --accent-strong: #f7df78;
+}
+
+:root[data-accent="orange"] {
+    --accent: #f59a4a;
+    --accent-strong: #f8b070;
+}
+
+:root[data-accent="red"] {
+    --accent: #f58079;
+    --accent-strong: #f89c96;
+}
+
+:root[data-accent="teal"] {
+    --accent: #4ecbc4;
+    --accent-strong: #76d9d3;
+}
+
+:root[data-accent="lime"] {
+    --accent: #a9d64f;
+    --accent-strong: #bee279;
+}
+
+:root[data-accent="silver"] {
+    --accent: #c3c9d1;
+    --accent-strong: #d8dce2;
+}
+
 /* ---------- Pevné barvy akcentu (světlý režim) – bílý text na tlačítku ≥ 5,8 : 1 ---------- */
 :root[data-theme="light"][data-accent="brass"] {
     --accent: #825a1c;
@@ -5874,6 +5918,36 @@ a.friend-row__name:hover {
 :root[data-theme="light"][data-accent="purple"] {
     --accent: #6a42b3;
     --accent-strong: #5a379a;
+}
+
+:root[data-theme="light"][data-accent="yellow"] {
+    --accent: #6b5700;
+    --accent-strong: #574700;
+}
+
+:root[data-theme="light"][data-accent="orange"] {
+    --accent: #96460a;
+    --accent-strong: #7d3a07;
+}
+
+:root[data-theme="light"][data-accent="red"] {
+    --accent: #b3262b;
+    --accent-strong: #951e22;
+}
+
+:root[data-theme="light"][data-accent="teal"] {
+    --accent: #0a6663;
+    --accent-strong: #075250;
+}
+
+:root[data-theme="light"][data-accent="lime"] {
+    --accent: #496110;
+    --accent-strong: #3a4e0b;
+}
+
+:root[data-theme="light"][data-accent="silver"] {
+    --accent: #525963;
+    --accent-strong: #40464e;
 }
 
 /* ---------- Styl Paper classic – papírový deník ---------- */
@@ -6109,12 +6183,62 @@ a.friend-row__name:hover {
 .swatch__dot--blue { background: #72aef2; }
 .swatch__dot--green { background: #56c993; }
 .swatch__dot--purple { background: #b896f2; }
+.swatch__dot--yellow { background: #f2d24b; }
+.swatch__dot--orange { background: #f59a4a; }
+.swatch__dot--red { background: #f58079; }
+.swatch__dot--teal { background: #4ecbc4; }
+.swatch__dot--lime { background: #a9d64f; }
+.swatch__dot--silver { background: #c3c9d1; }
+.swatch__dot--custom { background: var(--custom, var(--panel)); }
 
 :root[data-theme="light"] .swatch__dot--brass { background: #825a1c; }
 :root[data-theme="light"] .swatch__dot--pink { background: #b0305f; }
 :root[data-theme="light"] .swatch__dot--blue { background: #1d5fa6; }
 :root[data-theme="light"] .swatch__dot--green { background: #196c44; }
 :root[data-theme="light"] .swatch__dot--purple { background: #6a42b3; }
+:root[data-theme="light"] .swatch__dot--yellow { background: #6b5700; }
+:root[data-theme="light"] .swatch__dot--orange { background: #96460a; }
+:root[data-theme="light"] .swatch__dot--red { background: #b3262b; }
+:root[data-theme="light"] .swatch__dot--teal { background: #0a6663; }
+:root[data-theme="light"] .swatch__dot--lime { background: #496110; }
+:root[data-theme="light"] .swatch__dot--silver { background: #525963; }
+
+/* vlastní barva (V4.9.1) – ukáže se pod kolečky, jen když je vybraná */
+.custom-accent {
+    display: grid;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.custom-accent[hidden] {
+    display: none;
+}
+
+.custom-accent__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.custom-accent__picker {
+    width: 64px;
+    height: 44px;
+    padding: 4px;
+    border-radius: var(--radius-small);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    cursor: pointer;
+}
+
+.custom-accent__code {
+    width: 8.5em;
+    font-variant-numeric: tabular-nums;
+}
+
+.custom-accent__code[aria-invalid="true"] {
+    border-color: var(--danger);
+}
 
 .settings-field {
     display: grid;

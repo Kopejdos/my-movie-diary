@@ -6,7 +6,7 @@ Instead of a simple checkbox, every viewing is logged, so you can see how many t
 
 🌐 **Live:** https://kopejdos.github.io/my-movie-diary/
 
-> **V4.9** – see [CHANGELOG.md](CHANGELOG.md) for what's new and [docs/decisions.md](docs/decisions.md) for the roadmap.
+> **V4.9.1** – see [CHANGELOG.md](CHANGELOG.md) for what's new and [docs/decisions.md](docs/decisions.md) for the roadmap.
 
 ## Features
 
@@ -39,7 +39,7 @@ Instead of a simple checkbox, every viewing is logged, so you can see how many t
 - Personal stats – activity, most watched movies, decades, categories, streaks and collections you're closest to finishing
 - Sign in with email or nickname & password, or with Google; password reset and bot protection (Cloudflare Turnstile)
 - Five looks – Simple, Modern, Paper classic, Theater (velvet, gold and stars) and Party (confetti and crooked everything), each in light and dark
-- Settings ⚙ – Dark / Light / System mode, collection colors or one fixed color, compact density and reduced animations; your defaults and account in one place
+- Settings ⚙ – Dark / Light / System mode, collection colors, one of eleven fixed colors or any color of your own, compact density and reduced animations; your defaults and account in one place
 - Admin panel: collections, movies (search TMDB right from the app), users and requests – an editor that saves every change of a collection with one Save, a new collection from a TMDB series or a request in one click; changes are written back into the seed automatically; new parts of TMDB series are spotted for you
 - An admin team of agents – the owner grants the agent role, every change in the admin panel goes into an activity log, and an [admin guide](docs/admin-guide.md) explains every tab
 - Collection builder for admins: a person's filmography, two people together (Bud Spencer & Terence Hill), a studio or a TMDB keyword → tick the movies → a new collection; a progress bar towards the next catalog goal

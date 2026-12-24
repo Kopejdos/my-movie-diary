@@ -13,6 +13,7 @@ test("bez uloženého nastavení platí výchozí", () => {
 
 test("každá výchozí hodnota je mezi povolenými volbami", () => {
     for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) {
+        if (key === "customAccent") continue;          // libovolná barva #rrggbb (V4.9.1)
         assert.ok(SETTING_OPTIONS[key].includes(value), key);
     }
 });
@@ -50,4 +51,21 @@ test("výchozí je Modern v tmavém režimu", () => {
 test("každý vzhled má název v překladech", async () => {
     const { default: en } = await import(web("i18n/en.js")).then((m) => ({ default: m.default ?? Object.values(m)[0] }));
     for (const style of SETTING_OPTIONS.style) assert.ok(en[`settingsStyle_${style}`], style);
+});
+
+// ---------------------------------------------------------------------
+// V4.9.1 – vlastní barva
+// ---------------------------------------------------------------------
+test("vlastní barva přijme jen platný kód a sjednotí jeho zápis", () => {
+    setSetting("customAccent", "#FF0001");
+    assert.equal(getSettings().customAccent, "#ff0001");
+    setSetting("customAccent", "0af");
+    assert.equal(getSettings().customAccent, "#00aaff");
+    for (const wrong of ["", "#12", "červená", "#gggggg", "red;}", null]) setSetting("customAccent", wrong);
+    assert.equal(getSettings().customAccent, "#00aaff");
+});
+
+test("každá barva má název v překladech", async () => {
+    const { default: en } = await import(web("i18n/en.js")).then((m) => ({ default: m.default ?? Object.values(m)[0] }));
+    for (const accent of SETTING_OPTIONS.accent) assert.ok(en[`settingsAccent_${accent}`], accent);
 });

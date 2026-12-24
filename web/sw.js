@@ -10,7 +10,7 @@
 // • Supabase (data, přihlášení) a obrázky TMDB: prohlížeč sám (bez SW).
 // =====================================================================
 
-const VERSION = "mmd-v49";       // V4.9: vzhledy (themes.css); od V3.1.5 síť první i pro JS a CSS
+const VERSION = "mmd-v491";      // V4.9.1: víc barev a vlastní barva; od V3.1.5 síť první i pro JS a CSS
 const CACHE = `${VERSION}-app`;
 
 // Uloží se při instalaci, aby aplikace šla otevřít i offline
@@ -35,6 +35,7 @@ const SHELL = [
     "js/catalog-i18n.js",
     "js/dom.js",
     "js/theme.js",
+    "js/colors.js",
     "js/prefs.js",
     "js/pwa.js",
     "js/auth.js",

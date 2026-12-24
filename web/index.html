@@ -34,6 +34,11 @@
                 : (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
             if (s.style) root.dataset.style = s.style;
             if (s.accent) root.dataset.accent = s.accent;
+            if (s.accent === "custom") {
+                // vlastní barva už upravená na čitelnou (js/settings.js, V4.9.1)
+                (JSON.parse(localStorage.getItem("mmd-accent")) || []).forEach((value, i) =>
+                    root.style.setProperty(["--accent", "--accent-strong", "--accent-ink"][i], value));
+            }
             if (s.density) root.dataset.density = s.density;
             if (s.motion) root.dataset.motion = s.motion;
         } catch { }
@@ -48,6 +53,7 @@
     <link rel="modulepreload" href="js/app.js">
     <link rel="modulepreload" href="js/auth.js">
     <link rel="modulepreload" href="js/cache.js">
+    <link rel="modulepreload" href="js/colors.js">
     <link rel="modulepreload" href="js/config.js">
     <link rel="modulepreload" href="js/data.js">
     <link rel="modulepreload" href="js/db.js">

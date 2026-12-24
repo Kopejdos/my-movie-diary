@@ -317,6 +317,7 @@ Na svém osobním účtu zůstane běžný uživatel a heslo k hlavnímu admin �
 39. **Oblíbené a Naskoč zpět (V4.8):** migrace `20261227100000_favorites.sql`. Edge Functions, import ani skripty
     nejsou potřeba; do spuštění migrace se srdíčka ani řada Naskoč zpět neukážou.
 40. **Vzhledy (V4.9):** jen push – žádná migrace, Edge Function, import ani skript.
+41. **Víc barev a vlastní barva (V4.9.1):** jen push – žádná migrace, Edge Function, import ani skript.
 
 **Seed a admin panel (od V3.5.2.1):** seed je zdroj pravdy pro import, ale **úpravy z aplikace se neztratí** –
 databáze si je pamatuje (`universe_items.source`, `universes.source`, tabulka `seed_removals`) a `import.sh`

@@ -43,6 +43,16 @@ export default {
     settingsAccent_blue: "Blue",
     settingsAccent_green: "Green",
     settingsAccent_purple: "Purple",
+    settingsAccent_yellow: "Yellow",
+    settingsAccent_orange: "Orange",
+    settingsAccent_red: "Red",
+    settingsAccent_teal: "Turquoise",
+    settingsAccent_lime: "Lime",
+    settingsAccent_silver: "Silver",
+    settingsAccent_custom: "Custom",
+    settingsCustomPicker: "Pick your own color",
+    settingsCustomCode: "Color code",
+    settingsCustomHint: "Some colors would be hard to read – the app then shifts yours slightly darker or lighter, separately for light and dark mode.",
     settingsDensity: "Density",
     settingsDensity_comfortable: "Comfortable",
     settingsDensity_compact: "Compact",
@@ -1242,7 +1252,7 @@ export default {
     // Jazyk (V4.2)
     settingsLanguage: "Language",
     settingsLanguage_auto: "Automatic (browser)",
-    settingsLanguageHint: "Changing the language reloads the app. Movie titles stay in English for now.",
+    settingsLanguageHint: "Changing the language reloads the app. Movie titles and descriptions change with it.",
 
     // Detail filmu (V4.4.6)
     filmDetailOpen: "Details: {0}",

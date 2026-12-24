@@ -130,6 +130,7 @@ my-movie-diary/
         ├── texts.js          všechny texty rozhraní
         ├── dom.js            pomocné funkce pro vykreslování
         ├── theme.js          světlý / tmavý režim, barva univerza
+        ├── colors.js         výpočty s barvami – kontrast, čitelná vlastní barva (V4.9.1)
         ├── prefs.js          drobné volby v prohlížeči (pořadí, filtr)
         ├── pwa.js            service worker a instalace na plochu
         ├── auth.js           logika přihlášení (bez vykreslování)
@@ -2933,6 +2934,16 @@ testovacích seznamů byla vymyšlená.
 - **Opravy čitelnosti i ve starých vzhledech:** tmavší mosaz, zelená a šedá ve světlém režimu, drobné texty v barvě
   kolekce se ve světlém režimu ztmavují.
 - **Tlačítko Nainstalovat je na telefonu jen šipka** – hlavička se teď vejde i na 320 px.
+
+#### Doplněk V4.9.1 – víc barev a vlastní barva ✅ (24. 12. 2026)
+- **Šest nových pevných barev** (žlutá, oranžová, červená, tyrkysová, limetková, stříbrná) a **vlastní barva**: paleta
+  prohlížeče nebo kód `#rrggbb`, web se přebarvuje hned při výběru.
+- **Vlastní barva se upraví jen tam, kde by nešla číst** (`readableAccent`): ve světlém režimu ztmaví, v tmavém
+  zesvětlí, dokud nemá kontrast 4,5 : 1 na pozadích aktuálního vzhledu. Uložená zůstane ta, kterou uživatel vybral.
+- **Upravená barva je i v `localStorage["mmd-accent"]`**, aby ji skript v `<head>` použil hned a stránka neproblikla.
+- **Jen v prohlížeči**, jako zbytek vzhledu – každé zařízení může mít svoji barvu, databáze se nemění.
+- **Karty v přehledu si nechávají barvu své kolekce**, jinak by splynuly. Kino a Párty si nechávají své ozdoby.
+- Opravený zastaralý text u volby jazyka (názvy filmů se překládají už od V4.2.2).
 
 ## Drobnosti k dořešení
 - Prohlížeč může do pole *Nový e-mail* v Settings sám doplnit přezdívku, kterou se uživatel přihlašuje; pole má zůstat
