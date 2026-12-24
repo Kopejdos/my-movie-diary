@@ -369,6 +369,9 @@ Zapisuje do ní jen GitHub Action přes databázovou funkci `ping()`; drží se 
   `respond_friend_request(username, accept)`, `remove_friend(username)` (odebrání přítele, zrušení i odmítnutí
   žádosti), `my_friends()` → `username`, `state` (`friend` / `incoming` / `outgoing`), `since`.
   Pomocné `are_friends()` a `friendship_state()` web volat nesmí.
+- **`auth.users.raw_user_meta_data`** (Supabase, `user_metadata`) – web do něj ukládá `username` (při registraci)
+  a `lang` (V4.4.6.2 – jazyk e-mailů: `en`, `cs`, `de`, `es`, `uk`; čtou ho jen šablony e-mailů jako `.Data.lang`).
+  Uživatel si ho může změnit sám, nesmí se podle něj řídit oprávnění.
 - **`handle_new_user()`** (trigger na `auth.users`) – založí profil s nickem z registrace, u Google `user_xxxxxxxx`.
 
 Výpočty běží v databázi, ne v prohlížeči – web dostane hotová čísla jedním dotazem.

@@ -5,6 +5,7 @@ import { supabase, launchUrl } from "./supabase.js";
 import {
     SITE_URL, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, PASSWORD_MIN_LENGTH, PASSWORD_NEEDS_LETTER_AND_DIGIT,
 } from "./config.js";
+import { LANG } from "./texts.js";
 
 /** Aktuální stav: user = účet Supabase, profile = řádek z tabulky profiles. */
 const state = { user: null, profile: null };
@@ -156,7 +157,7 @@ export async function signUp({ username, email, password, captchaToken }) {
         email,
         password,
         options: {
-            data: { username },
+            data: { username, lang: LANG },     // lang = jazyk e-mailů (V4.4.6.2)
             emailRedirectTo: SITE_URL,
             captchaToken,
         },

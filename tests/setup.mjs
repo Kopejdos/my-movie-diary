@@ -6,6 +6,8 @@ register("./hooks.mjs", import.meta.url);
 
 globalThis.window ??= { matchMedia: () => ({ matches: false, addEventListener() {} }) };
 globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };
+// Node.js od verze 21 hlásí jazyk systému – na českých Windows by testy běžely česky (V4.4.6.2)
+Object.defineProperty(globalThis, "navigator", { value: { language: "en-US", languages: ["en-US"] }, configurable: true });
 
 /** Cesta k modulu webu, např. web("achievements.js"). */
 export const web = (file) => new URL(`../web/js/${file}`, import.meta.url).href;

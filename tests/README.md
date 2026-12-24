@@ -31,13 +31,18 @@ Jeden soubor: `node --test tests/levels.test.mjs`.
 | `collection-texts.test.mjs` | překlady kolekcí (V4.3.4): oprava z databáze → soubor → angličtina, rozdíly proti návrhům z TMDB (ne u „Keep ours“), co uložit po ruční úpravě (návrat na soubor = smazání opravy) |
 | `guide.test.mjs` | průvodce pro nováčky (V4.3.4): která prohlídka se kde spustí, kratší verze bez přihlášení, texty všech kroků, zapamatování i bez úložiště |
 | `perks.test.mjs` | výhody za úroveň (V4.4): tabulka limitů v JS = SQL (`level_perks`), limity se s úrovní nesnižují, další úroveň / která úroveň zvedne limit, vzorec úrovní a XP achievementů v JS = SQL |
+| `account-language.test.mjs` | jazyk uložený u účtu (V4.4.6.2): registrace, doplnění u starších účtů, změna v Settings (i před přihlášením), opakování po chybě |
+| `email-templates.test.mjs` | šablony e-mailů a předměty v `supabase/templates/` (V4.4.6.2): pět jazyků, nic nezůstalo anglicky, neznámý jazyk = angličtina, oslovení s nickem i bez něj |
 | `theme.test.mjs` | každá barva kolekce ze `supabase/seed/universes.json` dá tlačítko s kontrastem aspoň 4,5 : 1 (WCAG AA) |
 
 ## Pomocné soubory
 
 - `setup.mjs` – importuje se jako první v každém testu: zaregistruje `hooks.mjs` a doplní minimum z prohlížeče
-  (`window`, `localStorage`); `web("soubor.js")` vrátí cestu k modulu webu.
+  (`window`, `localStorage`) a anglický jazyk (jinak by testy na českých Windows běžely česky);
+  `web("soubor.js")` vrátí cestu k modulu webu.
 - `hooks.mjs` – při načítání modulů přesměruje `./supabase.js` na `stub-supabase.mjs`.
+- `email-template.mjs` – vyhodnotí šablonu e-mailu jako Supabase (Go), ale jen zápis, který šablony používají;
+  na neznámém zápisu skončí chybou.
 
 ## Kdy spustit
 

@@ -121,13 +121,15 @@ Po změně kódu funkce: v dashboardu otevřít funkci → Code → vložit nov�
 
 **Šablony** (`supabase/templates/`) → Supabase → **Authentication → Emails → Templates**:
 
-| Šablona v Supabase | Soubor | Subject |
+| Šablona v Supabase | Message body | Subject |
 |---|---|---|
-| Confirm signup | `confirm-signup.html` | `Confirm your email – My Movie Diary` |
-| Reset password | `reset-password.html` | `Reset your password – My Movie Diary` |
-| Change email address | `change-email.html` | `Confirm your new email – My Movie Diary` |
+| Confirm signup | `confirm-signup.html` | `confirm-signup.subject.txt` |
+| Reset password | `reset-password.html` | `reset-password.subject.txt` |
+| Change email address | `change-email.html` | `change-email.subject.txt` |
 
-U každé: Subject přepsat, do **Message body** vložit celý obsah souboru → Save. Proměnné `{{ .ConfirmationURL }}`,
+U každé: do **Subject** vložit celý řádek ze souboru `.subject.txt`, do **Message body** celý obsah souboru `.html`
+→ Save. Od V4.4.6.2 jsou v obou texty v pěti jazycích a vybere se podle jazyka uloženého u účtu (`.Data.lang`,
+jinak angličtina) – náhled v Supabase proto může ukazovat i kód šablony, rozhoduje skutečný e-mail. Proměnné `{{ .ConfirmationURL }}`,
 `{{ .Data.username }}`, `{{ .Email }}`, `{{ .NewEmail }}` doplní Supabase.
 
 **Hesla (V2.5):**
@@ -294,6 +296,9 @@ Na svém osobním účtu zůstane běžný uživatel a heslo k hlavnímu admin �
 33. **Agenti (V4.4.6.1):** migrace `20261125100000_agent_nicknames.sql` (vyhrazená slova v nickách – agent smí
     *admin*, *agent*…, běžný uživatel ne), znovu nasadit Edge Function **`admin`** (Verify JWT vypnuté). Nicky agentů
     přejmenovat podle **7b** (`Agent_A`, `Agent_F`).
+34. **E-maily v jazyce uživatele (V4.4.6.2):** bez migrace a beze změn funkcí – v Supabase znovu vložit tři šablony
+    e-mailů i s předměty podle **6b**, hned potom vyzkoušet *Forgot password?* (účet bez jazyka → anglicky). Pak push
+    webu, přihlásit se, v Settings změnit jazyk a obnovu hesla zkusit znovu – e-mail přijde v novém jazyce.
 
 **Seed a admin panel (od V3.5.2.1):** seed je zdroj pravdy pro import, ale **úpravy z aplikace se neztratí** –
 databáze si je pamatuje (`universe_items.source`, `universes.source`, tabulka `seed_removals`) a `import.sh`

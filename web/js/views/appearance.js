@@ -3,6 +3,7 @@
 
 import { SETTING_OPTIONS, getSettings, setSetting, onSettingsChange } from "../settings.js";
 import { isSignedIn } from "../auth.js";
+import { markLanguageChanged } from "../account-language.js";
 import { TEXTS, LANGUAGES } from "../texts.js";
 import { h } from "../dom.js";
 import { openModal } from "./modal.js";
@@ -47,6 +48,7 @@ function languageSelect() {
         class: "admin-input settings-language", "aria-label": TEXTS.settingsLanguage,
         onChange: (event) => {
             setSetting("language", event.target.value);
+            markLanguageChanged();
             window.location.reload();
         },
     },

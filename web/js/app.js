@@ -4,6 +4,7 @@ import {
     initAuth, onAuthChange, getUser, getProfile, hasGeneratedUsername, authRedirectResult, isRecoverySession,
     hasStoredSession,
 } from "./auth.js";
+import { syncAccountLanguage } from "./account-language.js";
 import { addRoute, setNotFound, startRouter, render, navigate, currentPath } from "./router.js";
 import { TEXTS, format, monthYear } from "./texts.js";
 import { h, mount, toast, loadingView } from "./dom.js";
@@ -264,6 +265,7 @@ onAuthChange(({ user, profile }) => {
     }
 
     if (signedInNow) {
+        whenIdle(() => syncAccountLanguage(user), 2500);
         refreshProgress({ announce: false });
         refreshPendingCount();
         // Uživatel z Google má zatím automatický nickname → nabídnout volbu vlastního
@@ -457,6 +459,8 @@ await handleAuthRedirect();
 // Achievementy a level se spočítají až po prvním vykreslení, ve chvíli, kdy je
 // prohlížeč volný – nezdržují start ani první interakci (V2.1.1)
 if (getUser()) whenIdle(() => refreshProgress({ announce: false }), 2500);
+// Jazyk e-mailů u účtu (V4.4.6.2) – po změně v Settings a u starších účtů bez jazyka
+if (getUser()) whenIdle(() => syncAccountLanguage(getUser()), 2500);
 if (getUser() && hasGeneratedUsername() && !isRecoverySession()) {
     window.location.hash = "/settings";
 }

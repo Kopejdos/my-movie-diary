@@ -383,7 +383,7 @@ Nejdřív se uklidí a rozšíří to, co už na webu je (V3.0), a teprve podle 
 | 47e | V4.4.5 | Coming soon: hledání a filtr ✅ | na stránce Coming soon **hledání** (název, rok, kolekce) a **filtr** jako na přehledu (druh kolekce, žánr) + **jen můj watchlist**; balíčky umí **přidat filmy do existujících kolekcí** (`addFilms`) – 14 chystaných a letos vydaných filmů do kolekcí z V4.4.x |
 | 47f | V4.4.6 | Optimalizace rozhraní a rozšíření admin týmu ✅ | **detail filmu** (klik na plakát / název – větší plakát, popis v jazyce aplikace, kolekce, **trailer na YouTube**, TMDB); český film česky (**původní název v původním jazyce**); **admin tým** – vlastník a další správci, **deník správců** (záložka Activity), **návod pro správce** (`docs/admin-guide.md`); přesnější import (hledání podle přesného názvu ±1 rok) a **opravy 19 špatně spárovaných filmů** (`fix` v balíčcích), filmy do správné skupiny (`addFilms` podle roku), import bez dvojí synchronizace seedu; Bud Spencer & Terence Hill sólo, Short Circuit, Hřbitov zvířátek |
 | 47f.1 | V4.4.6.1 | Agenti ✅ | správci se v rozhraní jmenují **agenti** (`Agent_A`, `Agent_F`); **vyhrazená slova** v nickách (*admin*, *agent*, *staff*…) – běžný uživatel ne, agent ano, urážky nikdo; vyhrazená slova se nekontrolují v názvech seznamů; přepínání v záložce Nicknames |
-| 47f.2 | V4.4.6.2 | E-maily v jazyce uživatele | ověřovací e-mail, obnova hesla a změna e-mailu v jazyce webu (cs, de, es, uk, jinak en) – jazyk se uloží k účtu při registraci a při změně v Settings, šablony Supabase s větvemi podle `.Data.lang` |
+| 47f.2 | V4.4.6.2 | E-maily v jazyce uživatele ✅ | ověřovací e-mail, obnova hesla a změna e-mailu v jazyce webu (cs, de, es, uk, jinak en) – jazyk se uloží k účtu při registraci a při změně v Settings, šablony Supabase s větvemi podle `.Data.lang` |
 | 48 | V4.5 | Stránka filmu | každý film má **vlastní stránku** `#/film/<id>` (z okna detailu z V4.4.6): zhlédnutí s daty, +1 / −1, *Seen before*, watchlist, hodnocení, popis, **herci a štáb** z TMDB, žánry, země, trailer, **kolekce, ve kterých film je**; hledání filmu vede na jeho stránku; inspirace rozložením ČSFD, data jen z TMDB |
 | 49 | V4.6 | Samostatné filmy a automatické řazení | film nemusí být v kolekci (schválený požadavek *No collection* – dnes jen v hledání – dostane stránku a je vidět všude); **nový film se sám zařadí** do kolekcí svého režiséra, herců a studia (režisér rovnou, herec a studio jako návrh pro agenty); typ kolekce **Actors**; první vlna samostatných filmů z požadavků |
 | 50 | V4.7 | Lepší hledání | **překlepy a podobné názvy** („Harry Poter“ → *Harry Potter*, „Možná jsi myslel…“) v prohlížeči; **hledání v popisech filmů** (fulltext na serveru, všechny jazyky) – najde slova, ne smysl |
@@ -528,7 +528,7 @@ a knihy; ověřovací e-mail jen anglicky. Pořadí: hned oprava e-mailů, pak s
 všechno další), samostatné filmy, lepší hledání, oblíbené, vzhledy, drobnosti a výkon, nakonec nové jméno
 před seriály.
 
-**V4.4.6.2 – E-maily v jazyce uživatele**
+**V4.4.6.2 – E-maily v jazyce uživatele** ✅ (hotovo, změny proti plánu ve *Fázi 47f.2*)
 - Registrace uloží jazyk webu k účtu (`signUp` → `options.data.lang`); změna jazyka v Settings ho přepíše
   (`auth.updateUser({ data: { lang } })`, jen přihlášenému).
 - Šablony v Supabase (Authentication → Email Templates: potvrzení registrace, obnova hesla, změna e-mailu)
@@ -2777,6 +2777,27 @@ testovacích seznamů byla vymyšlená.
 - **„agent“ je vyhrazené** (`contains`) – jinak by si kdokoli mohl dát *Agent_Z*. Zablokuje i *AgentSmith*;
   kdyby to vadilo, jde přepnout na *Whole nickname* nebo smazat.
 - **Vlastník se jmenuje taky agent** (`Agent_A`) – 👑 *Owner* v Users stačí, navenek je tým jednotný.
+
+### Fáze 47f.2 – E-maily v jazyce uživatele ✅ (24. 12. 2026) – **V4.4.6.2**
+- **Jazyk u účtu** (`user_metadata.lang`) – uloží ho registrace (`signUp`), změna jazyka v Settings a u starších
+  účtů bez jazyka první otevření webu po přihlášení (`web/js/account-language.js`). Ukládá se skutečně použitý jazyk
+  (*Podle prohlížeče* → třeba `cs`).
+- **Šablony** v `supabase/templates/` (potvrzení registrace, obnova hesla, změna e-mailu): nahoře texty v pěti
+  jazycích, dole jeden společný vzhled; chybějící nebo neznámý jazyk = angličtina. **Předměty** ve stejných jazycích
+  v souborech `*.subject.txt`. Do Supabase se vkládají ručně.
+- **Zásady ochrany soukromí** – doplněno, že se jazyk ukládá k účtu.
+- **Testy** běží vždy s anglickým prohlížečem (na českých Windows jich dřív 7 neprošlo).
+- Ověřeno: `node --test` (138), ukládání jazyka v prohlížeči s podvrženou Supabase, náhledy všech 15 e-mailů na
+  320 a 640 px. Skutečné odeslání ze Supabase ověřuje vlastník po vložení šablon.
+
+#### Rozhodnutí ve fázi 47f.2
+- **Starší účty si jazyk doplní samy** (plán: angličtina do změny v Settings) – jinak by oprava pomohla skoro jen
+  novým účtům. Už uložený jazyk se tím nepřepíše, na jiném zařízení může být web v jiném jazyce.
+- **Jazyk se po změně ukládá až po novém načtení stránky** (značka v prohlížeči) – stránka se po změně hned načítá
+  znovu a požadavek by se mohl přerušit. Při chybě se to zkusí při dalším otevření.
+- **Předmět má podmínky jako tělo** (Supabase ho zpracuje stejnou šablonou), dvojjazyčný být nemusí.
+- **Šablony zůstaly v `supabase/templates/`** (plán psal `supabase/email-templates/`) – složka už existovala.
+- **Texty jako proměnné nad jedním vzhledem**, ne pět kopií celého HTML – vzhled se mění na jednom místě.
 
 ## Drobnosti k dořešení
 - Nausicaä se v TMDB může zobrazovat pod starým americkým názvem *Warriors of the Wind* – případně doplnit možnost přepsat zobrazovaný název (admin panel).

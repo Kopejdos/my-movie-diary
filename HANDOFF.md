@@ -23,7 +23,7 @@ filmy, úrovně a achievementy, pět jazyků a admin panel pro tým agentů.
   `tmdb`, `admin`, `requests`, `account`, `login`), data o filmech z TMDB přes Edge Function.
 - **Velikost:** 428 kolekcí, ~4 160 různých filmů v kolekcích + filmy mimo kolekce z požadavků.
 
-## Aktuální verze: V4.4.6.1 (nasazená)
+## Aktuální verze: V4.4.6.2 (hotová, čeká na vydání podle `docs/setup.md`, krok 34)
 
 Poslední hotové věci:
 - **V4.4.6** – okno s detailem filmu (klik na plakát / název: popis, kolekce, trailer na YouTube, TMDB),
@@ -32,22 +32,13 @@ Poslední hotové věci:
   v balíčcích, `addFilms` do správné skupiny podle roku.
 - **V4.4.6.1** – správci se v rozhraní jmenují **agenti** (`Agent_A` = vlastník, `Agent_F`); vyhrazená
   slova v nickách (admin, agent, staff…) smí jen agent, urážky nikdo.
+- **V4.4.6.2** – e-maily (potvrzení registrace, obnova hesla, změna e-mailu) v jazyce uživatele: jazyk se ukládá
+  k účtu (`web/js/account-language.js`), šablony a předměty jsou v `supabase/templates/`.
 
 Tým: vlastník (balíčky, import, migrace, nasazení) + agent, který přidává kolekce režisérů a filmy přes
 admin panel. Změny z admin panelu se při dalším importu propíšou do seedu (`scripts/sync-seed.sh`).
 
-## Další krok: V4.4.6.2 – E-maily v jazyce uživatele (malá oprava)
-
-Ověřovací e-mail chodí jen anglicky, i když má uživatel web česky. Postup (podrobně v `docs/decisions.md`,
-oddíl V4.4.6.2):
-1. `web/js/auth.js` – `signUp` uloží `lang` do `options.data`; při změně jazyka v Settings
-   `supabase.auth.updateUser({ data: { lang } })` (jen přihlášený uživatel).
-2. `supabase/email-templates/` – šablony (potvrzení registrace, obnova hesla, změna e-mailu) s větvemi
-   podle `{{ .Data.lang }}` pro cs, de, es, uk a angličtinou ve větvi `else`; vlastník je vloží do Supabase
-   (Authentication → Email Templates). Ověřit, jestli podmínky umí i předmět.
-3. Krok do `docs/setup.md`, záznam do `CHANGELOG.md`, verze V4.4.6.2.
-
-## Potom: V4.5 – Stránka filmu
+## Další krok: V4.5 – Stránka filmu
 
 Podrobný plán je v `docs/decisions.md`, oddíl **„V4.4.6.2–V5.0 – stránka filmu, samostatné filmy, hledání, oblíbené, vzhledy, nové jméno“**.
 Shrnutí:
@@ -119,6 +110,6 @@ filmy, kolekce podle herců, časem seriály a knihy.
 ## Jak začít v Claude Code
 
 1. Přečti `CLAUDE.md`, tenhle soubor a v `docs/decisions.md` oddíly *Plán fází* a *V4.4.6.2–V5.0*.
-2. Spusť `node --test` – výchozí stav musí projít (V4.4.6.1: 94 testů, 0 chyb).
-3. Začni V4.4.6.2 (malá oprava). Pak u V4.5 shrň, jak ji chápeš, navrhni datový model a pořadí kroků
+2. Spusť `node --test` – výchozí stav musí projít (V4.4.6.2: 138 testů, 0 chyb).
+3. U V4.5 shrň, jak ji chápeš, navrhni datový model a pořadí kroků
    a počkej na schválení vlastníka.
