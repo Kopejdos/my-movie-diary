@@ -27,6 +27,7 @@ function describe(card) {
         completionist: ["achCompletionistName", "achCompletionistDesc", "achUnitCollections"],
         pathfinder: ["achPathfinderName", "achPathfinderDesc", "achUnitPaths"],
         auteur: ["achAuteurName", "achAuteurDesc", "achUnitDirectors"],
+        starstruck: ["achStarstruckName", "achStarstruckDesc", "achUnitActors"],
     };
     const [name, desc, unit] = map[card.key];
     return { name: TEXTS[name], desc: format(desc, t), unit: format(unit, Math.min(card.value, t), t) };

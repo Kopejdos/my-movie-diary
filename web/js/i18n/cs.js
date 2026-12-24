@@ -96,7 +96,7 @@ export default {
     navComingSoonShort: "Brzy",
     navMain: "Hlavní navigace",
     comingSoonEyebrow: "Kalendář premiér",
-    comingSoonPageIntro: "Všechny oznámené filmy ze všech kolekcí až do konce roku {0} – nejbližší nahoře.",
+    comingSoonPageIntro: "Všechny oznámené filmy až do konce roku {0} – nejbližší nahoře.",
     comingSoonPageEmpty: "Teď není nic oznámeno. Mrkni sem později!",
     comingSoonQuarter: "{0} – {1} {2}",
     comingSoonQuarterTag: "Q{0}",
@@ -579,6 +579,9 @@ export default {
     achUnitDirectors: "{0} / {1} režisérů",
     achAuteurName: "Auteur",
     achAuteurDesc: "Dokonči {0} kolekcí režisérů.",
+    achUnitActors: "{0} / {1} herců",
+    achStarstruckName: "Hvězdný fanoušek",
+    achStarstruckDesc: "Dokonči {0} kolekcí herců.",
 
     // Aplikace (PWA)
     install: "Nainstalovat",
@@ -626,6 +629,10 @@ export default {
     kindDirectorHint: "Všechny filmy velkých režisérů, desetiletí po desetiletí.",
     kindDirectorBadge: "Režisér",
     kindDirectorOption: "Režisér",
+    kindActor: "Herci",
+    kindActorHint: "Velké role slavných herců na jednom místě.",
+    kindActorBadge: "Herec",
+    kindActorOption: "Herec",
     stepOf: "Krok {0} z {1}",
     nextStep: "Další krok",
     pathComplete: "Cesta dokončena",
@@ -794,6 +801,7 @@ export default {
     helpKeyLevel: "Tvoje úroveň – otevře profil",
     helpKeyPath: "Cesta – výběr, který se sleduje krok za krokem",
     helpKeyDirector: "Kolekce režiséra – všechny jeho filmy po desetiletích",
+    helpKeyActor: "Kolekce herce – filmy, ve kterých hraje hlavní roli",
     helpKeyComplete: "Kolekce, kterou máš dokončenou",
     helpStartTitle: "Začínáme",
     helpStartItems: [

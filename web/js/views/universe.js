@@ -231,6 +231,7 @@ export class UniversePage {
                     universe.kind === "genre" ? pill(TEXTS.kindGenre) : null,
                     this.isPath ? pill(`🧭 ${TEXTS.kindPathBadge}`) : null,
                     universe.kind === "director" ? pill(`🎬 ${TEXTS.kindDirectorBadge}`) : null,
+                    universe.kind === "actor" ? pill(`🎭 ${TEXTS.kindActorBadge}`) : null,
                     this.bannerPills(),
                     (universe.categories ?? [])
                         .sort((a, b) => a.sort_order - b.sort_order)

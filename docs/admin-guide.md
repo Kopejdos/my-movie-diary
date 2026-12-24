@@ -39,6 +39,9 @@ Přehled všech kolekcí v pořadí, v jakém jsou na webu. Nahoře:
 - **New movies in your series** – nové díly sérií z TMDB, které v kolekcích ještě nejsou. **Add** film
   přidá na správné místo podle data premiéry (a nabídne i další kolekce, kam by patřil); **Dismiss** ho
   už nenabízí. Kontrola běží sama při otevření panelu, ručně tlačítkem **Check now**.
+- **New movies for your collections** – filmy, které patří ke kolekci podle režiséra, herce nebo studia. Film režiséra se
+  přidá sám, u herců a studií čeká návrh: **Add** ho zařadí podle premiéry, **Dismiss** ho už nikdy nenabídne.
+  **Link … collections to TMDB** najde kolekcím jejich osobu nebo studio; nejasné kolekce potvrdíš v *Which one is it?*.
 - **New collection** – prázdná kolekce: název, adresa (slug – malá písmena, čísla a pomlčky, např.
   `star-wars`; po vytvoření ho neměň), typ, kategorie (kde se na přehledu ukáže, může jich být víc),
   barva a popis. Filmy přidáš v editoru.
@@ -75,6 +78,9 @@ Změny se sbírají a ukládají najednou tlačítkem **Save** dole (lišta uká
   - **Remove** – odebere film z kolekce (jde vrátit **Undo** do uložení).
 - Pořadí filmů = pořadí podle premiéry na webu; měň ho šipkami.
 - **View collection** – otevře kolekci na webu.
+
+**Automatic filing** (v editoru, ukládá se hned): koho filmy do kolekce patří a jestli se nové přidávají rovnou
+(*Add new movies*), nebo jen navrhují (*Only suggest them*). Zdrojů může být víc; cesty ho nemají.
 
 ### Builder – stavitel kolekcí
 
@@ -155,7 +161,7 @@ Skripty (balíčky, import) se sem nezapisují – ty jsou v historii gitu.
 **Přidat film do existující kolekce** – Collections → Edit → Add a movie → najít → Add → šipkami na
 místo → Save. (Nový díl série nabídne i panel *New movies in your series*.)
 
-**Nová kolekce režiséra / herce** – Builder → Person → najít → Role: Directing (Acting) → Min. votes
+**Nová kolekce režiséra / herce** (další filmy se pak řadí samy) – Builder → Person → najít → Role: Directing (Acting) → Min. votes
 např. 200 → Sections: By decade → zkontrolovat zaškrtnuté → typ Directors → Create collection.
 
 **Nová kolekce dvojice** (Bud Spencer & Terence Hill) – Builder → Two people → obě osoby → Sections:

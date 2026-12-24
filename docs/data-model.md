@@ -53,16 +53,27 @@ films ◄──── universe_items ────► universes
 
 Zapisuje do ní jen Edge Function `tmdb` (service role), web ji jen čte.
 
+### `collection_sources` a `collection_suggestions` – automatické řazení (V4.6)
+Čte a zapisuje je jen Edge Function `admin` (RLS bez pravidel).
+
+- **`collection_sources`** – odkud se kolekce plní: `universe_id` (FK, cascade), `role` (`director` / `actor` / `studio`),
+  `tmdb_id` (osoba, u studia společnost), `name`, `mode` (`auto` = přidat rovnou, `suggest` = jen navrhnout). Kolekce
+  může mít víc zdrojů; unikátní `(universe_id, role, tmdb_id)`.
+- **`collection_suggestions`** – navržené filmy: `universe_id`, `tmdb_id` (FK, cascade), `role`, `source_name`,
+  `status` (`pending` / `added` / `dismissed`), `found_at`, `decided_at`; unikátní `(universe_id, tmdb_id)` – zahozený
+  film se už nenavrhne ani nepřidá.
+- **`films.filed_at`** – kdy se film zařadil; `null` = nový film ve frontě. Při migraci se dosavadní filmy označily za zařazené.
+
 ### `film_details` – údaje pro stránku filmu (V4.5)
 Jeden řádek na film, stranou od `films`, aby se nestahoval s katalogem. Zapisuje jen Edge Function `tmdb`
-(akce `film-details`) při prvním otevření stránky; obnovuje se po 180 dnech, chystané filmy po 30. Čte každý.
+(akce `film-details`) při prvním otevření stránky a od V4.6 funkce `admin` při přidání filmu; obnovuje se po 180 dnech, chystané filmy po 30. Čte každý.
 
 | Sloupec | Typ | Popis |
 |---|---|---|
 | `tmdb_id` | `integer` PK | film (`films`, smaže se s ním) |
 | `genres` | `integer[]` | čísla žánrů TMDB; názvy v `web/js/i18n` (`genre_28`…) |
 | `countries` | `text[]` | kódy zemí; názvy překládá prohlížeč, zaniklé země mají texty `country_XC`… |
-| `studios` | `jsonb` | `[{ id, name }]` – zatím jen pro automatické řazení (V4.6) |
+| `studios` | `jsonb` | `[{ id, name }]` – pro automatické řazení (V4.6) |
 | `actors` | `jsonb` | `[{ id, name, character, photo }]`, nejvýš 30 v pořadí titulků |
 | `crew` | `jsonb` | `[{ id, name, role }]`, role `director` / `writer` / `music` / `camera` |
 | `fetched_at` | `timestamptz` | kdy se údaje stáhly |
@@ -108,7 +119,7 @@ Jeden řádek na film, stranou od `films`, aby se nestahoval s katalogem. Zapisu
 | `name` | `text` | „Marvel Cinematic Universe“ |
 | `description` | `text` | |
 | `color` | `text` | barva univerza `#rrggbb` (záře, karty, tlačítka) |
-| `kind` | `text` | typ kolekce: `series` / `studio` / `genre` (žánrový výběr) / `path` (cesta, od V1.8) / `director` (režisér, od V4.3.5) |
+| `kind` | `text` | typ kolekce: `series` / `studio` / `genre` (žánrový výběr) / `path` (cesta, od V1.8) / `director` (režisér, od V4.3.5) / `actor` (herec, od V4.6) |
 | `cover_tmdb_id` | `integer` FK → `films` | film, jehož plakát je na kartičce |
 | `sort_order` | `integer` | pořadí na hlavní obrazovce |
 

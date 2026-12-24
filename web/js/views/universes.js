@@ -365,7 +365,7 @@ export async function universesView(container, context) {
                     return;
                 }
                 mount(heroSlot, todayPanel({
-                    universes: search.universes, items: search.items, categories: allCategories,
+                    universes: search.universes, items: search.items, otherFilms: search.otherFilms, categories: allCategories,
                     counts, watchlist, userId: getUser()?.id,
                 }, () => universesView(container, context)));
             })
@@ -406,7 +406,7 @@ function searchEntry() {
 export function kindLabel(kind) {
     return {
         path: TEXTS.kindPath, series: TEXTS.kindSeries, studio: TEXTS.kindStudio, genre: TEXTS.kindGenre,
-        director: TEXTS.kindDirector,
+        director: TEXTS.kindDirector, actor: TEXTS.kindActor,
         community: TEXTS.kindCommunity,
     }[kind] ?? kind;
 }
@@ -414,7 +414,8 @@ export function kindLabel(kind) {
 function kindHeading(kind) {
     const label = kindLabel(kind);
     const hint = {
-        genre: TEXTS.kindGenreHint, path: TEXTS.kindPathHint, director: TEXTS.kindDirectorHint, community: TEXTS.kindCommunityHint,
+        genre: TEXTS.kindGenreHint, path: TEXTS.kindPathHint, director: TEXTS.kindDirectorHint,
+        actor: TEXTS.kindActorHint, community: TEXTS.kindCommunityHint,
     }[kind];
     return h("div", { class: "kind-heading" },
         h("h3", {}, label),
@@ -459,6 +460,7 @@ export function universeCard(universe, signedIn, eager = false) {
         complete ? h("span", { class: "universe-card__badge" }, `✓ ${TEXTS.complete}`) : null,
         universe.kind === "path" ? h("span", { class: "universe-card__kind" }, `🧭 ${TEXTS.kindPathBadge}`) : null,
         universe.kind === "director" ? h("span", { class: "universe-card__kind" }, `🎬 ${TEXTS.kindDirectorBadge}`) : null,   // V4.3.5
+        universe.kind === "actor" ? h("span", { class: "universe-card__kind" }, `🎭 ${TEXTS.kindActorBadge}`) : null,         // V4.6
         h("div", { class: "universe-card__body" },
             h("h2", { class: "universe-card__title" }, universe.name),
             signedIn

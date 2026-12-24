@@ -19,6 +19,7 @@ import { field } from "./login.js";
 import { fetchSearchData } from "../data.js";
 import { adminSearch, matchesQuery, highlight, noResults } from "./admin-search.js";
 import { seriesUpdatesPanel } from "./admin-series.js";
+import { filingPanel } from "./admin-filing.js";
 import { badgeChip, forgetBadges } from "../badges.js";
 
 /** Je přihlášený správce? Jinak ukáže hlášku a vrátí false. */
@@ -109,6 +110,7 @@ export async function adminUniversesView(container, context) {
             { value: "series", label: TEXTS.kindSeries },
             { value: "studio", label: TEXTS.kindStudio },
             { value: "director", label: TEXTS.kindDirector },
+            { value: "actor", label: TEXTS.kindActor },
             { value: "genre", label: TEXTS.kindGenre },
             { value: "path", label: TEXTS.kindPath },
         ],
@@ -149,6 +151,7 @@ export async function adminUniversesView(container, context) {
         adminHeader("universes"),
         goalPanel(),                     // ukazatel cíle – počet filmů v katalogu (V4.3.2)
         seriesUpdatesPanel(),            // nové díly sérií (V3.5.2.3)
+        filingPanel(),                   // nové filmy pro kolekce osob a studií (V4.6)
         newUniverseForm(),
         h("div", { class: "section-title" },
             h("h2", {}, TEXTS.adminTabUniverses),
@@ -234,7 +237,7 @@ function universeRow(universe, previous, next, reload, { query = "", film = null
 
 /** Popisek druhu kolekce v řádku (série se neoznačuje). */
 function kindPillLabel(kind) {
-    return { studio: TEXTS.kindStudio, genre: TEXTS.kindGenre, path: TEXTS.kindPath, director: TEXTS.kindDirector }[kind] ?? kind;
+    return { studio: TEXTS.kindStudio, genre: TEXTS.kindGenre, path: TEXTS.kindPath, director: TEXTS.kindDirector, actor: TEXTS.kindActor }[kind] ?? kind;
 }
 
 /** Formulář pro nové univerzum (rozbalovací). */

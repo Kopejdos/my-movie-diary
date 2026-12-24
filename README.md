@@ -6,7 +6,7 @@ Instead of a simple checkbox, every viewing is logged, so you can see how many t
 
 🌐 **Live:** https://kopejdos.github.io/my-movie-diary/
 
-> **V4.5** – see [CHANGELOG.md](CHANGELOG.md) for what's new and [docs/decisions.md](docs/decisions.md) for the roadmap.
+> **V4.6** – see [CHANGELOG.md](CHANGELOG.md) for what's new and [docs/decisions.md](docs/decisions.md) for the roadmap.
 
 ## Features
 
@@ -28,6 +28,8 @@ Instead of a simple checkbox, every viewing is logged, so you can see how many t
 - Movie requests – ask for missing movies (up to 30 at once), a whole series or your own collection from any movies (with order, sections and labels), +1 what others want, follow the status of your requests (with the reason when one is rejected – edit a collection request and send it again), a warning when a similar collection already exists
 - Curated paths – step-by-step routes like MCU Essentials or Horror 101, with a note for every step
 - Director collections – Nolan, Tarantino, Kubrick, Hitchcock, Scorsese, Bergman, Fellini and over 80 more, decade by decade
+- Actor collections – an actor's leading roles in one place
+- New movies are filed into collections automatically – by director right away, by actor and studio as a suggestion for the agents
 - Watchlist across all collections
 - Achievements with levels (Bronze → Platinum) and completed-collection badges – Pathfinder for paths, Auteur for directors
 - XP and levels with movie-themed titles – from Extra to Legend; higher levels raise your limits (requests, lists)
@@ -45,7 +47,6 @@ Instead of a simple checkbox, every viewing is logged, so you can see how many t
 - Installable on a phone or computer (PWA), opens even offline
 
 **Coming next** – see the roadmap in [docs/decisions.md](docs/decisions.md)
-- V4.6 – movies outside collections, and new movies filed automatically into their director's, actors' and studio's collections; actor collections
 - V4.7 – smarter search: typos and similar titles, and search in movie descriptions
 - V4.8 – Favorites (movies and whole collections, on your profile) and *Jump back in* – movies you haven't seen in a long time
 - V4.9 – new looks: Simple, Theater and Party, each in light and dark

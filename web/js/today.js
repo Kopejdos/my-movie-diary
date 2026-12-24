@@ -9,7 +9,7 @@
 // tlačítko Shuffle posune semínko a nabídne jiné filmy.
 
 /** Pořadí, ve kterém se pro film hledá „jeho“ kolekce (série je nejvýstižnější). */
-const KIND_RANK = { series: 0, path: 1, director: 2, genre: 3, studio: 4 };
+const KIND_RANK = { series: 0, path: 1, director: 2, actor: 3, genre: 4, studio: 5 };
 
 /** Malý generátor náhodných čísel se semínkem (mulberry32) – stejné semínko = stejná čísla. */
 export function seededRandom(seedText) {
@@ -43,9 +43,10 @@ function pickWeighted(list, random) {
 /**
  * Připraví katalog pro výběr: filmy kolekcí v pořadí vydání (jen vydané)
  * a pro každý film jeho „hlavní“ kolekci.
- * universes = fetchUniverses(), items = řádky ze fetchSearchData().
+ * universes = fetchUniverses(), items = řádky ze fetchSearchData(),
+ * otherFilms = filmy bez kolekce (V4.6) – jen pro tip z watchlistu.
  */
-export function buildCatalog(universes, items, today) {
+export function buildCatalog(universes, items, today, otherFilms = []) {
     const universeById = new Map(universes.map((u) => [u.id, u]));
     const itemsByUniverse = new Map();      // universe_id → [item] podle release_order
     const filmById = new Map();             // tmdb_id → film
@@ -65,6 +66,9 @@ export function buildCatalog(universes, items, today) {
 
         const home = homeOf.get(film.tmdb_id);
         if (!home || rankOf(universe) < rankOf(home)) homeOf.set(film.tmdb_id, universe);
+    }
+    for (const film of otherFilms) {
+        if (film.release_date && film.release_date <= today) filmById.set(film.tmdb_id, film);
     }
     for (const list of itemsByUniverse.values()) list.sort((a, b) => (a.release_order ?? 0) - (b.release_order ?? 0));
     return { universes, universeById, itemsByUniverse, filmById, homeOf };

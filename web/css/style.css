@@ -8629,3 +8629,40 @@ a.friend-row__name:hover {
         padding: 16px;
     }
 }
+
+/* ---------- Automatické řazení v admin panelu (V4.6) ---------- */
+.admin-filing__group {
+    margin-top: 10px;
+}
+
+.admin-filing__group > .admin-request__actions,
+.admin-filing__group > .admin-requests {
+    margin: 12px 14px;
+}
+
+.admin-filing__unsure {
+    margin: 14px 0;
+}
+
+.admin-filing__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+}
+
+.admin-sources__list {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.admin-sources__actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}

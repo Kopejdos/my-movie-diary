@@ -387,7 +387,7 @@ Nejdřív se uklidí a rozšíří to, co už na webu je (V3.0), a teprve podle 
 | 47f.2 | V4.4.6.2 | E-maily v jazyce uživatele ✅ | ověřovací e-mail, obnova hesla a změna e-mailu v jazyce webu (cs, de, es, uk, jinak en) – jazyk se uloží k účtu při registraci a při změně v Settings, šablony Supabase s větvemi podle `.Data.lang` |
 | 47f.3 | V4.4.6.3 | Změna e-mailu ✅ | v Settings změna e-mailu s potvrzením z **nové** schránky a oznámením na starou; účet z Googlu si k nové adrese nastaví i heslo, přihlášení přes Google mu zůstane |
 | 48 | V4.5 | Stránka filmu ✅ | každý film má **vlastní stránku** `#/film/<id>` (z okna detailu z V4.4.6): zhlédnutí s daty, +1 / −1, *Seen before*, watchlist, hodnocení, popis, **herci a štáb** z TMDB, žánry, země, trailer, **kolekce, ve kterých film je**; hledání filmu vede na jeho stránku; inspirace rozložením ČSFD, data jen z TMDB |
-| 49 | V4.6 | Samostatné filmy a automatické řazení | film nemusí být v kolekci (schválený požadavek *No collection* – dnes jen v hledání – dostane stránku a je vidět všude); **nový film se sám zařadí** do kolekcí svého režiséra, herců a studia (režisér rovnou, herec a studio jako návrh pro agenty); typ kolekce **Actors**; první vlna samostatných filmů z požadavků |
+| 49 | V4.6 | Samostatné filmy a automatické řazení ✅ | film nemusí být v kolekci (schválený požadavek *No collection* – dnes jen v hledání – dostane stránku a je vidět všude); **nový film se sám zařadí** do kolekcí svého režiséra, herců a studia (režisér rovnou, herec a studio jako návrh pro agenty); typ kolekce **Actors**; první vlna samostatných filmů z požadavků |
 | 50 | V4.7 | Lepší hledání | **překlepy a podobné názvy** („Harry Poter“ → *Harry Potter*, „Možná jsi myslel…“) v prohlížeči; **hledání v popisech filmů** (fulltext na serveru, všechny jazyky) – najde slova, ne smysl |
 | 51 | V4.8 | Favorites a Naskoč zpět | ❤ **oblíbené filmy i kolekce** (vidět na veřejném profilu a u přátel); řada **Naskoč zpět** – filmy, které jsi dlouho neviděl, podle bodování (oblíbený film, oblíbená kolekce, kdy naposledy, kolikrát) |
 | 52 | V4.9 | Vzhledy | nové vzhledy **Simple**, **Theater** a **Party** (pořadí Simple, Modern, Paper, Theater, Party), každý ve světlé i tmavé verzi; jen barvy, písmo a ozdoby – rozložení a funkce beze změny; výchozí **Modern tmavý** |
@@ -553,7 +553,7 @@ před seriály.
 - ČSFD jen jako inspirace rozložení – texty, hodnocení ani fotky z ČSFD se nepřebírají (autorská práva),
   data jsou z TMDB s uvedením zdroje.
 
-**V4.6 – Samostatné filmy a automatické řazení**
+**V4.6 – Samostatné filmy a automatické řazení** ✅ (hotovo, podrobnosti a odchylky od plánu ve *Fázi 49*)
 - **Film bez kolekce** je plnohodnotný: má stránku, je vidět i mimo hledání (watchlist, profil, statistiky,
   Coming soon). Schválený požadavek s volbou *No collection* takový film vytvoří už dnes, web ho ale ukáže
   jen v hledání (štítek *Other movie*, od V3.5.1).
@@ -2841,10 +2841,38 @@ testovacích seznamů byla vymyšlená.
 - **Zaniklé země mají vlastní texty** – prohlížeč by Sovětský svaz ukázal jako Rusko a Československo nezná.
 - **Edge Function má poprvé test** – spouští se skutečný soubor s podvrženou databází a TMDB.
 
+### Fáze 49 – Samostatné filmy a automatické řazení ✅ (24. 12. 2026) – **V4.6**
+- **Automatické řazení** (Edge Function `admin`, `fileNewFilms`): nový film se porovná se zdroji kolekcí. Režisér → film se
+  přidá rovnou, do správné dekády; herec (prvních pět v titulcích) a studio → návrh v admin panelu (*New movies for your
+  collections*). U každého zdroje jde v editoru přepnout přidávat / jen navrhovat.
+- **MCU** je série, ale má zdroj Marvel Studios v režimu *přidávat rovnou* (přání vlastníka). Zdroj jde přidat každé
+  kolekci kromě cest.
+- **Propojení s TMDB** tlačítkem v admin panelu: osoba nebo studio se pozná podle filmů, které v kolekci jsou.
+- **Fronta** `films.filed_at`: požadavky, admin panel a nové díly sérií se zařadí hned, filmy z balíčků při otevření
+  admin panelu.
+- **Typ Actors** – záložka, odznak 🎭, achievement **Starstruck** (1 / 3 / 5, počítá se do XP na webu i v databázi),
+  stavitel ho u osoby s rolí *Acting* předvyplní a kolekci rovnou propojí.
+- **Filmy bez kolekce** jsou nově i v Coming soon a v tipu z watchlistu (*Co dneska?*).
+- Ověřeno: `node --test` (188), všech 45 migrací v lokálním Postgresu (PGlite) včetně opakovaného spuštění té nové, typy
+  funkce proti skutečné knihovně Supabase, admin panel a přehled v prohlížeči s podvrženou Supabase (320 a 1280 px).
+
+#### Rozhodnutí ve fázi 49
+- **Zdroje v samostatné tabulce, ne ve sloupcích u kolekce** (schválil vlastník, odchylka od plánu) – kolekce může mít víc
+  osob i studií (Joel & Ethan Coen, Marvel, DC).
+- **Propojení tlačítkem místo skriptu** (odchylka od plánu) – bez klíče a příkazové řádky. Osoba se nehledá podle jména,
+  ale bere se z titulků filmů v kolekci, takže se nespletou jmenovci.
+- **Starší filmy z katalogu se jen navrhují**, i u režisérů – některé můžou v kolekci chybět schválně. Filmy z kolekce
+  odebrané se nenavrhnou. U studií se starší filmy neprocházejí (TMDB jich má tisíce).
+- **Zahozený návrh platí napořád**, i když se kolekce přepne na přidávání rovnou.
+- **Dokončená kolekce se přidáním vydaného filmu zase otevře** (odznak a část XP se vrátí po zhlédnutí) – stejně jako dřív
+  při ručním přidání; „dokončeno“ má znamenat všechny filmy.
+- **Editor kolekce** nespadne, když film mezitím přidalo automatické řazení (`admin_save_collection`, `on conflict`).
+
 ## Drobnosti k dořešení
 - Prohlížeč může do pole *Nový e-mail* v Settings sám doplnit přezdívku, kterou se uživatel přihlašuje; pole má zůstat
   prázdné (24. 12. 2026, nespěchá).
 - Hlavička je na 320 px v češtině a němčině o 10–19 px širší než displej (tlačítko *Nainstalovat* + ikona požadavků),
-  stránka jde proto kousek posunout do strany. Zjištěno 24. 12. 2026, je to starší chyba.
+  stránka jde proto kousek posunout do strany. Agentům přetéká víc, mají navíc tlačítko *Admin*. Zjištěno 24. 12. 2026,
+  je to starší chyba.
 - Nausicaä se v TMDB může zobrazovat pod starým americkým názvem *Warriors of the Wind* – případně doplnit možnost přepsat zobrazovaný název (admin panel).
 - GitHub vypne plánované workflow (keep-alive) ve veřejném repozitáři po 60 dnech bez aktivity v repozitáři – přijde e-mail, zapne se jedním kliknutím.

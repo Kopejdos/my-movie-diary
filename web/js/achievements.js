@@ -41,6 +41,9 @@ export const PATHFINDER_TIERS = [1, 3, 5];
 /** Auteur – úrovně podle počtu dokončených kolekcí režisérů (V4.3.5). */
 export const AUTEUR_TIERS = [1, 3, 5];
 
+/** Starstruck – úrovně podle počtu dokončených kolekcí herců (V4.6); stejně v databázi (compute_user_xp). */
+export const STARSTRUCK_TIERS = [1, 3, 5];
+
 /** Ikony kategorií (neznámá kategorie dostane hvězdu). */
 export const CATEGORY_ICONS = {
     superhero: "🦸",
@@ -229,6 +232,19 @@ export function computeAchievements({ watches, universes, items, categories, lin
             tiers: scaledTiers(AUTEUR_TIERS, directorCount),
             value: doneDirectors.length,
             reached: doneDirectors.map((c) => c.date),
+        }));
+    }
+
+    // Starstruck – dokončené kolekce herců (V4.6), stejně jako Auteur
+    const actorCount = universes.filter((u) => u.kind === "actor" && requiredByUniverse.has(u.id)).length;
+    if (actorCount > 0) {
+        const doneActors = completed.filter((c) => c.universe.kind === "actor");
+        cards.push(buildCard({
+            key: "starstruck",
+            icon: "🌟",
+            tiers: scaledTiers(STARSTRUCK_TIERS, actorCount),
+            value: doneActors.length,
+            reached: doneActors.map((c) => c.date),
         }));
     }
 

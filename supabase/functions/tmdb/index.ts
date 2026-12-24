@@ -65,7 +65,7 @@ interface SeedUniverse {
   slug: string;
   name: string;
   color?: string;      // #rrggbb
-  kind?: "series" | "studio" | "genre" | "path" | "director";
+  kind?: "series" | "studio" | "genre" | "path" | "director" | "actor";
   categories?: string[];  // slugy kategorií (tabulka categories)
   description?: string;
   films: SeedFilm[];

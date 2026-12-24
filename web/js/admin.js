@@ -164,6 +164,35 @@ export async function dismissAllSeriesUpdates() {
 }
 
 // ---------------------------------------------------------------------
+// Automatické řazení do kolekcí osob a studií (V4.6)
+// ---------------------------------------------------------------------
+
+/**
+ * Zařadí nové filmy a vrátí { ready, filed: [{ title, universe }], left, suggestions, unlinked }.
+ * ready = false znamená databázi bez migrace V4.6.
+ */
+export async function fetchFiling() {
+    const result = await callAdmin("filing");
+    if (result.filed.length > 0) clearDataCache();
+    return result;
+}
+
+/** Navržené filmy přidat do kolekcí (add), nebo zahodit. Po 40, ať jedno volání netrvá dlouho. */
+export async function decideSuggestions(ids, add, label = null) {
+    for (let i = 0; i < ids.length; i += 40) await callAdmin("filing-decide", { ids: ids.slice(i, i + 40), add, label });
+    if (add) clearDataCache();
+}
+
+/** Propojí další kolekce s TMDB: { linked, unsure, after, left }; after = pokračování, null = hotovo. */
+export const linkCollections = (after = 0) => callAdmin("link-collections", { after });
+/** Zdroje kolekce: [{ id, role, tmdb_id, name, mode }]. */
+export const fetchSources = (universeId) => callAdmin("collection-sources", { universe_id: universeId });
+/** Vrací { source, suggested } – suggested = kolik starších filmů z katalogu se navrhlo. */
+export const addSource = (universeId, role, tmdbId) => callAdmin("source-add", { universe_id: universeId, role, tmdb_id: tmdbId });
+export const setSourceMode = (id, mode, label = null) => callAdmin("source-mode", { id, mode, label });
+export const removeSource = (id, label = null) => callAdmin("source-remove", { id, label });
+
+// ---------------------------------------------------------------------
 // Zakázaná slova v nickách (V2.3)
 // ---------------------------------------------------------------------
 
@@ -274,6 +303,8 @@ export async function saveCollection(universeId, { universe, categories, items, 
         added: (items ?? []).filter((item) => !item.id).length,
         removed: removed?.length ?? 0,
     });
+    // Nové filmy zařadit i do kolekcí jejich režiséra… (V4.6); když to nevyjde, zůstanou ve frontě
+    if ((items ?? []).some((item) => !item.id)) callAdmin("filing-run").then(clearDataCache, () => {});
     return result;
 }
 

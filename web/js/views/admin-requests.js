@@ -17,6 +17,7 @@
 //     tento požadavek, uživatel ji může upravit a poslat znovu.
 //   • U požadavku na kolekci upozornění na podobné kolekce, které už v MMD jsou.
 
+import { filedText } from "./admin-filing.js";
 import { listFilmRequests, decideFilmRequests, createCollectionFromSeries, createCollection, searchTmdb } from "../admin.js";
 import { fetchSimilarCollections } from "../requests.js";
 import { TEXTS, format, movies } from "../texts.js";
@@ -284,7 +285,7 @@ function collectionRequestCard(request, studios, reload) {
         request.note ? h("p", { class: "req-card__note" }, `“${request.note}”`) : null,
         similarBox(request.items.map((item) => item.tmdb_id), request.collection_name, (found) => {
             // Podobná kolekce existuje → předvybraný důvod „similar“ s jejím názvem
-            const match = found.find((c) => c.name_match || ["series", "path", "director"].includes(c.kind));
+            const match = found.find((c) => c.name_match || ["series", "path", "director", "actor"].includes(c.kind));
             if (match) reason.preset("similar", match.name);
         }),
         h("div", { class: "admin-request__create admin-request__create--details" }, name, description),
@@ -339,7 +340,7 @@ export function similarBox(tmdbIds, name, onFound = () => {}) {
                     h("span", { class: "muted" }, [
                         c.overlap >= 1 ? format("adminSimilarItem", c.overlap, tmdbIds.length, c.total) : null,
                         c.name_match ? TEXTS.adminSimilarName : null,
-                        TEXTS[{ series: "kindSeries", studio: "kindStudio", genre: "kindGenre", path: "kindPath", director: "kindDirector" }[c.kind] ?? "kindSeries"],
+                        TEXTS[{ series: "kindSeries", studio: "kindStudio", genre: "kindGenre", path: "kindPath", director: "kindDirector", actor: "kindActor" }[c.kind] ?? "kindSeries"],
                     ].filter(Boolean).join(" · "))))));
             onFound(found);
         })
@@ -360,7 +361,7 @@ function requestCard(request, universes, reload) {
         }
         buttons.forEach((b) => { b.disabled = true; });
         try {
-            const { results } = await decideFilmRequests(picked.map((r) => ({
+            const { results, filed = [] } = await decideFilmRequests(picked.map((r) => ({
                 id: r.item.id,
                 approve,
                 universe_id: approve && r.select.value ? Number(r.select.value) : null,
@@ -369,6 +370,7 @@ function requestCard(request, universes, reload) {
             const added = results.filter((r) => r.status === "added").length;
             const rejected = results.filter((r) => r.status === "rejected").length;
             toast(approve ? format("adminRequestsAdded", movies(added)) : format("adminRequestsRejected", movies(rejected)));
+            if (filed.length > 0) toast(format("adminFilingFiled", filedText(filed)));      // řazení podle režiséra (V4.6)
             await reload(seedLinesText(results));
         } catch (error) {
             toast(format("errorGeneric", error.message), "error");

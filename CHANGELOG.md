@@ -3,6 +3,12 @@
 All notable changes to My Movie Diary. Versions follow **V<major>.<minor>.<patch>** –
 see [docs/decisions.md](docs/decisions.md#verzování) for the rules.
 
+## V4.6 – December 2026
+- New type of collection: **Actors** – their leading roles in one place, with a new achievement, *Starstruck*, for completing them
+- New movies land in the right collections by themselves: a new Nolan movie goes straight to Christopher Nolan, a new Marvel Studios movie to the MCU
+- Movies that aren't in any collection now show up in Coming soon and in your daily picks too, not just in search
+- For agents: movies that match an actor or a studio wait as suggestions in the admin panel, and every collection can switch between adding new movies and only suggesting them
+
 ## V4.5 – December 2026
 - Every movie now has its own page: the story, genres, countries, cast & crew, trailer and all the collections it's in – and you can send it to anyone as a link
 - All your viewings in one place, with dates: add one for any day, fix a wrong date, delete a single viewing or give a date to a movie marked *Seen before*

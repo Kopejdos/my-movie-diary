@@ -40,7 +40,7 @@
 //                                       → hledání studia / klíčového slova v TMDB
 //   discover-films { company_id | keyword_id, sort: popularity | year | votes, pages? }
 //                                       → filmy studia / klíčového slova (TMDB discover, až 10 × 20)
-//   create-collection { name, description?, kind?, tmdb_collection_id?, items[], also?, reject_ids? }
+//   create-collection { name, description?, kind?, tmdb_collection_id?, items[], also?, reject_ids?, source? }
 //                                       → nová kolekce z editoru (V4.3.1) – schválení požadavku na kolekci
 //                                         (série TMDB i vlastní): filmy v daném pořadí s oddílem, sérií,
 //                                         popiskem; čekající požadavky na ně → added, reject_ids → rejected
@@ -51,6 +51,15 @@
 //                                         do films a do kolekce, čekající požadavky na ně → added;
 //                                         also = kolekce studií, kam díly přidat taky (V3.5.2.1);
 //                                         vrací blok do seedu (jen pro kontrolu)
+//
+// Automatické řazení (V4.6) – podrobnosti u fileNewFilms:
+//   filing       {}                     → zařadí nové filmy a vrátí čekající návrhy (panel na záložce Collections)
+//   filing-run   {}                     → jen zařadí nové filmy (po uložení kolekce v editoru)
+//   filing-decide { ids[], add }        → navržené filmy přidat do kolekcí / zahodit (nejvýš 50 najednou)
+//   link-collections { after? }         → najde kolekcím režisérů, herců a studií osobu nebo studio v TMDB
+//   collection-sources { universe_id }  → zdroje jedné kolekce
+//   source-add   { universe_id, role: director | actor | studio, tmdb_id }
+//   source-mode  { id, mode: auto | suggest }, source-remove { id }
 //
 // Filmy přidané do kolekcí mají universe_items.source = 'request' a řadí se podle data
 // premiéry (V3.5.2.1) – import je nesmaže a scripts/sync-seed.sh je dopíše do seedu.
@@ -77,8 +86,10 @@ function json(body: unknown, status = 200): Response {
 
 /** Chyba, která se pošle správci s daným HTTP kódem. */
 class HttpError extends Error {
-  constructor(public status: number, message: string) {
+  status: number;
+  constructor(status: number, message: string) {
     super(message);
+    this.status = status;
   }
 }
 
@@ -188,6 +199,11 @@ interface TmdbMovieDetails extends TmdbSearchResult {
   translations?: TmdbTranslations;    // s append_to_response=translations (V4.2.2)
   original_language?: string;         // V4.4.6
   videos?: { results: TmdbVideo[] };  // s append_to_response=videos (V4.4.6)
+  production_countries?: { iso_3166_1: string }[];
+  credits?: {                         // s append_to_response=credits
+    cast?: { id: number; name: string; character: string; profile_path: string | null; order: number }[];
+    crew?: { id: number; name: string; job: string }[];
+  };
 }
 
 interface TmdbVideo { key: string; site: string; type: string; official?: boolean; iso_639_1?: string; published_at?: string }
@@ -200,6 +216,52 @@ function pickTrailer(videos: { results: TmdbVideo[] } | undefined): string | nul
   const score = (v: TmdbVideo) => (v.type === "Trailer" ? 8 : 0) + (v.official ? 4 : 0) + (v.iso_639_1 === "en" ? 2 : 0);
   list.sort((a, b) => score(b) - score(a) || (b.published_at ?? "").localeCompare(a.published_at ?? ""));
   return list[0].key;
+}
+
+// ---------------------------------------------------------------------
+// Údaje pro stránku filmu (V4.5) – stejná pravidla jako v Edge Function tmdb; podle čísel
+// osob a studií se filmy řadí do kolekcí (V4.6)
+// ---------------------------------------------------------------------
+
+const DETAILS_MAX_ACTORS = 30;
+
+/** Profese z TMDB, které stránka filmu ukazuje; pořadí = pořadí na stránce. */
+const CREW_ROLES: [role: string, jobs: string[]][] = [
+  ["director", ["Director"]],
+  ["writer", ["Screenplay", "Writer", "Story"]],
+  ["music", ["Original Music Composer"]],
+  ["camera", ["Director of Photography"]],
+];
+
+interface FilmDetailsRow {
+  tmdb_id: number;
+  genres: number[];
+  countries: string[];
+  studios: { id: number; name: string }[];
+  actors: { id: number; name: string; character: string | null; photo: string | null }[];
+  crew: { id: number; name: string; role: string }[];
+  fetched_at: string;
+}
+
+/** Z odpovědi TMDB vybere jen to, co stránka filmu potřebuje. */
+function pickFilmDetails(tmdbId: number, movie: TmdbMovieDetails): FilmDetailsRow {
+  const crew = CREW_ROLES.flatMap(([role, jobs]) => {
+    const people = (movie.credits?.crew ?? []).filter((c) => jobs.includes(c.job));
+    // Jeden člověk může mít víc profesí ve stejné skupině (Writer i Screenplay) – ukázat jednou
+    return [...new Map(people.map((c) => [c.id, { id: c.id, name: c.name, role }])).values()];
+  });
+  return {
+    tmdb_id: tmdbId,
+    genres: (movie.genres ?? []).map((g) => g.id),
+    countries: (movie.production_countries ?? []).map((c) => c.iso_3166_1),
+    studios: (movie.production_companies ?? []).map((c) => ({ id: c.id, name: c.name })),
+    actors: [...(movie.credits?.cast ?? [])]
+      .sort((a, b) => a.order - b.order)
+      .slice(0, DETAILS_MAX_ACTORS)
+      .map((c) => ({ id: c.id, name: c.name, character: c.character || null, photo: c.profile_path ?? null })),
+    crew,
+    fetched_at: new Date().toISOString(),
+  };
 }
 
 // ---------------------------------------------------------------------
@@ -565,7 +627,7 @@ async function discoverFilms(db: SupabaseClient, body: Record<string, unknown>) 
 async function addFilm(db: SupabaseClient, tmdbId: number) {
   if (!Number.isInteger(tmdbId) || tmdbId <= 0) throw new HttpError(400, "Invalid tmdb_id");
   // Překlady (V4.2.2) přijdou ve stejné odpovědi
-  const d = await tmdbGet<TmdbMovieDetails>(`/movie/${tmdbId}`, { language: "en-US", append_to_response: "translations,videos" });
+  const d = await tmdbGet<TmdbMovieDetails>(`/movie/${tmdbId}`, { language: "en-US", append_to_response: "translations,videos,credits" });
 
   const film = {
     tmdb_id: d.id,
@@ -591,6 +653,9 @@ async function addFilm(db: SupabaseClient, tmdbId: number) {
       .upsert(translations, { onConflict: "tmdb_id,lang" });
     if (translationError) throw new Error(translationError.message);
   }
+  // Herci, štáb a studia (V4.6) – stránka filmu a řazení do kolekcí se pak TMDB neptají znovu
+  const { error: detailsError } = await db.from("film_details").upsert(pickFilmDetails(d.id, d));
+  if (detailsError) console.error(`film_details: ${detailsError.message}`);
   return { ...film, status: d.status, genres: (d.genres ?? []).map((g) => g.name) };
 }
 
@@ -783,7 +848,7 @@ async function suggestCollections(db: SupabaseClient, tmdbId: number, universes:
     }
   }
 
-  const rank = (kind: string) => ["series", "director", "genre", "studio", "path"].indexOf(kind);
+  const rank = (kind: string) => ["series", "director", "actor", "genre", "studio", "path"].indexOf(kind);
   return {
     suggestions: [...suggestions.values()].sort((a, b) => rank(a.kind) - rank(b.kind) || a.name.localeCompare(b.name)),
     // série má vlastní kolekci v MMD, když aspoň jeden návrh přišel ze „stejné série“ a je to série
@@ -910,6 +975,7 @@ async function insertChronological(
     source: "request",          // import ji nesmaže, sync-seed ji dopíše do seedu
     ...extra,
   });
+  if (insertError?.code === "23505") return false;            // mezitím ho přidal někdo jiný
   if (insertError) throw new Error(insertError.message);
   return true;
 }
@@ -927,15 +993,19 @@ async function studioFields(db: SupabaseClient, universeId: number, partIds: num
   // deno-lint-ignore no-explicit-any
   const rows = (data ?? []) as any[];
   const franchise = rows.find((r) => partIds.includes(r.tmdb_id) && r.franchise)?.franchise ?? name.slice(0, 60);
+  return { franchise, group_label: groupFor(rows, releaseDate) };
+}
+
+/** Oddíl pro nový film podle sousedního filmu; oddíly po desetiletích („1980s“) podle roku filmu. */
+// deno-lint-ignore no-explicit-any
+function groupFor(rows: any[], releaseDate: string | null): string | null {
   const dated = rows.filter((r) => r.film?.release_date);
   const neighbour = releaseDate
     ? [...dated].reverse().find((r) => r.film.release_date <= releaseDate) ?? dated[0]
     : rows.at(-1);
-  let group: string | null = neighbour?.group_label ?? null;
-  if (group && /^\d{4}s$/.test(group)) {
-    group = releaseDate ? `${releaseDate.slice(0, 3)}0s` : rows.at(-1)?.group_label ?? group;
-  }
-  return { franchise, group_label: group };
+  const group: string | null = neighbour?.group_label ?? null;
+  if (group && releaseDate && /^\d{4}s$/.test(group)) return `${releaseDate.slice(0, 3)}0s`;
+  return group;
 }
 
 /**
@@ -1055,7 +1125,7 @@ async function createCollection(db: SupabaseClient, options: {
   const today = new Date().toISOString().slice(0, 10);
   const cover = films.find((film) => film.status === "Released" && film.poster_path) ?? films[0];
 
-  const kind = ["series", "studio", "genre", "path", "director"].includes(options.kind ?? "") ? options.kind! : "series";
+  const kind = ["series", "studio", "genre", "path", "director", "actor"].includes(options.kind ?? "") ? options.kind! : "series";
   const { data: universe, error } = await db.from("universes").insert({
     slug, name, description, color, kind,
     source: "app",              // nová kolekce z aplikace – sync-seed ji dopíše do seedu (V3.5.2.1)
@@ -1136,7 +1206,7 @@ async function createCollection(db: SupabaseClient, options: {
     "    },",
   ].join("\n");
 
-  return { slug, name, films: films.length, requests_added: decided?.length ?? 0, also: alsoAdded, seed };
+  return { id: universe.id as number, slug, name, films: films.length, requests_added: decided?.length ?? 0, also: alsoAdded, seed };
 }
 
 /**
@@ -1181,6 +1251,14 @@ async function createCollectionFromEditor(db: SupabaseClient, body: Record<strin
   // Filmy, které správce do kolekce nevzal – jen v tomto požadavku, s důvodem „left_out“ (V4.3.3)
   if (rejectIds.length > 0) {
     await decideRequests(db, rejectIds.map((id) => ({ id, approve: false, only_this: true, reason: "left_out" })));
+  }
+
+  // Osoba nebo studio ze stavitele (V4.6) – další filmy se budou řadit samy. Starší filmy se nenavrhují:
+  // ve staviteli je agent viděl a nezaškrtl. Chyba založenou kolekci nezruší, propojit jde i později.
+  const source = body.source as Record<string, unknown> | undefined;
+  if (source) {
+    await addSource(db, { ...source, universe_id: result.id }, false)
+      .catch((error) => console.error(`source: ${error}`));
   }
   return result;
 }
@@ -1480,6 +1558,323 @@ async function dismissAllSeriesUpdates(db: SupabaseClient) {
 }
 
 // ---------------------------------------------------------------------
+// Automatické řazení do kolekcí osob a studií (V4.6)
+//
+// Kolekce má v collection_sources uložené, odkud se plní: režisér / herec (osoba TMDB) nebo studio
+// (společnost TMDB), klidně víc zdrojů (Joel & Ethan Coen). Nový film (films.filed_at = null) se
+// porovná se všemi zdroji podle film_details:
+//   • mode auto    → film se do kolekce přidá sám (výchozí u režisérů),
+//   • mode suggest → návrh v admin panelu (herci – jen hlavní role, studia).
+// Zahozený návrh se už nenabídne a film se do té kolekce nepřidá ani v režimu auto.
+// Fronta se vyřídí po každé akci, která přidává filmy, a při otevření admin panelu (balíčky).
+// ---------------------------------------------------------------------
+
+type SourceRole = "director" | "actor" | "studio";
+interface CollectionSource {
+  id: number;
+  universe_id: number;
+  role: SourceRole;
+  tmdb_id: number;
+  name: string;
+  mode: "auto" | "suggest";
+}
+
+const SOURCE_ROLES: SourceRole[] = ["director", "actor", "studio"];
+const DEFAULT_MODE: Record<SourceRole, "auto" | "suggest"> = { director: "auto", actor: "suggest", studio: "suggest" };
+const LEAD_ACTORS = 5;            // hlavní role = prvních pět herců v titulcích
+const FILING_BATCH = 40;          // kolik nových filmů zařadit najednou (zbytek příště)
+const LINK_BATCH = 10;            // kolik kolekcí propojit jedním voláním (web volá, dokud nějaké zbývají)
+const LINK_SAMPLE = 8;            // podle kolika filmů kolekce se pozná osoba nebo studio
+
+/** film_details filmů; chybějící stáhne z TMDB a uloží. missing = TMDB film nezná, failed = výpadek. */
+async function loadFilmDetails(db: SupabaseClient, ids: number[]) {
+  const details = new Map<number, FilmDetailsRow>();
+  const missing = new Set<number>();
+  for (let i = 0; i < ids.length; i += 200) {
+    const { data, error } = await db.from("film_details").select("*").in("tmdb_id", ids.slice(i, i + 200));
+    if (error) throw new Error(error.message);
+    for (const row of (data ?? []) as FilmDetailsRow[]) details.set(row.tmdb_id, row);
+  }
+  await mapLimited(ids.filter((id) => !details.has(id)), 8, async (id) => {
+    try {
+      const movie = await tmdbGet<TmdbMovieDetails>(`/movie/${id}`, { language: "en-US", append_to_response: "credits" });
+      const row = pickFilmDetails(id, movie);
+      details.set(id, row);
+      const { error } = await db.from("film_details").upsert(row);
+      if (error) console.error(`film_details: ${error.message}`);
+    } catch (error) {
+      if (error instanceof HttpError && error.message === "TMDB 404") missing.add(id);
+    }
+  });
+  return { details, missing };
+}
+
+/** Lidé nebo studia filmu v dané roli. */
+function peopleInRole(role: SourceRole, details: FilmDetailsRow): { id: number; name: string }[] {
+  if (role === "studio") return details.studios;
+  if (role === "actor") return details.actors.slice(0, LEAD_ACTORS);
+  return details.crew.filter((c) => c.role === "director");
+}
+
+const isUnreleased = (releaseDate: string | null) => !releaseDate || releaseDate > new Date().toISOString().slice(0, 10);
+
+/** Zařadí film do kolekce na místo podle premiéry, do oddílu sousedních filmů (dekáda, fáze MCU). */
+async function placeFilm(db: SupabaseClient, universeId: number, film: { tmdb_id: number; release_date: string | null }, extra: Record<string, unknown> = {}) {
+  const { data, error } = await db.from("universe_items")
+    .select("tmdb_id, group_label, release_order, film:films(release_date)")
+    .eq("universe_id", universeId).order("release_order");
+  if (error) throw new Error(error.message);
+  return await insertChronological(db, universeId, film, {
+    group_label: groupFor(data ?? [], film.release_date),
+    is_upcoming: isUnreleased(film.release_date),
+    ...extra,
+  });
+}
+
+/** Zařadí nové filmy (nejvýš FILING_BATCH). Vrací, co kam přidal, a kolik filmů ještě čeká. */
+async function fileNewFilms(db: SupabaseClient, actor: AdminActor) {
+  const filed: { title: string; universe: string }[] = [];
+  const { data: sourceRows, error: sourceError } = await db.from("collection_sources").select("*");
+  if (sourceError) return { ready: false, filed, left: 0 };        // před migrací V4.6
+  // auto dřív než suggest – kolekce s oběma film rovnou dostane a návrh už nevznikne
+  const sources = ((sourceRows ?? []) as CollectionSource[]).sort((a, b) => a.mode.localeCompare(b.mode));
+
+  const { data: queue, count, error } = await db.from("films")
+    .select("tmdb_id, title, release_date", { count: "exact" })
+    .is("filed_at", null).order("tmdb_id").limit(FILING_BATCH);
+  if (error) throw new Error(error.message);
+  const films = (queue ?? []) as { tmdb_id: number; title: string; release_date: string | null }[];
+  // Bez propojených kolekcí filmy počkají, až nějaká bude
+  if (films.length === 0 || sources.length === 0) return { ready: true, filed, left: count ?? films.length };
+
+  const ids = films.map((f) => f.tmdb_id);
+  const [{ details, missing }, universes, items, suggestions] = await Promise.all([
+    loadFilmDetails(db, ids),
+    db.from("universes").select("id, name").in("id", [...new Set(sources.map((s) => s.universe_id))]),
+    db.from("universe_items").select("universe_id, tmdb_id").in("tmdb_id", ids),
+    db.from("collection_suggestions").select("universe_id, tmdb_id").in("tmdb_id", ids),
+  ]);
+  for (const result of [universes, items, suggestions]) if (result.error) throw new Error(result.error.message);
+  const nameOf = new Map((universes.data ?? []).map((u) => [u.id, u.name as string]));
+  const done = new Set([...(items.data ?? []), ...(suggestions.data ?? [])].map((r) => `${r.universe_id}:${r.tmdb_id}`));
+
+  let finished = 0;
+  for (const film of films) {
+    const facts = details.get(film.tmdb_id);
+    if (!facts && !missing.has(film.tmdb_id)) continue;             // výpadek TMDB – zkusí se příště
+    for (const source of facts ? sources : []) {
+      const key = `${source.universe_id}:${film.tmdb_id}`;
+      if (done.has(key) || !peopleInRole(source.role, facts!).some((p) => p.id === source.tmdb_id)) continue;
+      done.add(key);
+      if (source.mode === "auto") {
+        if (await placeFilm(db, source.universe_id, film)) filed.push({ title: film.title, universe: nameOf.get(source.universe_id) ?? "" });
+      } else {
+        await suggestFilms(db, source, [film.tmdb_id]);
+      }
+    }
+    const { error: doneError } = await db.from("films").update({ filed_at: new Date().toISOString() }).eq("tmdb_id", film.tmdb_id);
+    if (doneError) throw new Error(doneError.message);
+    finished++;
+  }
+  if (filed.length > 0) await logAction(db, actor, "auto-file", null, { added: filed.map((f) => `${f.title} → ${f.universe}`).slice(0, 20) });
+  return { ready: true, filed, left: Math.max(0, (count ?? films.length) - finished) };
+}
+
+/** Zařazení po akci, která přidala filmy – chyba akci nezkazí, filmy zůstanou ve frontě. */
+async function fileAfter(db: SupabaseClient, actor: AdminActor) {
+  try {
+    return (await fileNewFilms(db, actor)).filed;
+  } catch (error) {
+    console.error(`filing: ${error}`);
+    return [];
+  }
+}
+
+async function suggestFilms(db: SupabaseClient, source: Pick<CollectionSource, "universe_id" | "role" | "name">, tmdbIds: number[]) {
+  if (tmdbIds.length === 0) return;
+  const { error } = await db.from("collection_suggestions").upsert(
+    tmdbIds.map((tmdbId) => ({ universe_id: source.universe_id, tmdb_id: tmdbId, role: source.role, source_name: source.name, status: "pending" })),
+    { onConflict: "universe_id,tmdb_id", ignoreDuplicates: true });
+  if (error) throw new Error(error.message);
+}
+
+/** Stav pro admin panel: zařadí nové filmy a vrátí čekající návrhy a počet nepropojených kolekcí. */
+async function filingStatus(db: SupabaseClient, actor: AdminActor) {
+  const result = await fileNewFilms(db, actor);
+  if (!result.ready) return { ...result, suggestions: [], unlinked: 0 };
+  const [suggestions, unlinked] = await Promise.all([
+    db.from("collection_suggestions")
+      .select("id, universe_id, tmdb_id, role, source_name, film:films(title, release_date, poster_path), universe:universes(slug, name, color)")
+      .eq("status", "pending").order("universe_id").order("id").limit(500),
+    unlinkedCollections(db),
+  ]);
+  if (suggestions.error) throw new Error(suggestions.error.message);
+  return { ...result, suggestions: suggestions.data ?? [], unlinked: unlinked.length };
+}
+
+/** Přidá navržené filmy do kolekcí, nebo návrhy zahodí. */
+async function decideSuggestions(db: SupabaseClient, rawIds: unknown, add: boolean) {
+  const ids = (Array.isArray(rawIds) ? rawIds : []).map(Number).filter((id) => Number.isInteger(id) && id > 0).slice(0, 50);
+  if (ids.length === 0) throw new HttpError(400, "Nothing to decide");
+  const { data, error } = await db.from("collection_suggestions")
+    .select("id, universe_id, tmdb_id, film:films(release_date)").in("id", ids).eq("status", "pending");
+  if (error) throw new Error(error.message);
+  // deno-lint-ignore no-explicit-any
+  const rows = (data ?? []) as any[];
+  for (const row of rows) {
+    // Po jednom – filmy do stejné kolekce si navzájem posouvají pořadí
+    if (add) await placeFilm(db, row.universe_id, { tmdb_id: row.tmdb_id, release_date: row.film?.release_date ?? null }, { source: "admin" });
+    const { error: saveError } = await db.from("collection_suggestions")
+      .update({ status: add ? "added" : "dismissed", decided_at: new Date().toISOString() }).eq("id", row.id);
+    if (saveError) throw new Error(saveError.message);
+  }
+  return { decided: rows.length };
+}
+
+// --- Propojení kolekcí s osobami a studii ------------------------------
+
+/** Kolekce osob a studií, které ještě nemají žádný zdroj. */
+async function unlinkedCollections(db: SupabaseClient): Promise<UniverseLite[]> {
+  const [universes, sources] = await Promise.all([
+    db.from("universes").select("id, slug, name, kind").in("kind", SOURCE_ROLES).order("id"),
+    db.from("collection_sources").select("universe_id"),
+  ]);
+  if (universes.error) throw new Error(universes.error.message);
+  if (sources.error) throw new Error(sources.error.message);
+  const linked = new Set((sources.data ?? []).map((s) => s.universe_id));
+  return ((universes.data ?? []) as UniverseLite[]).filter((u) => !linked.has(u.id));
+}
+
+const nameTokens = (name: string) =>
+  name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+
+/**
+ * Kdo z lidí / studií ve vzorku filmů je zdroj kolekce? Osoba se nehledá podle jména v TMDB (jmenovci),
+ * ale vezme se z titulků filmů, které v kolekci jsou.
+ *   osoba  – celé její jméno je v názvu kolekce, nebo režírovala všechny filmy vzorku (aspoň 3),
+ *   studio – název kolekce je v názvu společnosti a ta je aspoň u 40 % filmů.
+ * Když nesedí nic, vrátí nejčastější kandidáty – potvrdí je agent.
+ */
+function detectSources(universe: UniverseLite, sample: FilmDetailsRow[]) {
+  const role = universe.kind as SourceRole;
+  const found = new Map<number, { tmdb_id: number; name: string; films: number }>();
+  for (const details of sample) {
+    for (const person of new Map(peopleInRole(role, details).map((p) => [p.id, p])).values()) {
+      const entry = found.get(person.id) ?? { tmdb_id: person.id, name: person.name, films: 0 };
+      entry.films++;
+      found.set(person.id, entry);
+    }
+  }
+  const all = [...found.values()].sort((a, b) => b.films - a.films);
+  const collection = new Set(nameTokens(universe.name));
+  const core = companyTokens(universe.name);
+  const sure = all.filter((c) => {
+    if (role === "studio") {
+      const company = new Set(companyTokens(c.name));
+      return core.length > 0 && core.every((t) => company.has(t)) && c.films >= sample.length * 0.4;
+    }
+    const tokens = nameTokens(c.name);
+    return (tokens.length > 0 && tokens.every((t) => collection.has(t)))
+      || (role === "director" && sample.length >= 3 && c.films === sample.length);
+  });
+  return { sure, candidates: all.filter((c) => c.films >= Math.max(2, sample.length * 0.3)).slice(0, 3) };
+}
+
+/** Rovnoměrný vzorek (začátek, střed i konec kolekce). */
+function spread<T>(list: T[], size: number): T[] {
+  if (list.length <= size) return list;
+  return Array.from({ length: size }, (_, i) => list[Math.round((i * (list.length - 1)) / (size - 1))]);
+}
+
+/**
+ * Propojí další nepropojené kolekce (id > after). Jasné uloží rovnou, u nejasných vrátí kandidáty.
+ * after = odkud pokračovat, null = hotovo.
+ */
+async function linkCollections(db: SupabaseClient, actor: AdminActor, rawAfter: unknown) {
+  const from = Number(rawAfter) || 0;
+  const waiting = (await unlinkedCollections(db)).filter((u) => u.id > from);
+  const batch = waiting.slice(0, LINK_BATCH);
+  const linked: { name: string; sources: string[]; suggested: number }[] = [];
+  const unsure: { id: number; slug: string; name: string; kind: string; candidates: { tmdb_id: number; name: string; films: number }[]; sample: number }[] = [];
+
+  for (const universe of batch) {
+    const { data, error } = await db.from("universe_items").select("tmdb_id").eq("universe_id", universe.id).order("release_order");
+    if (error) throw new Error(error.message);
+    const { details } = await loadFilmDetails(db, spread((data ?? []).map((i) => i.tmdb_id as number), LINK_SAMPLE));
+    const sample = [...details.values()];
+    const { sure, candidates } = detectSources(universe, sample);
+    if (sure.length === 0) {
+      unsure.push({ id: universe.id, slug: universe.slug, name: universe.name, kind: universe.kind, candidates, sample: sample.length });
+      continue;
+    }
+    let suggested = 0;
+    for (const person of sure) suggested += (await saveSource(db, universe, universe.kind as SourceRole, person, true)).suggested;
+    linked.push({ name: universe.name, sources: sure.map((s) => s.name), suggested });
+  }
+  if (linked.length > 0) await logAction(db, actor, "link-collections", null, { linked: linked.map((l) => l.name) });
+  return {
+    linked, unsure,
+    after: waiting.length > batch.length ? batch.at(-1)!.id : null,
+    left: waiting.length - batch.length,
+  };
+}
+
+/** Uloží zdroj kolekce; backlog = navrhnout i starší filmy osoby, které v MMD jsou a v kolekci chybí. */
+async function saveSource(db: SupabaseClient, universe: { id: number; slug: string }, role: SourceRole, person: { tmdb_id: number; name: string }, backlog: boolean) {
+  const { data: source, error } = await db.from("collection_sources")
+    .upsert({ universe_id: universe.id, role, tmdb_id: person.tmdb_id, name: person.name, mode: DEFAULT_MODE[role] }, { onConflict: "universe_id,role,tmdb_id" })
+    .select("*").single();
+  if (error) throw new Error(error.message);
+  return { source: source as CollectionSource, suggested: backlog ? await suggestBacklog(db, universe, source as CollectionSource) : 0 };
+}
+
+/**
+ * Starší filmy osoby z katalogu, které v její kolekci chybí → návrhy (nikdy rovnou – některé můžou
+ * chybět schválně). Filmy, které někdo z kolekce odebral, se nenavrhnou. Studia mají v TMDB
+ * i tisíce filmů, u nich se starší filmy neprocházejí.
+ */
+async function suggestBacklog(db: SupabaseClient, universe: { id: number; slug: string }, source: CollectionSource): Promise<number> {
+  if (source.role === "studio") return 0;
+  const credits = await tmdbGet<{ cast?: { id: number; order?: number }[]; crew?: { id: number; job: string }[] }>(
+    `/person/${source.tmdb_id}/movie_credits`, { language: "en-US" });
+  const ids = [...new Set(source.role === "director"
+    ? (credits.crew ?? []).filter((c) => c.job === "Director").map((c) => c.id)
+    : (credits.cast ?? []).filter((c) => (c.order ?? 99) < LEAD_ACTORS).map((c) => c.id))];
+  if (ids.length === 0) return 0;
+
+  const [films, items, removed, known] = await Promise.all([
+    db.from("films").select("tmdb_id").in("tmdb_id", ids),
+    db.from("universe_items").select("tmdb_id").eq("universe_id", universe.id),
+    db.from("seed_removals").select("tmdb_id").eq("universe_slug", universe.slug),
+    db.from("collection_suggestions").select("tmdb_id").eq("universe_id", universe.id),
+  ]);
+  for (const result of [films, items, removed, known]) if (result.error) throw new Error(result.error.message);
+  const skip = new Set([...(items.data ?? []), ...(removed.data ?? []), ...(known.data ?? [])].map((r) => r.tmdb_id));
+  const missing = (films.data ?? []).map((f) => f.tmdb_id as number).filter((id) => !skip.has(id));
+  await suggestFilms(db, source, missing);
+  return missing.length;
+}
+
+/** Přidá kolekci zdroj ručně (editor, potvrzení nejasné kolekce). Jméno se bere z TMDB. */
+async function addSource(db: SupabaseClient, body: Record<string, unknown>, backlog: boolean) {
+  const role = SOURCE_ROLES.find((r) => r === body.role);
+  const tmdbId = Number(body.tmdb_id);
+  if (!role || !Number.isInteger(tmdbId) || tmdbId <= 0) throw new HttpError(400, "Invalid source");
+  const { data: universe } = await db.from("universes").select("id, slug, name, kind").eq("id", Number(body.universe_id)).maybeSingle();
+  if (!universe) throw new HttpError(404, "Collection not found");
+  if (universe.kind === "path") throw new HttpError(400, "Paths are always filled by hand");
+  const { name } = await tmdbGet<{ name: string }>(`/${role === "studio" ? "company" : "person"}/${tmdbId}`);
+  return { ...(await saveSource(db, universe, role, { tmdb_id: tmdbId, name }, backlog)), universe: universe.name as string };
+}
+
+async function setSourceMode(db: SupabaseClient, id: number, mode: unknown) {
+  if (mode !== "auto" && mode !== "suggest") throw new HttpError(400, "Invalid mode");
+  const { error } = await db.from("collection_sources").update({ mode }).eq("id", id);
+  if (error) throw new Error(error.message);
+  return { id, mode };
+}
+
+// ---------------------------------------------------------------------
 // Vstupní bod
 // ---------------------------------------------------------------------
 
@@ -1528,7 +1923,7 @@ Deno.serve(async (request) => {
             rejected: decided.results.length - added.length,
           });
         }
-        return json(decided);
+        return json({ ...decided, filed: added.length > 0 ? await fileAfter(db, actor) : [] });
       }
       case "add-item": {
         // Film do kolekce z admin panelu (V3.5.2.1): detail z TMDB + zařazení podle data premiéry
@@ -1541,7 +1936,7 @@ Deno.serve(async (request) => {
           source: "admin",
         });
         await logAction(db, actor, "add-film", film.title, { universe_id: universeId, tmdb_id: film.tmdb_id });
-        return json({ ...film, added });
+        return json({ ...film, added, filed: await fileAfter(db, actor) });
       }
       case "series-updates":       // kontrola sérií, jen když od poslední uběhl den (V3.5.2.3)
         return json(await seriesCheck(db, false));
@@ -1550,7 +1945,7 @@ Deno.serve(async (request) => {
       case "series-decide": {
         const result = await decideSeriesUpdate(db, Number(body.id), body.add === true, body.also);
         await logAction(db, actor, body.add === true ? "series-add" : "series-dismiss", String(body.id), { status: result.status });
-        return json(result);
+        return json({ ...result, filed: result.status === "added" ? await fileAfter(db, actor) : [] });
       }
       case "series-dismiss-all":
         return json(await dismissAllSeriesUpdates(db));
@@ -1559,12 +1954,45 @@ Deno.serve(async (request) => {
       case "request-create-collection": {
         const result = await createCollectionFromSeries(db, Number(body.tmdb_collection_id), body.name, body.tmdb_ids, body.also);
         await logAction(db, actor, "create-collection", result.slug, { films: result.films, from: "tmdb-series" });
-        return json(result);
+        return json({ ...result, filed: await fileAfter(db, actor) });
       }
       case "create-collection": {
         const result = await createCollectionFromEditor(db, body) as { slug?: string; films?: number };
         await logAction(db, actor, "create-collection", result.slug ?? String(body.name ?? ""), { films: result.films ?? null, kind: body.kind ?? "series" });
+        return json({ ...result, filed: await fileAfter(db, actor) });
+      }
+      // Automatické řazení (V4.6)
+      case "filing":
+        return json(await filingStatus(db, actor));
+      case "filing-run":
+        return json({ filed: await fileAfter(db, actor) });
+      case "filing-decide": {
+        const result = await decideSuggestions(db, body.ids, body.add === true);
+        await logAction(db, actor, body.add === true ? "suggestion-add" : "suggestion-dismiss", cleanText(body.label, 120), { films: result.decided });
         return json(result);
+      }
+      case "link-collections":
+        return json(await linkCollections(db, actor, body.after));
+      case "collection-sources": {
+        const { data, error } = await db.from("collection_sources").select("*").eq("universe_id", Number(body.universe_id)).order("id");
+        if (error) throw new Error(error.message);
+        return json(data ?? []);
+      }
+      case "source-add": {
+        const result = await addSource(db, body, true);
+        await logAction(db, actor, "source-add", result.universe, { source: result.source.name });
+        return json(result);
+      }
+      case "source-mode": {
+        const result = await setSourceMode(db, Number(body.id), body.mode);
+        await logAction(db, actor, "source-mode", cleanText(body.label, 120), { mode: result.mode });
+        return json(result);
+      }
+      case "source-remove": {
+        const { error } = await db.from("collection_sources").delete().eq("id", Number(body.id));
+        if (error) throw new Error(error.message);
+        await logAction(db, actor, "source-remove", cleanText(body.label, 120));
+        return json({ removed: true });
       }
       default:
         return json({ error: `Unknown action: ${body.action}` }, 400);

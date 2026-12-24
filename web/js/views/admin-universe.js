@@ -18,8 +18,9 @@ import { field } from "./login.js";
 import { requireAdminView } from "./admin.js";
 import { createCollectionEditor, unsavedText } from "./collection-editor.js";
 import { tmdbSearchPanel } from "./tmdb-search-panel.js";
+import { sourcesPanel } from "./admin-filing.js";
 
-const KINDS = [["series", "kindSeries"], ["studio", "kindStudio"], ["director", "kindDirectorOption"], ["genre", "kindGenre"], ["path", "kindPathOption"]];
+const KINDS = [["series", "kindSeries"], ["studio", "kindStudio"], ["director", "kindDirectorOption"], ["actor", "kindActorOption"], ["genre", "kindGenre"], ["path", "kindPathOption"]];
 
 export async function adminUniverseView(container, context) {
     if (!requireAdminView(container)) return;
@@ -168,6 +169,7 @@ function buildPage(container, universe, categories, reload) {
             h("h1", {}, universe.name),
         ),
         details.element,
+        universe.kind === "path" ? null : sourcesPanel(universe),      // automatické řazení (V4.6)
         search.element,
         h("div", { class: "section-title" },
             h("h2", {}, TEXTS.adminMoviesInUniverse),

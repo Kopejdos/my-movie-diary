@@ -100,8 +100,8 @@ export async function fetchSearchData() {
     return { universes, items, otherFilms };
 }
 
-/** Pořadí typů kolekcí na přehledu – cesty až na konci (V3.0.1; dřív byly první), režiséři za studii (V4.3.5). */
-export const KIND_ORDER = ["series", "studio", "director", "genre", "path"];
+/** Pořadí typů kolekcí na přehledu – cesty až na konci (V3.0.1; dřív byly první), režiséři za studii (V4.3.5), za nimi herci (V4.6). */
+export const KIND_ORDER = ["series", "studio", "director", "actor", "genre", "path"];
 
 /**
  * Jedno univerzum podle adresy (slug) včetně filmů v pořadí vydání, nebo null.
@@ -189,9 +189,15 @@ export function inComingSoonWindow(film) {
  * Film ve více kolekcích je jednou a nese seznam kolekcí (série první).
  * Bere se ze stejného seznamu filmů jako hledání (V3.3.2) – chystaný se pozná podle data,
  * ne jen podle příznaku, takže dotaz na is_upcoming nestačí.
+ * Filmy bez kolekce (V4.6) mají seznam kolekcí prázdný.
  */
 export async function fetchComingSoon() {
-    const { universes, items } = await fetchSearchData();
+    const { universes, items, otherFilms } = await fetchSearchData();
+    return comingSoonEntries(universes, items, otherFilms);
+}
+
+/** Výpočet pro fetchComingSoon – z načtených kolekcí, jejich filmů a filmů bez kolekce. */
+export function comingSoonEntries(universes, items, otherFilms = []) {
     const universeById = new Map(universes.map((u) => [u.id, u]));
 
     const byFilm = new Map();
@@ -201,6 +207,10 @@ export async function fetchComingSoon() {
         const entry = byFilm.get(item.film.tmdb_id) ?? { film: item.film, universes: [] };
         if (!entry.universes.includes(universe)) entry.universes.push(universe);
         byFilm.set(item.film.tmdb_id, entry);
+    }
+    for (const film of otherFilms) {
+        // bez kolekce není příznak is_upcoming – film bez data premiéry se bere jako chystaný
+        if (isUpcoming({ film, is_upcoming: true }) && inComingSoonWindow(film)) byFilm.set(film.tmdb_id, { film, universes: [] });
     }
 
     // Kolekce u filmu: série první, pak studia a výběry; filmy podle premiéry, bez data na konci

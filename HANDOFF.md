@@ -23,7 +23,7 @@ filmy, úrovně a achievementy, pět jazyků a admin panel pro tým agentů.
   `tmdb`, `admin`, `requests`, `account`, `login`), data o filmech z TMDB přes Edge Function.
 - **Velikost:** 428 kolekcí, ~4 160 různých filmů v kolekcích + filmy mimo kolekce z požadavků.
 
-## Aktuální verze: V4.5 (hotová, čeká na vydání podle `docs/setup.md`, krok 36)
+## Aktuální verze: V4.6 (hotová, čeká na vydání podle `docs/setup.md`, krok 37)
 
 Poslední hotové věci:
 - **V4.4.6** – okno s detailem filmu (klik na plakát / název: popis, kolekce, trailer na YouTube, TMDB),
@@ -38,27 +38,24 @@ Poslední hotové věci:
   přijde oznámení; účet z Googlu si s novou adresou nastaví i heslo.
 - **V4.5** – stránka filmu `#/film/<tmdb_id>` (`web/js/views/film.js`, logika `web/js/film-page-data.js`): zhlédnutí
   s daty, hodnocení, popis, herci, štáb, kolekce; tabulka `film_details`, kterou plní akce `film-details` funkce `tmdb`.
+- **V4.6** – automatické řazení nových filmů (`fileNewFilms` ve funkci `admin`, tabulky `collection_sources`
+  a `collection_suggestions`, panel `web/js/views/admin-filing.js`), typ kolekce Actors, filmy bez kolekce v Coming soon.
 
 Tým: vlastník (balíčky, import, migrace, nasazení) + agent, který přidává kolekce režisérů a filmy přes
 admin panel. Změny z admin panelu se při dalším importu propíšou do seedu (`scripts/sync-seed.sh`).
 
-## Další krok: V4.6 – Samostatné filmy a automatické řazení
+## Další krok: V4.7 – Lepší hledání
 
 Podrobný plán je v `docs/decisions.md`, oddíl **„V4.4.6.2–V5.0 – stránka filmu, samostatné filmy, hledání, oblíbené, vzhledy, nové jméno“**.
-Před programováním navrhnout datový model a počkat na schválení vlastníka.
+Před programováním navrhnout postup a počkat na schválení vlastníka.
 
-Co už existuje a dá se použít:
-- Každý film má stránku i bez kolekce (V4.5); hledání filmy mimo kolekce zná (`otherFilms`, pohled `other_films`).
-- `film_details` má čísla osob a studií z TMDB (`crew`, `actors`, `studios`) – plní se ale až při prvním otevření
-  stránky, při přidání filmu je potřeba je dotáhnout hned.
-- Admin panel už při přidání filmu nabízí kolekci režiséra podle jména (funkce `admin`, V4.3.5).
-- Stavitel kolekcí umí osobu, dvojici, studio i klíčové slovo (V4.3.2).
+Co už existuje: hledání v prohlížeči (`web/js/search.js`, `buildSearchIndex`), popisy v `films.overview`
+a `film_translations.overview`, herci a štáb v `film_details` (zatím jen u otevřených a nově přidaných filmů).
 
-## Plán od V4.6
+## Plán od V4.7
 
 | Verze | Obsah |
 |---|---|
-| V4.6 | Samostatné filmy (film nemusí být v kolekci) + **automatické řazení**: nový film se sám přidá do kolekce svého režiséra; u herců (hlavní role) a studií jako návrh pro agenty s jedním kliknutím. Typ kolekce **Actors**. První vlna samostatných filmů z čekajících požadavků. |
 | V4.7 | Lepší hledání – překlepy a podobné názvy (v prohlížeči), hledání v popisech filmů (fulltext na serveru) |
 | V4.8 | Favorites (filmy i kolekce, veřejný profil a přátelé) + **Naskoč zpět** podle bodování (oblíbený film 4, oblíbená kolekce 2, čas od posledního zhlédnutí 1 bod za půl roku až 11, počet zhlédnutí 3–0, hranice 11) |
 | V4.9 | Vzhledy Simple / Theater / Party (+ Modern, Paper), každý světlý i tmavý, jen vizuálně; výchozí Modern tmavý; automatické kontroly kontrastu |
@@ -96,6 +93,6 @@ filmy, kolekce podle herců, časem seriály a knihy.
 ## Jak začít v Claude Code
 
 1. Přečti `CLAUDE.md`, tenhle soubor a v `docs/decisions.md` oddíly *Plán fází* a *V4.4.6.2–V5.0*.
-2. Spusť `node --test` – výchozí stav musí projít (V4.5: 172 testů, 0 chyb).
-3. U V4.5 shrň, jak ji chápeš, navrhni datový model a pořadí kroků
+2. Spusť `node --test` – výchozí stav musí projít (V4.6: 188 testů, 0 chyb).
+3. U V4.7 shrň, jak ji chápeš, navrhni datový model a pořadí kroků
    a počkej na schválení vlastníka.

@@ -12,6 +12,7 @@
 import {
     searchPeople, fetchPersonFilms, searchCompanies, searchKeywords, discoverFilms, createCollection,
 } from "../admin.js";
+import { builderSource } from "../filing.js";
 import { TEXTS, format, movies } from "../texts.js";
 import { h, mount, poster, pill, toast, loadingView } from "../dom.js";
 import { requireAdminView, adminHeader } from "./admin.js";
@@ -19,7 +20,7 @@ import { similarBox } from "./admin-requests.js";
 
 const SOURCES = ["person", "two", "studio", "keyword"];
 const DOCUMENTARY = 99;                 // žánr TMDB „Documentary“
-const KINDS = [["series", "kindSeries"], ["studio", "kindStudio"], ["director", "kindDirectorOption"], ["genre", "kindGenre"], ["path", "kindPathOption"]];
+const KINDS = [["series", "kindSeries"], ["studio", "kindStudio"], ["director", "kindDirectorOption"], ["actor", "kindActorOption"], ["genre", "kindGenre"], ["path", "kindPathOption"]];
 
 export function adminBuilderView(container) {
     if (!requireAdminView(container)) return;
@@ -314,9 +315,10 @@ export function adminBuilderView(container) {
         create.name.value = state.source === "two" && a && b ? `${a.name} & ${b.name}` : state.picked.a?.name ?? "";
         create.groupA.value = a?.name ?? "";
         create.groupB.value = b?.name ?? "";
-        // Režisér (role režie u jedné osoby) → kolekce typu Director (V4.3.5)
+        // Jedna osoba: role režie → kolekce typu Director (V4.3.5), role herec → Actor (V4.6)
         create.kind.value = state.source === "studio" ? "studio" : state.source === "keyword" ? "genre"
-            : state.source === "person" && filters.role.value === "directing" ? "director" : "series";
+            : state.source !== "person" ? "series"
+            : { directing: "director", acting: "actor" }[filters.role.value] ?? "series";
         mount(create.grouping,
             h("option", { value: "none" }, TEXTS.adminBuilderGroup_none),
             h("option", { value: "decade" }, TEXTS.adminBuilderGroup_decade),
@@ -407,6 +409,10 @@ export function adminBuilderView(container) {
                 description: create.description.value.trim() || null,
                 kind: create.kind.value,
                 items: itemsToCreate(),
+                // další filmy osoby nebo studia se pak řadí samy (V4.6)
+                source: builderSource({
+                    source: state.source, kind: create.kind.value, role: filters.role.value, picked: state.picked.a,
+                }),
             });
             toast(format("adminNewCollectionCreated", result.name, movies(result.films)));
             mount(create.result,

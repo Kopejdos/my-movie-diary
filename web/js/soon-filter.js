@@ -26,16 +26,22 @@ function matchingUniverses(entry, kind, categoryId) {
         && (categoryId === null || (u.categoryIds ?? []).includes(categoryId)));
 }
 
+/** Projde film druhem a kategorií? Film bez kolekce (V4.6) jen bez filtru – druh ani kategorii nemá. */
+function matchesFilter(entry, kind, categoryId) {
+    if (kind === "all" && categoryId === null) return true;
+    return matchingUniverses(entry, kind, categoryId).length > 0;
+}
+
 /**
  * Filtr seznamu chystaných filmů.
- * options: { query, kind ("all" | series | studio | director | genre | path), categoryId (null = vše),
+ * options: { query, kind ("all" | series | studio | director | actor | genre | path), categoryId (null = vše),
  *            watchlistOnly, watchlist (Set tmdb_id) }
  */
 export function filterComingSoon(entries, { query = "", kind = "all", categoryId = null, watchlistOnly = false, watchlist = new Set() } = {}) {
     const hasQuery = normalize(query) !== "";
     return entries.filter((entry) => {
         if (watchlistOnly && !watchlist.has(entry.film.tmdb_id)) return false;
-        if (matchingUniverses(entry, kind, categoryId).length === 0) return false;
+        if (!matchesFilter(entry, kind, categoryId)) return false;
         if (!hasQuery) return true;
         entry.haystack ??= soonHaystack(entry);
         return matchesQuery(entry.haystack, query);
@@ -51,8 +57,8 @@ export function soonFacets(entries, { query = "", kind = "all", categoryId = nul
     const kindCounts = new Map(kinds.map((k) => [k, base.filter((e) => matchingUniverses(e, k, categoryId).length > 0).length]));
     const categoryCounts = new Map(categories.map((c) => [c.id, base.filter((e) => matchingUniverses(e, kind, c.id).length > 0).length]));
     return {
-        all: base.filter((e) => matchingUniverses(e, "all", categoryId).length > 0).length,
-        allCategories: base.filter((e) => matchingUniverses(e, kind, null).length > 0).length,
+        all: base.filter((e) => matchesFilter(e, "all", categoryId)).length,
+        allCategories: base.filter((e) => matchesFilter(e, kind, null)).length,
         kinds: kindCounts,
         categories: categoryCounts,
     };

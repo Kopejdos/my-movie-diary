@@ -11,11 +11,11 @@ import { collectionPill } from "./film-controls.js";
 
 /**
  * Panel „What to watch today?“.
- * data = { universes, items, categories, counts, watchlist, userId }
+ * data = { universes, items, otherFilms, categories, counts, watchlist, userId }
  * onWatched = po označení filmu jako viděného (přehled se načte znovu – mění se postup).
  */
 export function todayPanel(data, onWatched) {
-    const catalog = buildCatalog(data.universes, data.items, todayLocal());
+    const catalog = buildCatalog(data.universes, data.items, todayLocal(), data.otherFilms);
     const seed = `${todayLocal()}|${data.userId ?? ""}`;    // stejný den = stejné tipy
     const shown = new Set();                                 // filmy, které už Shuffle ukázal
     let shuffle = 0;
@@ -66,7 +66,8 @@ export function todayPanel(data, onWatched) {
         }
 
         const { film, universe } = pick;
-        const href = universe ? `#/collection/${universe.slug}` : "#/watchlist";
+        // Film bez kolekce (V4.6) vede na svoji stránku
+        const href = universe ? `#/collection/${universe.slug}` : `#/film/${film.tmdb_id}`;
         const node = h("article", { class: `today-card today-card--${type}` },
             h("a", { class: "today-card__poster-link", href, tabindex: "-1", "aria-hidden": "true" },
                 poster(film.poster_path, film.title, "today-card__poster", true, "small")),

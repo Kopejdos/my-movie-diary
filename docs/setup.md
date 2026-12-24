@@ -309,6 +309,9 @@ Na svém osobním účtu zůstane běžný uživatel a heslo k hlavnímu admin �
     testovacím účtu (e-mail s odkazem na novou adresu, po potvrzení oznámení na starou).
 36. **Stránka filmu (V4.5):** migrace `20261224100000_film_details.sql`, potom znovu nasadit Edge Function **`tmdb`**
     (Verify JWT vypnuté). Import ani skripty nejsou potřeba – herci a štáb se stáhnou, až film někdo poprvé otevře.
+37. **Automatické řazení a kolekce herců (V4.6):** migrace `20261225100000_collection_filing.sql`, potom znovu nasadit
+    Edge Function **`admin`** (Verify JWT vypnuté). Po nasazení webu v admin panelu → *Collections* kliknout na
+    **Link … collections to TMDB** a projít nejasné kolekce (*Which one is it?*) a návrhy. Import ani skripty nejsou potřeba.
 
 **Seed a admin panel (od V3.5.2.1):** seed je zdroj pravdy pro import, ale **úpravy z aplikace se neztratí** –
 databáze si je pamatuje (`universe_items.source`, `universes.source`, tabulka `seed_removals`) a `import.sh`
