@@ -2796,6 +2796,7 @@ testovacích seznamů byla vymyšlená.
 - **Jazyk se po změně ukládá až po novém načtení stránky** (značka v prohlížeči) – stránka se po změně hned načítá
   znovu a požadavek by se mohl přerušit. Při chybě se to zkusí při dalším otevření.
 - **Předmět má podmínky jako tělo** (Supabase ho zpracuje stejnou šablonou), dvojjazyčný být nemusí.
+  Celý zápis smí mít **nejvýš 255 znaků** (limit Supabase), proto zkrácený kód a kratší německé předměty.
 - **Šablony zůstaly v `supabase/templates/`** (plán psal `supabase/email-templates/`) – složka už existovala.
 - **Texty jako proměnné nad jedním vzhledem**, ne pět kopií celého HTML – vzhled se mění na jednom místě.
 

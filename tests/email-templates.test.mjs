@@ -28,12 +28,12 @@ const HEADINGS = {
 };
 const SUBJECTS = {
     "confirm-signup": {
-        en: "Confirm your email", cs: "Potvrď svůj e-mail", de: "Bestätige deine E-Mail-Adresse",
+        en: "Confirm your email", cs: "Potvrď svůj e-mail", de: "E-Mail bestätigen",
         es: "Confirma tu correo", uk: "Підтвердь свій email",
     },
     "reset-password": HEADINGS["reset-password"],
     "change-email": {
-        en: "Confirm your new email", cs: "Potvrď nový e-mail", de: "Bestätige deine neue E-Mail-Adresse",
+        en: "Confirm your new email", cs: "Potvrď nový e-mail", de: "Neue E-Mail bestätigen",
         es: "Confirma tu nuevo correo", uk: "Підтвердь новий email",
     },
 };
@@ -77,8 +77,8 @@ for (const name of Object.keys(HEADINGS)) {
         assert.ok(visible(renderTemplate(body, data("uk", ""))).includes(" Привіт! "));
     });
 
-    test(`${name}: předmět je na jednom řádku`, () => {
-        assert.ok(subject.length > 0);
+    test(`${name}: předmět je na jednom řádku a má nejvýš 255 znaků (limit Supabase)`, () => {
+        assert.ok(subject.length > 0 && subject.length <= 255, `${subject.length} znaků`);
         assert.ok(!subject.includes("\n"));
     });
 }

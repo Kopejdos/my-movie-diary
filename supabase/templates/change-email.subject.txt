@@ -1,1 +1,1 @@
-{{ $lang := printf "%v" .Data.lang }}{{ if eq $lang "cs" }}Potvrď nový e-mail{{ else if eq $lang "de" }}Bestätige deine neue E-Mail-Adresse{{ else if eq $lang "es" }}Confirma tu nuevo correo{{ else if eq $lang "uk" }}Підтвердь новий email{{ else }}Confirm your new email{{ end }} – My Movie Diary
+{{$l := print .Data.lang}}{{if eq $l "cs"}}Potvrď nový e-mail{{else if eq $l "de"}}Neue E-Mail bestätigen{{else if eq $l "es"}}Confirma tu nuevo correo{{else if eq $l "uk"}}Підтвердь новий email{{else}}Confirm your new email{{end}} – My Movie Diary

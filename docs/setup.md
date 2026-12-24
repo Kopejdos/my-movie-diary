@@ -128,7 +128,7 @@ Po změně kódu funkce: v dashboardu otevřít funkci → Code → vložit nov�
 | Change email address | `change-email.html` | `change-email.subject.txt` |
 
 U každé: do **Subject** vložit celý řádek ze souboru `.subject.txt`, do **Message body** celý obsah souboru `.html`
-→ Save. Od V4.4.6.2 jsou v obou texty v pěti jazycích a vybere se podle jazyka uloženého u účtu (`.Data.lang`,
+→ Save. Předmět smí mít nejvýš 255 znaků i s kódem (limit Supabase, hlídá ho test). Od V4.4.6.2 jsou v obou texty v pěti jazycích a vybere se podle jazyka uloženého u účtu (`.Data.lang`,
 jinak angličtina) – náhled v Supabase proto může ukazovat i kód šablony, rozhoduje skutečný e-mail. Proměnné `{{ .ConfirmationURL }}`,
 `{{ .Data.username }}`, `{{ .Email }}`, `{{ .NewEmail }}` doplní Supabase.
 

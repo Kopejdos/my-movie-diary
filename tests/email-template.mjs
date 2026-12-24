@@ -21,7 +21,7 @@ export function renderTemplate(source, data) {
             if (!(variable[1] in variables)) throw new Error(`Neznámá proměnná ${expression}`);
             return variables[variable[1]];
         }
-        const printed = expression.match(/^printf "%v" (\.\S+)$/);
+        const printed = expression.match(/^(?:printf "%v"|print) (\.\S+)$/);
         if (printed) return String(value(printed[1]) ?? "<nil>");
         if (/^(\.\w+)+$/.test(expression)) {
             return expression.slice(1).split(".").reduce((object, key) => object?.[key], data);
