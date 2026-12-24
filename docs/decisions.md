@@ -215,6 +215,8 @@ Formát **V<hlavní>.<vedlejší>.<oprava>** (např. V1.2.1):
 - **V3.6.4** – oprava výkonu přehledu pro přihlášené (patch k V3.6.2).
 - **V4.0.1** – rozložení stránky Settings na širší obrazovce (patch k V4.0).
 - **V4.4.6.1** – agenti a vyhrazená slova v nickách (doplněk k V4.4.6, čtvrté číslo jako u V4.3.1.1).
+- **V4.4.6.2** – e-maily v jazyce uživatele (oprava podle zpětné vazby, nečeká na V4.5).
+- **V4.10–V4.12** – po V4.9 pokračuje vedlejší číslo desítkami (V4.10, V4.11…), kapitola 4 končí Wrapped.
 - Verze a **měsíc poslední aktualizace** jsou v patičce webu (např. „V1.1 · November 2026“). Obojí je v `web/js/config.js` (`APP_VERSION`, `APP_UPDATED` ve tvaru `2026-11` – od V4.2.1 se název měsíce ukáže v jazyce aplikace) – při vydání nové verze se změní tam.
 - Při vydání: úprava `config.js`, záznam do `CHANGELOG.md`, commit a **tag verze** (`git tag v1.1`, `git push --tags`). Tagy `faze-N` z verzí V0.x zůstávají, od V1.1 se používají jen tagy `vX.Y`.
 
@@ -381,12 +383,16 @@ Nejdřív se uklidí a rozšíří to, co už na webu je (V3.0), a teprve podle 
 | 47e | V4.4.5 | Coming soon: hledání a filtr ✅ | na stránce Coming soon **hledání** (název, rok, kolekce) a **filtr** jako na přehledu (druh kolekce, žánr) + **jen můj watchlist**; balíčky umí **přidat filmy do existujících kolekcí** (`addFilms`) – 14 chystaných a letos vydaných filmů do kolekcí z V4.4.x |
 | 47f | V4.4.6 | Optimalizace rozhraní a rozšíření admin týmu ✅ | **detail filmu** (klik na plakát / název – větší plakát, popis v jazyce aplikace, kolekce, **trailer na YouTube**, TMDB); český film česky (**původní název v původním jazyce**); **admin tým** – vlastník a další správci, **deník správců** (záložka Activity), **návod pro správce** (`docs/admin-guide.md`); přesnější import (hledání podle přesného názvu ±1 rok) a **opravy 19 špatně spárovaných filmů** (`fix` v balíčcích), filmy do správné skupiny (`addFilms` podle roku), import bez dvojí synchronizace seedu; Bud Spencer & Terence Hill sólo, Short Circuit, Hřbitov zvířátek |
 | 47f.1 | V4.4.6.1 | Agenti ✅ | správci se v rozhraní jmenují **agenti** (`Agent_A`, `Agent_F`); **vyhrazená slova** v nickách (*admin*, *agent*, *staff*…) – běžný uživatel ne, agent ano, urážky nikdo; vyhrazená slova se nekontrolují v názvech seznamů; přepínání v záložce Nicknames |
+| 47f.2 | V4.4.6.2 | E-maily v jazyce uživatele | ověřovací e-mail, obnova hesla a změna e-mailu v jazyce webu (cs, de, es, uk, jinak en) – jazyk se uloží k účtu při registraci a při změně v Settings, šablony Supabase s větvemi podle `.Data.lang` |
 | 48 | V4.5 | Stránka filmu | každý film má **vlastní stránku** `#/film/<id>` (z okna detailu z V4.4.6): zhlédnutí s daty, +1 / −1, *Seen before*, watchlist, hodnocení, popis, **herci a štáb** z TMDB, žánry, země, trailer, **kolekce, ve kterých film je**; hledání filmu vede na jeho stránku; inspirace rozložením ČSFD, data jen z TMDB |
 | 49 | V4.6 | Samostatné filmy a automatické řazení | film nemusí být v kolekci (schválený požadavek *No collection* – dnes jen v hledání – dostane stránku a je vidět všude); **nový film se sám zařadí** do kolekcí svého režiséra, herců a studia (režisér rovnou, herec a studio jako návrh pro agenty); typ kolekce **Actors**; první vlna samostatných filmů z požadavků |
-| 50 | V4.7 | Dýško | dobrovolný příspěvek na provoz přes externí odkaz (Ko-fi / Buy Me a Coffee / GitHub Sponsors) – **nic neodemyká**, žádné platby na webu, nikde se neukazuje, kdo přispěl |
-| 51 | V4.8 | Optimalizace před seriály | úklid a výkon s velkým katalogem (načítání, hledání, import), **katalog v mezipaměti prohlížeče** pro opakované návštěvy – připravit půdu pro kapitolu V5 (dřív V4.6) |
-| 52 | V4.9 | Wrapped | rok v kostce – **poprvé za rok 2027** (vydat nejpozději v prosinci 2027): první celý rok dat bude 2027; filmy „Seen before“ se nepočítají (dřív V4.5) |
-| 53 | V5.0 | Nové jméno a doména | univerzální název pro filmy, seriály i knihy, **jedna vlastní doména**, přejmenování všude (repozitář, web, PWA, Google přihlášení, e-maily, Supabase, Turnstile, složky) |
+| 50 | V4.7 | Lepší hledání | **překlepy a podobné názvy** („Harry Poter“ → *Harry Potter*, „Možná jsi myslel…“) v prohlížeči; **hledání v popisech filmů** (fulltext na serveru, všechny jazyky) – najde slova, ne smysl |
+| 51 | V4.8 | Favorites a Naskoč zpět | ❤ **oblíbené filmy i kolekce** (vidět na veřejném profilu a u přátel); řada **Naskoč zpět** – filmy, které jsi dlouho neviděl, podle bodování (oblíbený film, oblíbená kolekce, kdy naposledy, kolikrát) |
+| 52 | V4.9 | Vzhledy | nové vzhledy **Simple**, **Theater** a **Party** (pořadí Simple, Modern, Paper, Theater, Party), každý ve světlé i tmavé verzi; jen barvy, písmo a ozdoby – rozložení a funkce beze změny; výchozí **Modern tmavý** |
+| 53 | V4.10 | Dýško | dobrovolný příspěvek na provoz přes externí odkaz (Ko-fi / Buy Me a Coffee / GitHub Sponsors) – **nic neodemyká**, žádné platby na webu, nikde se neukazuje, kdo přispěl |
+| 54 | V4.11 | Optimalizace před seriály | úklid a výkon s velkým katalogem (načítání, hledání, import), **katalog v mezipaměti prohlížeče** pro opakované návštěvy – připravit půdu pro kapitolu V5 (dřív V4.6) |
+| 55 | V4.12 | Wrapped | rok v kostce – **poprvé za rok 2027** (vydat nejpozději v prosinci 2027): první celý rok dat bude 2027; filmy „Seen before“ se nepočítají (dřív V4.5) |
+| 56 | V5.0 | Nové jméno a doména | univerzální název pro filmy, seriály i knihy, **jedna vlastní doména**, přejmenování všude (repozitář, web, PWA, Google přihlášení, e-maily, Supabase, Turnstile, složky) |
 
 #### V4.3 – velké doplnění filmů (plán 9. 11. 2026)
 **Cíl:** z dnešních **1 264 filmů na 2 000**, pak dál po 500 (2 500, 3 000…). Rozděleno na **osm částí** (od 18. 11.; od 14. 11. šest) –
@@ -515,11 +521,22 @@ kde to jde; každá část je hotová a vydaná zvlášť.
   komunitních seznamů a v hlavičce; přiděluje a odebírá jen admin (karta *Users* v admin panelu), uživatel
   si ho sám nastavit nemůže. Ukládá se obecně (odznaky uživatele), aby šly později přidat další.
 
-#### V4.5–V5.0 – stránka filmu, samostatné filmy, nové jméno (plán 23. 12. 2026)
+#### V4.4.6.2–V5.0 – stránka filmu, samostatné filmy, hledání, oblíbené, vzhledy, nové jméno (plán 23.–24. 12. 2026)
 Podněty od uživatelů a agentů: web je postavený na kolekcích, takže film mimo kolekci nemá kde být a deník
 filmů je nepřehledný; chybí jednotlivé filmy (hlavně menší a nezávislé); kolekce podle herců; časem seriály
-a knihy. Pořadí: nejdřív stránka filmu (na ní stojí všechno další), pak samostatné filmy, pak drobnosti
-a výkon, nakonec nové jméno před seriály.
+a knihy; ověřovací e-mail jen anglicky. Pořadí: hned oprava e-mailů, pak stránka filmu (na ní stojí
+všechno další), samostatné filmy, lepší hledání, oblíbené, vzhledy, drobnosti a výkon, nakonec nové jméno
+před seriály.
+
+**V4.4.6.2 – E-maily v jazyce uživatele**
+- Registrace uloží jazyk webu k účtu (`signUp` → `options.data.lang`); změna jazyka v Settings ho přepíše
+  (`auth.updateUser({ data: { lang } })`, jen přihlášenému).
+- Šablony v Supabase (Authentication → Email Templates: potvrzení registrace, obnova hesla, změna e-mailu)
+  s větvemi `{{ if eq .Data.lang "cs" }}…{{ else if eq .Data.lang "de" }}…{{ else }}…{{ end }}` (angličtina
+  ve větvi `else`; Go šablony, `.Data` = `user_metadata` – ověřeno v dokumentaci Supabase). Texty šablon v repozitáři (`supabase/email-templates/`),
+  do Supabase se vkládají ručně.
+- Staré účty jazyk uložený nemají → angličtina, dokud nezmění jazyk v Settings. Předmět e-mailu: ověřit,
+  jestli umí podmínky; jinak dvojjazyčný. Přihlášení přes Google tyhle e-maily neposílá.
 
 **V4.5 – Stránka filmu**
 - Adresa `#/film/<tmdb_id>`; okno detailu z V4.4.6 zůstane jako rychlý náhled s odkazem *Celá stránka*.
@@ -553,7 +570,64 @@ a výkon, nakonec nové jméno před seriály.
 - **První vlna samostatných filmů:** čekající požadavky uživatelů (i menší a nezávislé filmy – podmínkou je
   jen záznam na TMDB), nevydané filmy rovnou do Coming soon.
 
-**V4.7 – Dýško**
+**V4.7 – Lepší hledání**
+- **Překlepy a podobné názvy** – v prohlížeči nad dnešním indexem (`web/js/search.js`): podobnost slov
+  (trigramy / vzdálenost úprav) nad normalizovanými názvy, přesné shody nahoře, podobné pod nimi jako
+  „Možná jsi myslel…“. Bez serveru a bez placených služeb.
+- **Hledání v popisech** – na serveru (popisy do prohlížeče stahovat nejde, katalog by narostl o megabajty):
+  funkce v PostgreSQL s fulltextem nad `films.overview` (angličtina se skloňováním) a `film_translations.overview`
+  (ostatní jazyky bez skloňování, bez diakritiky – `unaccent`), index GIN, výsledky v oddílu „Nalezeno
+  v popisu“. Hledá **slova, ne smysl**: „pes v divočině“ najde popisy se slovy *pes* a *divočina*, v češtině
+  ale „pes“ nenajde „psa“.
+- AI hledání (podle obrázku, hlášky, zvuku) **odloženo** – stojí peníze za každý dotaz, vrátí se k němu,
+  až bude jasné, jak se platí.
+
+**V4.8 – Favorites a Naskoč zpět**
+- ❤ u filmu (stránka filmu, detail, řádek v kolekci) i u kolekce; přehled **Favorites** v profilu.
+  Nová tabulka (uživatel + film nebo kolekce), RLS: zapisuje jen majitel, číst smí on, přátelé a všichni
+  u veřejného profilu (jako dnes zhlédnutí). Favorites i v porovnání s přítelem. Limit zatím žádný.
+- **Naskoč zpět** (jako „Jump back in“ na Spotify) – řada pod „Co dneska?“, 1–3 filmy. Bodování
+  (čistá logika `web/js/jump-back.js` + testy, konstanty na jednom místě, ať jdou doladit):
+
+  | Atribut | Body |
+  |---|---|
+  | film ve Favorites | 4 |
+  | film je v některé oblíbené kolekci (jednou, i když je ve víc) | 2 |
+  | naposledy viděn | **1 bod za každého celého půl roku**, nejvýš 11: do 6 měsíců 0 · 6–12 měsíců 1 · 1–1,5 roku 2 · 1,5–2 roky 3 · 2–2,5 roku 4 · … · 5,5 roku a víc 11 |
+  | kolikrát viděn | 1× 3 · 2× 2,5 · 3× 2 · 4× 1,5 · 5× 1 · 6× a víc 0 |
+
+  - Film se ukáže od **11 bodů**. Hodnocení se nepočítá (spousta lidí nehodnotí).
+  - Kdy se film vrátí: oblíbený film v oblíbené kolekci viděný 1× → po **1 roce** (4 + 2 + 2 + 3);
+    jen oblíbený film 1× → po **2 letech** (4 + 4 + 3); neoblíbený 1× → po **4 letech** (8 + 3);
+    neoblíbený viděný 6× a víc → po **5,5 roku** (11 + 0) – i hodně viděný film se jednou vrátí, ale
+    nebude se opakovat pořád dokola.
+  - Film jen „Seen before“ (bez skutečného data) = jako „2 roky“ (4 body).
+  - Víc filmů nad hranicí → každý den se losuje, víc bodů = větší šance (střídá se). Tlačítko **Teď ne**
+    schová film na 30 dní (uložené k účtu). Nevydané filmy ne.
+
+**V4.9 – Vzhledy**
+- Pořadí v Settings: **Simple, Modern, Paper, Theater, Party**. Nové tři – každý **světlý i tmavý**.
+- **Jen vzhled:** barvy, písmo, ozdoby, nanejvýš drobně jiné velikosti. Rozložení, tlačítka, kolekce,
+  řazení a funkce beze změny (proměnné CSS nad stejnou stránkou, `data-style` jako dnes Paper).
+- **Simple** – čistý minimalistický: neutrální barvy, systémové písmo, bez stínů a ozdob.
+- **Theater** – mix divadla a multikina: světlá verze klasické divadlo / kino (slonová kost, sametově
+  červená, zlatá), tmavá verze moderní multikino (tmavé „hvězdné nebe“, modrofialový nádech). **Stejné
+  akcenty v obou** (červená + zlatá), ať barevnost při přepnutí neskáče; tečkované „žárovky“ u nadpisů
+  a aktivní záložky, úzké kinové písmo velkými písmeny u nadpisů.
+- **Party** – hravý, barevný (inspirace Dáme párty): stejné syté barvy (fialová, oranžová, červená,
+  růžová, žlutá, modrá) ve světlé i tmavé verzi, mění se jen pozadí; kulaté tučné písmo, „vystouplá“
+  tlačítka se spodním okrajem, štítky jako nálepky, přerušované rámečky, decentní konfety. Animace
+  ustoupí omezeným animacím.
+- Písma s licencí OFL, uložená na webu (jako Inter a Chakra Petch). Žádná kopie cizího webu 1:1.
+- **Výchozí: Modern tmavý** (`DEFAULT_SETTINGS.mode = "dark"`; nastavení je v prohlížeči, takže kdo si
+  režim už vybral, tomu zůstane).
+- **Kontroly:** automatický test kontrastu textu a tlačítek (WCAG AA) pro všech 10 kombinací (5 vzhledů ×
+  světlá / tmavá) i s barvou kolekce jako akcentem; screenshoty hlavních obrazovek na 320 a 1280 px ve
+  všech kombinacích.
+- Zavrženo: vzhled podle oblíbené série (logo, písmo a postavy chrání ochranné známky a autorská práva),
+  odemykání vzhledů úrovní nebo dýškem – všechny vzhledy má každý hned.
+
+**V4.10 – Dýško**
 - Odkaz *Support the site* v patičce a v Settings na externí službu; text „příspěvek na provoz (doména,
   server)“. Nic neodemyká – ani funkce, ani vzhled, ani odznak; nikde se neukazuje, kdo přispěl.
 - Žádné platby ani platební údaje na webu; doplnit zásady ochrany soukromí; ověřit daňovou stránku darů.
@@ -581,10 +655,20 @@ až po seriálech.
 - **Žánrové výběry a série zůstávají ruční** – výběr 15 nejlepších není „všechno s žánrem horor“.
 - **Dýško jako externí odkaz** – žádné platby v kódu a žádné výhody, aby nikdo neměl pocit, že bez
   příspěvku dostává horší web.
-- **Wrapped až jako V4.9** – poprvé poběží v prosinci 2027, nespěchá; dřív přijde to, co lidé chtějí teď.
+- **Wrapped až na konec kapitoly 4 (V4.12)** – poprvé poběží v prosinci 2027, nespěchá; dřív přijde to, co lidé chtějí teď.
 - **Jedno jméno a jedna doména, až před seriály** – přejmenování se dělá jednou; s doménou a před novou
   sekcí, aby se adresy neměnily dvakrát.
 - **Seriály před knihami** – seriály stojí na stejném zdroji (TMDB) a na stejném modelu sledování.
+- **24. 12.: AI hledání odloženo** – každý dotaz stojí peníze; místo něj levné vylepšení klasického
+  hledání (překlepy, popisy) jako V4.7.
+- **24. 12.: Favorites jako základ, ne vzhled podle série** – oblíbené se hodí v profilu, u přátel,
+  v Naskoč zpět i ve Wrapped; vzhled podle série by narazil na ochranné známky.
+- **24. 12.: vzhledy jen vizuálně** – stejné rozložení znamená, že nový vzhled nic nerozbije a dá se
+  udržovat; pět vzhledů × světlý / tmavý hlídají automatické kontroly kontrastu.
+- **24. 12.: Naskoč zpět podle bodů, ne podle hodnocení** – oblíbený film dostane výhodu, ale ne jistotu
+  (hranice 11); čím častěji viděný, tím méně bodů, aby se neopakoval pořád stejný film. Čas přidává bod
+  každého půl roku až do 11, takže se po 5,5 roku vrátí i často viděný neoblíbený film.
+- **24. 12.: e-maily v jazyce hned (V4.4.6.2)** – malá oprava podle zpětné vazby, nečeká na velkou verzi.
 - **Další práce v Claude Code** – předávací soubor `HANDOFF.md` (stav a další krok) a trvalá pravidla
   v `CLAUDE.md`; oba bez hesel a klíčů (repozitář je veřejný).
 

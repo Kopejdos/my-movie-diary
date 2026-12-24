@@ -8,7 +8,7 @@ rozhodnutí v [`docs/decisions.md`](docs/decisions.md).
 > údaje (e-maily, jména uživatelů). Tajné hodnoty jsou jen v Supabase (Edge Functions → Secrets)
 > a u vlastníka.
 
-Stav k **23. 12. 2026**.
+Stav k **24. 12. 2026**.
 
 ---
 
@@ -36,9 +36,20 @@ Poslední hotové věci:
 Tým: vlastník (balíčky, import, migrace, nasazení) + agent, který přidává kolekce režisérů a filmy přes
 admin panel. Změny z admin panelu se při dalším importu propíšou do seedu (`scripts/sync-seed.sh`).
 
-## Další krok: V4.5 – Stránka filmu
+## Další krok: V4.4.6.2 – E-maily v jazyce uživatele (malá oprava)
 
-Podrobný plán je v `docs/decisions.md`, oddíl **„V4.5–V5.0 – stránka filmu, samostatné filmy, nové jméno“**.
+Ověřovací e-mail chodí jen anglicky, i když má uživatel web česky. Postup (podrobně v `docs/decisions.md`,
+oddíl V4.4.6.2):
+1. `web/js/auth.js` – `signUp` uloží `lang` do `options.data`; při změně jazyka v Settings
+   `supabase.auth.updateUser({ data: { lang } })` (jen přihlášený uživatel).
+2. `supabase/email-templates/` – šablony (potvrzení registrace, obnova hesla, změna e-mailu) s větvemi
+   podle `{{ .Data.lang }}` pro cs, de, es, uk a angličtinou ve větvi `else`; vlastník je vloží do Supabase
+   (Authentication → Email Templates). Ověřit, jestli podmínky umí i předmět.
+3. Krok do `docs/setup.md`, záznam do `CHANGELOG.md`, verze V4.4.6.2.
+
+## Potom: V4.5 – Stránka filmu
+
+Podrobný plán je v `docs/decisions.md`, oddíl **„V4.4.6.2–V5.0 – stránka filmu, samostatné filmy, hledání, oblíbené, vzhledy, nové jméno“**.
 Shrnutí:
 
 - Adresa `#/film/<tmdb_id>`; okno detailu z V4.4.6 (`web/js/views/film-detail.js`) zůstane jako rychlý
@@ -72,9 +83,12 @@ Pravděpodobně bude potřeba:
 | Verze | Obsah |
 |---|---|
 | V4.6 | Samostatné filmy (film nemusí být v kolekci) + **automatické řazení**: nový film se sám přidá do kolekce svého režiséra; u herců (hlavní role) a studií jako návrh pro agenty s jedním kliknutím. Typ kolekce **Actors**. První vlna samostatných filmů z čekajících požadavků. |
-| V4.7 | Dýško – externí odkaz (Ko-fi / Buy Me a Coffee / GitHub Sponsors), nic neodemyká, žádné platby na webu |
-| V4.8 | Optimalizace před seriály – výkon s velkým katalogem, katalog v mezipaměti prohlížeče |
-| V4.9 | Wrapped – poprvé za rok 2027, vydat nejpozději v prosinci 2027 |
+| V4.7 | Lepší hledání – překlepy a podobné názvy (v prohlížeči), hledání v popisech filmů (fulltext na serveru) |
+| V4.8 | Favorites (filmy i kolekce, veřejný profil a přátelé) + **Naskoč zpět** podle bodování (oblíbený film 4, oblíbená kolekce 2, čas od posledního zhlédnutí 1 bod za půl roku až 11, počet zhlédnutí 3–0, hranice 11) |
+| V4.9 | Vzhledy Simple / Theater / Party (+ Modern, Paper), každý světlý i tmavý, jen vizuálně; výchozí Modern tmavý; automatické kontroly kontrastu |
+| V4.10 | Dýško – externí odkaz (Ko-fi / Buy Me a Coffee / GitHub Sponsors), nic neodemyká, žádné platby na webu |
+| V4.11 | Optimalizace před seriály – výkon s velkým katalogem, katalog v mezipaměti prohlížeče |
+| V4.12 | Wrapped – poprvé za rok 2027, vydat nejpozději v prosinci 2027 |
 | V5.0 | Nové univerzální jméno a jedna vlastní doména, přejmenování všude |
 | V5.x | Seriály |
 | V6 (nápad) | Knihy – jiný zdroj dat než TMDB |
@@ -89,6 +103,9 @@ filmy, kolekce podle herců, časem seriály a knihy.
 - **Dýško nic neodemyká** – ani funkce, ani vzhled, ani odznak.
 - **Jedna doména pro všechno**, ne zvlášť pro filmy / seriály / knihy; přejmenování až před seriály.
 - **Seriály před knihami.**
+- **AI hledání odloženo** (každý dotaz stojí peníze) – místo něj překlepy a hledání v popisech (V4.7).
+- **Žádný vzhled podle oblíbené série** (ochranné známky) a **žádné odemykání vzhledů** – úrovní ani dýškem.
+- **Naskoč zpět nebere hodnocení** – jen oblíbené, čas a počet zhlédnutí.
 - Data **jen z TMDB**, nic se nestahuje z ČSFD ani jiných webů.
 
 ## Známé drobnosti
@@ -101,6 +118,7 @@ filmy, kolekce podle herců, časem seriály a knihy.
 
 ## Jak začít v Claude Code
 
-1. Přečti `CLAUDE.md`, tenhle soubor a v `docs/decisions.md` oddíly *Plán fází* a *V4.5–V5.0*.
+1. Přečti `CLAUDE.md`, tenhle soubor a v `docs/decisions.md` oddíly *Plán fází* a *V4.4.6.2–V5.0*.
 2. Spusť `node --test` – výchozí stav musí projít (V4.4.6.1: 94 testů, 0 chyb).
-3. Shrň, jak V4.5 chápeš, navrhni datový model a pořadí kroků a počkej na schválení vlastníka.
+3. Začni V4.4.6.2 (malá oprava). Pak u V4.5 shrň, jak ji chápeš, navrhni datový model a pořadí kroků
+   a počkej na schválení vlastníka.

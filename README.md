@@ -43,11 +43,15 @@ Instead of a simple checkbox, every viewing is logged, so you can see how many t
 - Installable on a phone or computer (PWA), opens even offline
 
 **Coming next** – see the roadmap in [docs/decisions.md](docs/decisions.md)
+- V4.4.6.2 – sign-up and password emails in your language
 - V4.5 – a page for every movie: your viewings, rating and watchlist, the story, cast & crew, trailer and every collection it's in; search takes you straight to it
 - V4.6 – movies outside collections, and new movies filed automatically into their director's, actors' and studio's collections; actor collections
-- V4.7 – an optional tip jar (it unlocks nothing)
-- V4.8 – speed-ups for the bigger catalog (over 4,000 movies now)
-- V4.9 – a yearly Wrapped (first one in December 2027)
+- V4.7 – smarter search: typos and similar titles, and search in movie descriptions
+- V4.8 – Favorites (movies and whole collections, on your profile) and *Jump back in* – movies you haven't seen in a long time
+- V4.9 – new looks: Simple, Theater and Party, each in light and dark
+- V4.10 – an optional tip jar (it unlocks nothing)
+- V4.11 – speed-ups for the bigger catalog (over 4,000 movies now)
+- V4.12 – a yearly Wrapped (first one in December 2027)
 - V5 – a new name and our own domain, then TV shows; books later
 
 ## Tech stack
