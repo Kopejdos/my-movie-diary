@@ -679,6 +679,22 @@ export default {
     setPasswordText: "Du meldest dich mit Google an. Leg ein Passwort fest, wenn du dich auch per E-Mail anmelden willst.",
     changePasswordSubmit: "Passwort ändern",
     setPasswordSubmit: "Passwort festlegen",
+
+    // Změna e-mailu (V4.4.6.3)
+    changeEmailTitle: "E-Mail ändern",
+    changeEmailCurrent: "Deine E-Mail ist {0}.",
+    newEmail: "Neue E-Mail",
+    changeEmailHint: "Wir schicken einen Link an die neue Adresse. Die Änderung gilt erst, wenn du ihn öffnest.",
+    changeEmailPending: "Warten auf Bestätigung: Öffne den Link, den wir an {0} geschickt haben. Bis dahin gilt deine aktuelle E-Mail. Nicht gefunden? Schau im Spam-Ordner nach oder fordere ihn unten erneut an.",
+    changeEmailSent: "Fast geschafft – öffne den Link, den wir an deine neue E-Mail geschickt haben.",
+    changeEmailGoogle: "Du meldest dich mit Google an, und das bleibt so. Zur neuen E-Mail legst du auch ein Passwort fest, damit du dich auch damit anmelden kannst.",
+    changeEmailContinue: "Weiter",
+    emailChanged: "Deine E-Mail wurde geändert. ✉️",
+    emailChangeHalf: "Bestätigt! Öffne jetzt noch den Link, den wir an deine andere Adresse geschickt haben.",
+    emailChangeExpired: "Dieser Link ist abgelaufen oder wurde schon benutzt. Fordere die Änderung in den Einstellungen erneut an.",
+    errorEmailSame: "Das ist schon deine E-Mail.",
+    errorEmailTaken: "Diese E-Mail kann nicht verwendet werden – sie gehört schon zu einem Konto.",
+
     errorPasswordMismatch: "Die Passwörter stimmen nicht überein.",
     errorInvalidLogin: "Falsche Anmeldedaten oder falsches Passwort.",
     registerCheckEmail: "Fast geschafft! Wir haben dir eine E-Mail geschickt – klick auf den Link darin, um deine Adresse zu bestätigen, und melde dich dann an. Nicht gefunden? Schau im Spam-Ordner nach.",

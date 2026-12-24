@@ -270,18 +270,58 @@ export function hasPassword() {
  * (pak se může přihlásit i e-mailem).
  */
 export async function changePassword({ current, next, captchaToken }) {
-    if (hasPassword()) {
-        const { error } = await supabase.auth.signInWithPassword({
-            email: state.user.email, password: current ?? "", options: { captchaToken },
-        });
-        if (error) {
-            const wrapped = new Error(error.message);
-            wrapped.code = isCaptchaFailure(error) ? "captcha_failed" : "wrong_password";
-            throw wrapped;
-        }
-    }
+    if (hasPassword()) await verifyPassword(current, captchaToken);
     const { error } = await supabase.auth.updateUser({ password: next });
     if (error) throw passwordError(error);
+}
+
+/** Ověří současné heslo novým přihlášením. */
+async function verifyPassword(password, captchaToken) {
+    const { error } = await supabase.auth.signInWithPassword({
+        email: state.user.email, password: password ?? "", options: { captchaToken },
+    });
+    if (error) {
+        const wrapped = new Error(error.message);
+        wrapped.code = isCaptchaFailure(error) ? "captcha_failed" : "wrong_password";
+        throw wrapped;
+    }
+}
+
+/** Nová adresa, která ještě čeká na potvrzení odkazem z e-mailu (V4.4.6.3), nebo null. */
+export function pendingEmail() {
+    const pending = state.user?.new_email;
+    return pending && pending !== state.user.email ? pending : null;
+}
+
+/**
+ * Žádost o změnu e-mailu (V4.4.6.3) – platí až po kliknutí na odkaz, který přijde na novou adresu.
+ * Účet s heslem zadá současné heslo (current). Účet jen z Googlu si s novou adresou nastaví
+ * i první heslo (next), aby se s ní měl jak přihlásit; přihlášení přes Google mu zůstane.
+ */
+export async function requestEmailChange({ email, current, next, captchaToken }) {
+    const options = { emailRedirectTo: `${SITE_URL}?email-changed=1` };
+    if (hasPassword()) {
+        await verifyPassword(current, captchaToken);
+        next = undefined;
+    }
+    let { error } = await supabase.auth.updateUser(next ? { email, password: next } : { email }, options);
+    // Opakovaná žádost: heslo se uložilo už napoprvé, stačí poslat adresu
+    if (next && error?.code === "same_password") ({ error } = await supabase.auth.updateUser({ email }, options));
+    if (error) throw emailError(error);
+}
+
+/** Chyba Supabase u změny e-mailu → výjimka s kódem pro srozumitelnou hlášku. */
+function emailError(error) {
+    const wrapped = passwordError(error);
+    if (error.code === "email_exists") wrapped.code = "email_taken";
+    else if (error.code === "email_address_invalid" || error.code === "validation_failed") wrapped.code = "email_invalid";
+    return wrapped;
+}
+
+/** Načte účet znovu ze serveru – e-mail mohl uživatel potvrdit na jiném zařízení (V4.4.6.3). */
+export async function refreshAccount() {
+    const { data, error } = await supabase.auth.refreshSession();
+    if (!error && data.session) await applySession(data.session);
 }
 
 const OAUTH_FLAG = "mmd-oauth-pending";
@@ -289,14 +329,16 @@ const OAUTH_FLAG = "mmd-oauth-pending";
 /**
  * Co přineslo otevření webu z odkazu (V2.4):
  * { type: "email-confirmed" } – návrat z potvrzovacího e-mailu,
+ * { type: "email-changed" } – potvrzená změna e-mailu (V4.4.6.3); "email-change-half" = Supabase čeká
+ *   ještě na potvrzení ze staré adresy (jen když je zapnuté Secure email change),
  * { type: "oauth" } – návrat z Googlu,
  * { type: "error", code, message } – vypršený / použitý odkaz apod.,
  * nebo null (běžné otevření). Vyhodnotí se jednou, při startu.
  */
-export function authRedirectResult() {
-    const query = launchUrl.searchParams;
+export function authRedirectResult(url = launchUrl) {
+    const query = url.searchParams;
     // Chyba může přijít v ?… i v #… (pak by #error=… četl router jako adresu stránky)
-    const hash = launchUrl.hash.startsWith("#error") ? new URLSearchParams(launchUrl.hash.slice(1)) : null;
+    const hash = url.hash.startsWith("#error") ? new URLSearchParams(url.hash.slice(1)) : null;
     const errorParams = query.has("error") || query.has("error_description") ? query : hash;
 
     let oauth = false;
@@ -311,11 +353,16 @@ export function authRedirectResult() {
         return {
             type: "error",
             recovery: query.has("reset"),
+            emailChange: query.has("email-changed"),
             code: errorParams.get("error_code") ?? errorParams.get("error") ?? "unknown",
             message: errorParams.get("error_description") ?? "",
         };
     }
     if (query.has("reset")) return { type: "recovery" };          // odkaz pro obnovu hesla (V2.5)
+    if (query.has("email-changed")) {
+        const half = query.has("message") || url.hash.startsWith("#message");
+        return { type: half ? "email-change-half" : "email-changed" };
+    }
     if (query.has("code")) return { type: oauth ? "oauth" : "email-confirmed" };
     return null;
 }

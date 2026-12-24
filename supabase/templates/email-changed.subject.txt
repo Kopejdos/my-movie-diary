@@ -1,0 +1,1 @@
+{{$l := print .Data.lang}}{{if eq $l "cs"}}Tvůj e-mail byl změněn{{else if eq $l "de"}}Deine E-Mail wurde geändert{{else if eq $l "es"}}Tu correo ha cambiado{{else if eq $l "uk"}}Твій email змінено{{else}}Your email was changed{{end}} – My Movie Diary

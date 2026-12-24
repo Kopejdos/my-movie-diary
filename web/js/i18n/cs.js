@@ -705,6 +705,22 @@ export default {
     setPasswordText: "Přihlašuješ se přes Google. Nastav si heslo, pokud se chceš přihlašovat i e-mailem.",
     changePasswordSubmit: "Změnit heslo",
     setPasswordSubmit: "Nastavit heslo",
+
+    // Změna e-mailu (V4.4.6.3)
+    changeEmailTitle: "Změnit e-mail",
+    changeEmailCurrent: "Tvůj e-mail je {0}.",
+    newEmail: "Nový e-mail",
+    changeEmailHint: "Na novou adresu pošleme odkaz. Změna začne platit, až ho otevřeš.",
+    changeEmailPending: "Čeká se na potvrzení: otevři odkaz, který jsme poslali na {0}. Do té doby platí současný e-mail. Nemůžeš ho najít? Zkontroluj spam nebo si ho níže nech poslat znovu.",
+    changeEmailSent: "Skoro hotovo – otevři odkaz, který jsme poslali na nový e-mail.",
+    changeEmailGoogle: "Přihlašuješ se přes Google a to ti zůstane. K novému e-mailu si nastavíš i heslo, aby ses mohl přihlásit i s ním.",
+    changeEmailContinue: "Pokračovat",
+    emailChanged: "E-mail je změněný. ✉️",
+    emailChangeHalf: "Potvrzeno! Teď ještě otevři odkaz, který jsme poslali na tvou druhou adresu.",
+    emailChangeExpired: "Tento odkaz vypršel nebo už byl použitý. Požádej o změnu e-mailu znovu v Nastavení.",
+    errorEmailSame: "Tenhle e-mail už máš nastavený.",
+    errorEmailTaken: "Tenhle e-mail použít nejde – už patří k nějakému účtu.",
+
     errorPasswordMismatch: "Hesla se neshodují.",
     errorInvalidLogin: "Špatné přihlašovací jméno nebo heslo.",
     registerCheckEmail: "Skoro hotovo! Poslali jsme ti e-mail – kliknutím na odkaz v něm potvrdíš adresu a pak se přihlas. Nemůžeš ho najít? Zkontroluj spam.",

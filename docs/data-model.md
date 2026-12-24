@@ -372,6 +372,8 @@ Zapisuje do ní jen GitHub Action přes databázovou funkci `ping()`; drží se 
 - **`auth.users.raw_user_meta_data`** (Supabase, `user_metadata`) – web do něj ukládá `username` (při registraci)
   a `lang` (V4.4.6.2 – jazyk e-mailů: `en`, `cs`, `de`, `es`, `uk`; čtou ho jen šablony e-mailů jako `.Data.lang`).
   Uživatel si ho může změnit sám, nesmí se podle něj řídit oprávnění.
+- **Změna e-mailu (V4.4.6.3)** – nová adresa čeká v `auth.users.email_change` (web ji vidí jako `user.new_email`),
+  po potvrzení ji Supabase přepíše do `email`. Vlastní tabulky e-mail neobsahují, nic dalšího se nemění.
 - **`handle_new_user()`** (trigger na `auth.users`) – založí profil s nickem z registrace, u Google `user_xxxxxxxx`.
 
 Výpočty běží v databázi, ne v prohlížeči – web dostane hotová čísla jedním dotazem.

@@ -126,11 +126,16 @@ Po změně kódu funkce: v dashboardu otevřít funkci → Code → vložit nov�
 | Confirm signup | `confirm-signup.html` | `confirm-signup.subject.txt` |
 | Reset password | `reset-password.html` | `reset-password.subject.txt` |
 | Change email address | `change-email.html` | `change-email.subject.txt` |
+| Email address changed (bezpečnostní oznámení, V4.4.6.3) | `email-changed.html` | `email-changed.subject.txt` |
 
 U každé: do **Subject** vložit celý řádek ze souboru `.subject.txt`, do **Message body** celý obsah souboru `.html`
 → Save. Předmět smí mít nejvýš 255 znaků i s kódem (limit Supabase, hlídá ho test). Od V4.4.6.2 jsou v obou texty v pěti jazycích a vybere se podle jazyka uloženého u účtu (`.Data.lang`,
 jinak angličtina) – náhled v Supabase proto může ukazovat i kód šablony, rozhoduje skutečný e-mail. Proměnné `{{ .ConfirmationURL }}`,
-`{{ .Data.username }}`, `{{ .Email }}`, `{{ .NewEmail }}` doplní Supabase.
+`{{ .Data.username }}`, `{{ .Email }}`, `{{ .NewEmail }}`, `{{ .OldEmail }}` doplní Supabase.
+
+**Změna e-mailu (V4.4.6.3):**
+- **Sign In / Providers → Email → Secure email change** vypnout – změnu potvrzuje jen nová schránka.
+- Oznámení **Email address changed** zapnout – přijde na starou adresu, že se e-mail změnil.
 
 **Hesla (V2.5):**
 - **Sign In / Providers → Email:** *Minimum password length* `8`, *Password requirements* **Letters and digits**
@@ -299,6 +304,9 @@ Na svém osobním účtu zůstane běžný uživatel a heslo k hlavnímu admin �
 34. **E-maily v jazyce uživatele (V4.4.6.2):** bez migrace a beze změn funkcí – v Supabase znovu vložit tři šablony
     e-mailů i s předměty podle **6b**, hned potom vyzkoušet *Forgot password?* (účet bez jazyka → anglicky). Pak push
     webu, přihlásit se, v Settings změnit jazyk a obnovu hesla zkusit znovu – e-mail přijde v novém jazyce.
+35. **Změna e-mailu v Settings (V4.4.6.3):** bez migrace a beze změn funkcí – v Supabase podle **6b** vložit a zapnout
+    oznámení *Email address changed* a teprve potom vypnout *Secure email change*. Pak push webu a vyzkoušet změnu na
+    testovacím účtu (e-mail s odkazem na novou adresu, po potvrzení oznámení na starou).
 
 **Seed a admin panel (od V3.5.2.1):** seed je zdroj pravdy pro import, ale **úpravy z aplikace se neztratí** –
 databáze si je pamatuje (`universe_items.source`, `universes.source`, tabulka `seed_removals`) a `import.sh`

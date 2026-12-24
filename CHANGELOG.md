@@ -3,6 +3,10 @@
 All notable changes to My Movie Diary. Versions follow **V<major>.<minor>.<patch>** –
 see [docs/decisions.md](docs/decisions.md#verzování) for the rules.
 
+## V4.4.6.3 – December 2026
+- Change your email in Settings – confirm the new address with a link and you're done; your old address gets a heads-up
+- Signed up with Google? You can switch to another email too: set a password along with it, and signing in with Google keeps working
+
 ## V4.4.6.2 – December 2026
 - Emails about your account – confirming your address and resetting your password – now come in the language you use the app in: English, Czech, German, Spanish or Ukrainian
 - Already have an account? Your language is saved the next time you open the app; change it anytime in Settings

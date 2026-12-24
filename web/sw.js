@@ -10,7 +10,7 @@
 // • Supabase (data, přihlášení) a obrázky TMDB: prohlížeč sám (bez SW).
 // =====================================================================
 
-const VERSION = "mmd-v43";       // V4.4.6.2: e-maily v jazyce uživatele; od V3.1.5 síť první i pro JS a CSS
+const VERSION = "mmd-v44";       // V4.4.6.3: změna e-mailu v Settings; od V3.1.5 síť první i pro JS a CSS
 const CACHE = `${VERSION}-app`;
 
 // Uloží se při instalaci, aby aplikace šla otevřít i offline
@@ -68,6 +68,7 @@ const SHELL = [
     "js/views/public-profile.js",
     "js/views/about.js",
     "js/views/password.js",
+    "js/views/email-change.js",
     "js/views/rating.js",
     "js/views/today.js",
     "js/views/coming-soon.js",

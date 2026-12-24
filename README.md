@@ -6,7 +6,7 @@ Instead of a simple checkbox, every viewing is logged, so you can see how many t
 
 🌐 **Live:** https://kopejdos.github.io/my-movie-diary/
 
-> **V4.4.6.2** – see [CHANGELOG.md](CHANGELOG.md) for what's new and [docs/decisions.md](docs/decisions.md) for the roadmap.
+> **V4.4.6.3** – see [CHANGELOG.md](CHANGELOG.md) for what's new and [docs/decisions.md](docs/decisions.md) for the roadmap.
 
 ## Features
 
@@ -39,11 +39,11 @@ Instead of a simple checkbox, every viewing is logged, so you can see how many t
 - Collection builder for admins: a person's filmography, two people together (Bud Spencer & Terence Hill), a studio or a TMDB keyword → tick the movies → a new collection; a progress bar towards the next catalog goal
 - Five languages – English, Čeština, Deutsch, Español, Українська (follows your browser, or pick one in Settings), including translated movie titles from TMDB and translated collections (admins can check them against TMDB and fix them in the app)
 - A short tour for newcomers and a Help page – what every button does and the rules
+- Account emails in your language, and you can change your email or password in Settings (also if you signed up with Google)
 - Phone-friendly: a compact layout with a bottom bar
 - Installable on a phone or computer (PWA), opens even offline
 
 **Coming next** – see the roadmap in [docs/decisions.md](docs/decisions.md)
-- V4.4.6.2 – sign-up and password emails in your language
 - V4.5 – a page for every movie: your viewings, rating and watchlist, the story, cast & crew, trailer and every collection it's in; search takes you straight to it
 - V4.6 – movies outside collections, and new movies filed automatically into their director's, actors' and studio's collections; actor collections
 - V4.7 – smarter search: typos and similar titles, and search in movie descriptions

@@ -8,6 +8,7 @@ import { renderTemplate } from "./email-template.mjs";
 const read = (file) => readFile(new URL(`../supabase/templates/${file}`, import.meta.url), "utf8");
 const data = (lang, username = "Tester") => ({
     ConfirmationURL: "https://example.com/verify", Email: "old@example.com", NewEmail: "new@example.com",
+    OldEmail: "old@example.com",
     Data: { username, lang },
 });
 const visible = (html) => html.replace(/<\/?strong>/g, "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
@@ -25,6 +26,10 @@ const HEADINGS = {
         en: "Confirm your new email address", cs: "Potvrď novou e-mailovou adresu", de: "Bestätige deine neue E-Mail-Adresse",
         es: "Confirma tu nueva dirección de correo", uk: "Підтвердь нову адресу email",
     },
+    "email-changed": {
+        en: "Your email address was changed", cs: "Tvoje e-mailová adresa byla změněna", de: "Deine E-Mail-Adresse wurde geändert",
+        es: "Tu dirección de correo ha cambiado", uk: "Твою адресу email змінено",
+    },
 };
 const SUBJECTS = {
     "confirm-signup": {
@@ -35,6 +40,10 @@ const SUBJECTS = {
     "change-email": {
         en: "Confirm your new email", cs: "Potvrď nový e-mail", de: "Neue E-Mail bestätigen",
         es: "Confirma tu nuevo correo", uk: "Підтвердь новий email",
+    },
+    "email-changed": {
+        en: "Your email was changed", cs: "Tvůj e-mail byl změněn", de: "Deine E-Mail wurde geändert",
+        es: "Tu correo ha cambiado", uk: "Твій email змінено",
     },
 };
 
@@ -48,7 +57,8 @@ for (const name of Object.keys(HEADINGS)) {
             assert.ok(html.startsWith("<!DOCTYPE html>"), "začátek");
             assert.ok(html.includes(`<html lang="${lang}">`), "jazyk stránky");
             assert.ok(html.includes(HEADINGS[name][lang]), "nadpis");
-            assert.ok(html.includes('href="https://example.com/verify"'), "odkaz");
+            // Oznámení na starou adresu nic nepotvrzuje, odkaz nemá
+            assert.equal(html.includes('href="https://example.com/verify"'), name !== "email-changed", "odkaz");
             assert.equal(renderTemplate(subject, data(lang)), `${SUBJECTS[name][lang]} – My Movie Diary`);
         });
 
@@ -89,5 +99,15 @@ test("change-email: stará i nová adresa jsou v textu ve všech jazycích", asy
         const text = visible(renderTemplate(body, data(lang)));
         const from = text.indexOf(" old@example.com ");
         assert.ok(from > 0 && from < text.indexOf(" new@example.com"), lang);
+    }
+});
+
+test("email-changed: uvádí starou adresu a kontakt, novou adresu neprozradí", async () => {
+    const body = await read("email-changed.html");
+    for (const lang of ["en", "cs", "de", "es", "uk"]) {
+        const html = renderTemplate(body, { ...data(lang), Email: "new@example.com" });
+        assert.ok(html.includes("<strong>old@example.com</strong>"), lang);
+        assert.ok(html.includes("mailto:mymoviediary.support@gmail.com"), lang);
+        assert.ok(!html.includes("new@example.com"), lang);
     }
 });

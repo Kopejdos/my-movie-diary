@@ -1,5 +1,5 @@
 // Obrazovka: nastavení (V4.0) – vzhled a výchozí pořadí pro každého, pro přihlášené i účet:
-// nick, veřejný profil, heslo, instalace aplikace, smazání účtu a odhlášení.
+// nick, veřejný profil, e-mail, heslo, instalace aplikace, smazání účtu a odhlášení.
 // (Do V3.6 bylo nastavení účtu pod achievementy v profilu.)
 
 import {
@@ -8,6 +8,7 @@ import {
     changePassword, hasPassword, passwordProblem,
 } from "../auth.js";
 import { passwordErrorText } from "./password.js";
+import { changeEmailCard } from "./email-change.js";
 import { createCaptcha, captchaErrorText } from "../captcha.js";
 import { PASSWORD_MIN_LENGTH, USERNAME_PATTERN } from "../config.js";
 import { profileUrl, shareProfile } from "../social.js";
@@ -56,13 +57,14 @@ export async function settingsView(container) {
             settingsSection(TEXTS.settingsAppearance, TEXTS.settingsAppearanceHint, appearanceControls()),
             settingsSection(TEXTS.settingsPreferences, null, defaultsControls(signedIn))),
         signedIn
-            // Na širší obrazovce (od 900 px) dva sloupce – vlevo nick a heslo, vpravo veřejný
+            // Na širší obrazovce (od 900 px) dva sloupce – vlevo nick, e-mail a heslo, vpravo veřejný
             // profil, instalace, odhlášení a smazání (V4.0.1); na telefonu pod sebou
             ? h("section", { class: "settings-account" },
                 h("h2", { class: "settings-account__title" }, TEXTS.settingsAccount),
                 h("div", { class: "settings-columns" },
                     h("div", { class: "settings-column" },
                         generated ? null : nicknameCard(),
+                        changeEmailCard(),
                         changePasswordCard()),
                     h("div", { class: "settings-column" },
                         publicProfileCard(),
@@ -125,6 +127,7 @@ function phoneMenu(signedIn, generated) {
                 generated ? null : item("nickname", TEXTS.username, nicknameCard(), profile?.username ? `@${profile.username}` : null),
                 item("public", TEXTS.publicCardTitle, publicProfileCard(),
                     profile?.is_public ? TEXTS.publicOn : TEXTS.publicOff),
+                item("email", TEXTS.changeEmailTitle, changeEmailCard()),
                 item("password", TEXTS.changePasswordTitle, changePasswordCard()),
                 item("install", TEXTS.installTitle, installCard()),
                 item("signout", TEXTS.navSignOut, signOutCard()),

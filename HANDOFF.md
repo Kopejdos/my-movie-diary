@@ -23,7 +23,7 @@ filmy, úrovně a achievementy, pět jazyků a admin panel pro tým agentů.
   `tmdb`, `admin`, `requests`, `account`, `login`), data o filmech z TMDB přes Edge Function.
 - **Velikost:** 428 kolekcí, ~4 160 různých filmů v kolekcích + filmy mimo kolekce z požadavků.
 
-## Aktuální verze: V4.4.6.2 (hotová, čeká na vydání podle `docs/setup.md`, krok 34)
+## Aktuální verze: V4.4.6.3 (hotová, čeká na vydání podle `docs/setup.md`, krok 35)
 
 Poslední hotové věci:
 - **V4.4.6** – okno s detailem filmu (klik na plakát / název: popis, kolekce, trailer na YouTube, TMDB),
@@ -34,6 +34,8 @@ Poslední hotové věci:
   slova v nickách (admin, agent, staff…) smí jen agent, urážky nikdo.
 - **V4.4.6.2** – e-maily (potvrzení registrace, obnova hesla, změna e-mailu) v jazyce uživatele: jazyk se ukládá
   k účtu (`web/js/account-language.js`), šablony a předměty jsou v `supabase/templates/`.
+- **V4.4.6.3** – změna e-mailu v Settings (`web/js/views/email-change.js`): potvrzuje jen nová schránka, na starou
+  přijde oznámení; účet z Googlu si s novou adresou nastaví i heslo.
 
 Tým: vlastník (balíčky, import, migrace, nasazení) + agent, který přidává kolekce režisérů a filmy přes
 admin panel. Změny z admin panelu se při dalším importu propíšou do seedu (`scripts/sync-seed.sh`).
@@ -104,12 +106,13 @@ filmy, kolekce podle herců, časem seriály a knihy.
 - `npx tsc` na `supabase/functions/tmdb/index.ts` hlásí jednu starou chybu typu v akci `seed-sync`
   (`unknown[]` → `string[]`) – je tam od dřívějších verzí, funkčnost neovlivňuje.
 - `web/js/legal.js` není v seznamu souborů service workeru (offline se nenačte stránka s podmínkami).
+- Hlavička je na 320 px v češtině a němčině o pár pixelů širší než displej (viz *Drobnosti k dořešení* v decisions).
 - Edge Functions se nasazují ručně v Supabase (Deploy a new function → Via Editor), **Verify JWT vypnuté**
   u všech; migrace se spouštějí ručně v SQL Editoru.
 
 ## Jak začít v Claude Code
 
 1. Přečti `CLAUDE.md`, tenhle soubor a v `docs/decisions.md` oddíly *Plán fází* a *V4.4.6.2–V5.0*.
-2. Spusť `node --test` – výchozí stav musí projít (V4.4.6.2: 138 testů, 0 chyb).
+2. Spusť `node --test` – výchozí stav musí projít (V4.4.6.3: 158 testů, 0 chyb).
 3. U V4.5 shrň, jak ji chápeš, navrhni datový model a pořadí kroků
    a počkej na schválení vlastníka.

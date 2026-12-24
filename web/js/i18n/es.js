@@ -679,6 +679,22 @@ export default {
     setPasswordText: "Inicias sesión con Google. Crea una contraseña si también quieres entrar con tu correo.",
     changePasswordSubmit: "Cambiar contraseña",
     setPasswordSubmit: "Crear contraseña",
+
+    // Změna e-mailu (V4.4.6.3)
+    changeEmailTitle: "Cambiar correo",
+    changeEmailCurrent: "Tu correo es {0}.",
+    newEmail: "Correo nuevo",
+    changeEmailHint: "Enviaremos un enlace a la nueva dirección. El cambio se aplicará cuando lo abras.",
+    changeEmailPending: "Pendiente de confirmación: abre el enlace que hemos enviado a {0}. Hasta entonces sigue valiendo tu correo actual. ¿No lo ves? Mira en la carpeta de spam o pídelo otra vez abajo.",
+    changeEmailSent: "Casi listo: abre el enlace que hemos enviado a tu correo nuevo.",
+    changeEmailGoogle: "Inicias sesión con Google y eso seguirá funcionando. Junto con el correo nuevo crearás una contraseña para poder entrar también con él.",
+    changeEmailContinue: "Continuar",
+    emailChanged: "Tu correo se ha cambiado. ✉️",
+    emailChangeHalf: "¡Confirmado! Ahora abre también el enlace que hemos enviado a tu otra dirección.",
+    emailChangeExpired: "Este enlace ha caducado o ya se usó. Vuelve a pedir el cambio de correo en Ajustes.",
+    errorEmailSame: "Ese ya es tu correo.",
+    errorEmailTaken: "Este correo no se puede usar: ya pertenece a una cuenta.",
+
     errorPasswordMismatch: "Las contraseñas no coinciden.",
     errorInvalidLogin: "Datos de acceso o contraseña incorrectos.",
     registerCheckEmail: "¡Casi listo! Te hemos enviado un correo: pulsa el enlace para confirmar tu dirección y luego inicia sesión. ¿No lo ves? Mira en la carpeta de spam.",

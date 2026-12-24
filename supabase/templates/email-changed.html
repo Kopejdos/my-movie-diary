@@ -1,0 +1,141 @@
+<!-- My Movie Diary – oznámení na STAROU adresu po změně e-mailu (V4.4.6.3)
+     Vkládá se celé do Supabase → Authentication → Emails → bezpečnostní oznámení „Email address changed“,
+     předmět je v souboru email-changed.subject.txt. Stejná stavba jako ostatní šablony: nahoře texty,
+     dole vzhled. Novou adresu schválně neuvádí – do staré schránky může vidět i někdo cizí. -->
+{{- $lang := printf "%v" .Data.lang -}}
+
+{{- $code := "en" -}}
+{{- $title := "Your email was changed" -}}
+{{- $preview := "The email address of your My Movie Diary account was changed." -}}
+{{- $heading := "Your email address was changed" -}}
+{{- $introFrom := "your My Movie Diary account no longer uses the address" -}}
+{{- $introEnd := "It now has a new one." -}}
+{{- $noteYes := "If it was you, everything is fine and you don't need to do anything. From now on, sign in with the new address." -}}
+{{- $noteNo := "If it wasn't you, someone else may have access to your account. Write to us right away at" -}}
+{{- $reason := "You're getting this email because this address used to belong to a My Movie Diary account." -}}
+{{- $hello := "Hi" -}}
+{{- $helloName := " " -}}
+{{- $helloEnd := "," -}}
+{{- $terms := "Terms" -}}
+{{- $privacy := "Privacy" -}}
+
+{{- if eq $lang "cs" -}}
+  {{- $code = "cs" -}}
+  {{- $title = "Tvůj e-mail byl změněn" -}}
+  {{- $preview = "E-mailová adresa tvého účtu v My Movie Diary byla změněna." -}}
+  {{- $heading = "Tvoje e-mailová adresa byla změněna" -}}
+  {{- $introFrom = "tvůj účet v My Movie Diary už nepoužívá adresu" -}}
+  {{- $introEnd = "Má teď nastavenou novou." -}}
+  {{- $noteYes = "Pokud je změna od tebe, je všechno v pořádku a nemusíš nic dělat. Od teď se přihlašuj novou adresou." -}}
+  {{- $noteNo = "Pokud změna od tebe není, mohl se k tvému účtu dostat někdo cizí. Napiš nám hned na" -}}
+  {{- $reason = "Tenhle e-mail ti přišel, protože tato adresa dosud patřila k účtu v My Movie Diary." -}}
+  {{- $hello = "Ahoj" -}}
+  {{- $helloName = " " -}}
+  {{- $helloEnd = "," -}}
+  {{- $terms = "Podmínky" -}}
+  {{- $privacy = "Soukromí" -}}
+
+{{- else if eq $lang "de" -}}
+  {{- $code = "de" -}}
+  {{- $title = "Deine E-Mail wurde geändert" -}}
+  {{- $preview = "Die E-Mail-Adresse deines Kontos bei My Movie Diary wurde geändert." -}}
+  {{- $heading = "Deine E-Mail-Adresse wurde geändert" -}}
+  {{- $introFrom = "dein Konto bei My Movie Diary verwendet diese Adresse nicht mehr:" -}}
+  {{- $introEnd = "Es hat jetzt eine neue." -}}
+  {{- $noteYes = "Wenn du das warst, ist alles in Ordnung und du musst nichts tun. Melde dich ab jetzt mit der neuen Adresse an." -}}
+  {{- $noteNo = "Wenn du das nicht warst, hat vielleicht jemand anderes Zugriff auf dein Konto. Schreib uns sofort an" -}}
+  {{- $reason = "Du bekommst diese E-Mail, weil diese Adresse bisher zu einem Konto bei My Movie Diary gehörte." -}}
+  {{- $hello = "Hallo" -}}
+  {{- $helloName = " " -}}
+  {{- $helloEnd = "," -}}
+  {{- $terms = "Nutzungsbedingungen" -}}
+  {{- $privacy = "Datenschutz" -}}
+
+{{- else if eq $lang "es" -}}
+  {{- $code = "es" -}}
+  {{- $title = "Tu correo ha cambiado" -}}
+  {{- $preview = "La dirección de correo de tu cuenta de My Movie Diary ha cambiado." -}}
+  {{- $heading = "Tu dirección de correo ha cambiado" -}}
+  {{- $introFrom = "Tu cuenta de My Movie Diary ya no usa la dirección" -}}
+  {{- $introEnd = "Ahora tiene una nueva." -}}
+  {{- $noteYes = "Si has sido tú, todo está bien y no tienes que hacer nada. A partir de ahora, inicia sesión con la nueva dirección." -}}
+  {{- $noteNo = "Si no has sido tú, puede que otra persona tenga acceso a tu cuenta. Escríbenos enseguida a" -}}
+  {{- $reason = "Recibes este correo porque esta dirección pertenecía a una cuenta de My Movie Diary." -}}
+  {{- $hello = "Hola" -}}
+  {{- $helloName = ", " -}}
+  {{- $helloEnd = ":" -}}
+  {{- $terms = "Condiciones" -}}
+  {{- $privacy = "Privacidad" -}}
+
+{{- else if eq $lang "uk" -}}
+  {{- $code = "uk" -}}
+  {{- $title = "Твій email змінено" -}}
+  {{- $preview = "Адресу email твого облікового запису в My Movie Diary змінено." -}}
+  {{- $heading = "Твою адресу email змінено" -}}
+  {{- $introFrom = "Твій обліковий запис у My Movie Diary більше не використовує адресу" -}}
+  {{- $introEnd = "Тепер у нього нова." -}}
+  {{- $noteYes = "Якщо це твоя зміна, усе гаразд і нічого робити не потрібно. Відтепер входь із новою адресою." -}}
+  {{- $noteNo = "Якщо це не твоя зміна, хтось інший міг отримати доступ до твого облікового запису. Одразу напиши нам на" -}}
+  {{- $reason = "Ти отримуєш цей лист, бо ця адреса досі належала обліковому запису в My Movie Diary." -}}
+  {{- $hello = "Привіт" -}}
+  {{- $helloName = ", " -}}
+  {{- $helloEnd = "!" -}}
+  {{- $terms = "Умови" -}}
+  {{- $privacy = "Конфіденційність" -}}
+{{- end -}}
+
+<!DOCTYPE html>
+<html lang="{{ $code }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>{{ $title }}</title>
+</head>
+<body style="margin:0; padding:0; background-color:#efe7da;">
+  <!-- Text náhledu v seznamu zpráv (skrytý) -->
+  <div style="display:none; max-height:0; overflow:hidden; opacity:0;">{{ $preview }}</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#efe7da;">
+    <tr>
+      <td align="center" style="padding:32px 16px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
+          <!-- Hlavička: logo a název -->
+          <tr>
+            <td style="background-color:#12161c; border-radius:16px 16px 0 0; padding:22px 28px; border-bottom:3px solid #d4a75a;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td style="padding-right:12px; vertical-align:middle;">
+                    <img src="https://kopejdos.github.io/my-movie-diary/icons/icon-192.png" width="40" height="40" alt="🎬" style="display:block; border-radius:10px; border:0;">
+                  </td>
+                  <td style="vertical-align:middle; font-family:'Segoe UI', Arial, Helvetica, sans-serif; font-size:20px; font-weight:700; color:#f4e8d2; letter-spacing:0.3px;">
+                    My Movie <span style="color:#d4a75a;">Diary</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <!-- Obsah -->
+          <tr>
+            <td style="background-color:#fffaf2; padding:32px 28px 28px; font-family:'Segoe UI', Arial, Helvetica, sans-serif; color:#22262c; font-size:16px; line-height:1.55;">
+              <h1 style="margin:0 0 16px; font-size:24px; line-height:1.25; color:#1a1d22;">{{ $heading }}</h1>
+              <p style="margin:0 0 12px;">{{ $hello }}{{ if .Data.username }}{{ $helloName }}{{ .Data.username }}{{ end }}{{ $helloEnd }}</p>
+              <p style="margin:0 0 20px;">{{ $introFrom }} <strong>{{ .OldEmail }}</strong>. {{ $introEnd }}</p>
+              <p style="margin:0 0 20px;">{{ $noteYes }}</p>
+              <p style="margin:0; padding:14px 16px; border-left:3px solid #d4a75a; background-color:#f6efe3;">{{ $noteNo }} <a href="mailto:mymoviediary.support@gmail.com" style="color:#8a6120; font-weight:700; word-break:break-all;">mymoviediary.support@gmail.com</a>.</p>
+            </td>
+          </tr>
+          <!-- Patička -->
+          <tr>
+            <td style="background-color:#f6efe3; border-radius:0 0 16px 16px; padding:20px 28px; font-family:'Segoe UI', Arial, Helvetica, sans-serif; font-size:12px; line-height:1.5; color:#646a73; border-top:1px solid #ddd2c0;">
+              {{ $reason }}<br>
+              <a href="https://kopejdos.github.io/my-movie-diary/" style="color:#a8792b;">My Movie Diary</a> ·
+              <a href="https://kopejdos.github.io/my-movie-diary/terms.html" style="color:#a8792b;">{{ $terms }}</a> ·
+              <a href="https://kopejdos.github.io/my-movie-diary/privacy.html" style="color:#a8792b;">{{ $privacy }}</a>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

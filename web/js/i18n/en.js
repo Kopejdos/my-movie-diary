@@ -890,6 +890,22 @@ export default {
     setPasswordText: "You sign in with Google. Set a password if you also want to sign in with your email.",
     changePasswordSubmit: "Change password",
     setPasswordSubmit: "Set password",
+
+    // Změna e-mailu (V4.4.6.3)
+    changeEmailTitle: "Change email",
+    changeEmailCurrent: "Your email is {0}.",
+    newEmail: "New email",
+    changeEmailHint: "We'll send a link to the new address. The change only applies after you open it.",
+    changeEmailPending: "Waiting for confirmation: open the link we sent to {0}. Until then your current email stays valid. Can't find it? Check your spam folder or send it again below.",
+    changeEmailSent: "Almost done – open the link we sent to your new email.",
+    changeEmailGoogle: "You sign in with Google, and that will keep working. Along with the new email you'll also set a password, so you can sign in with that email too.",
+    changeEmailContinue: "Continue",
+    emailChanged: "Your email has been changed. ✉️",
+    emailChangeHalf: "Confirmed! Now also open the link we sent to your other email address.",
+    emailChangeExpired: "This link has expired or was already used. Ask for the email change again in Settings.",
+    errorEmailSame: "This is already your email.",
+    errorEmailTaken: "This email can't be used – it already belongs to an account.",
+
     errorPasswordMismatch: "The passwords don't match.",
     errorInvalidLogin: "Wrong login or password.",
     registerCheckEmail: "Almost done! We've sent you an email – click the link inside to confirm your address, then sign in. Can't find it? Check your spam folder.",

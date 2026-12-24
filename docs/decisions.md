@@ -216,6 +216,7 @@ Formát **V<hlavní>.<vedlejší>.<oprava>** (např. V1.2.1):
 - **V4.0.1** – rozložení stránky Settings na širší obrazovce (patch k V4.0).
 - **V4.4.6.1** – agenti a vyhrazená slova v nickách (doplněk k V4.4.6, čtvrté číslo jako u V4.3.1.1).
 - **V4.4.6.2** – e-maily v jazyce uživatele (oprava podle zpětné vazby, nečeká na V4.5).
+- **V4.4.6.3** – změna e-mailu v Settings (navazuje na šablony z V4.4.6.2).
 - **V4.10–V4.12** – po V4.9 pokračuje vedlejší číslo desítkami (V4.10, V4.11…), kapitola 4 končí Wrapped.
 - Verze a **měsíc poslední aktualizace** jsou v patičce webu (např. „V1.1 · November 2026“). Obojí je v `web/js/config.js` (`APP_VERSION`, `APP_UPDATED` ve tvaru `2026-11` – od V4.2.1 se název měsíce ukáže v jazyce aplikace) – při vydání nové verze se změní tam.
 - Při vydání: úprava `config.js`, záznam do `CHANGELOG.md`, commit a **tag verze** (`git tag v1.1`, `git push --tags`). Tagy `faze-N` z verzí V0.x zůstávají, od V1.1 se používají jen tagy `vX.Y`.
@@ -384,6 +385,7 @@ Nejdřív se uklidí a rozšíří to, co už na webu je (V3.0), a teprve podle 
 | 47f | V4.4.6 | Optimalizace rozhraní a rozšíření admin týmu ✅ | **detail filmu** (klik na plakát / název – větší plakát, popis v jazyce aplikace, kolekce, **trailer na YouTube**, TMDB); český film česky (**původní název v původním jazyce**); **admin tým** – vlastník a další správci, **deník správců** (záložka Activity), **návod pro správce** (`docs/admin-guide.md`); přesnější import (hledání podle přesného názvu ±1 rok) a **opravy 19 špatně spárovaných filmů** (`fix` v balíčcích), filmy do správné skupiny (`addFilms` podle roku), import bez dvojí synchronizace seedu; Bud Spencer & Terence Hill sólo, Short Circuit, Hřbitov zvířátek |
 | 47f.1 | V4.4.6.1 | Agenti ✅ | správci se v rozhraní jmenují **agenti** (`Agent_A`, `Agent_F`); **vyhrazená slova** v nickách (*admin*, *agent*, *staff*…) – běžný uživatel ne, agent ano, urážky nikdo; vyhrazená slova se nekontrolují v názvech seznamů; přepínání v záložce Nicknames |
 | 47f.2 | V4.4.6.2 | E-maily v jazyce uživatele ✅ | ověřovací e-mail, obnova hesla a změna e-mailu v jazyce webu (cs, de, es, uk, jinak en) – jazyk se uloží k účtu při registraci a při změně v Settings, šablony Supabase s větvemi podle `.Data.lang` |
+| 47f.3 | V4.4.6.3 | Změna e-mailu ✅ | v Settings změna e-mailu s potvrzením z **nové** schránky a oznámením na starou; účet z Googlu si k nové adrese nastaví i heslo, přihlášení přes Google mu zůstane |
 | 48 | V4.5 | Stránka filmu | každý film má **vlastní stránku** `#/film/<id>` (z okna detailu z V4.4.6): zhlédnutí s daty, +1 / −1, *Seen before*, watchlist, hodnocení, popis, **herci a štáb** z TMDB, žánry, země, trailer, **kolekce, ve kterých film je**; hledání filmu vede na jeho stránku; inspirace rozložením ČSFD, data jen z TMDB |
 | 49 | V4.6 | Samostatné filmy a automatické řazení | film nemusí být v kolekci (schválený požadavek *No collection* – dnes jen v hledání – dostane stránku a je vidět všude); **nový film se sám zařadí** do kolekcí svého režiséra, herců a studia (režisér rovnou, herec a studio jako návrh pro agenty); typ kolekce **Actors**; první vlna samostatných filmů z požadavků |
 | 50 | V4.7 | Lepší hledání | **překlepy a podobné názvy** („Harry Poter“ → *Harry Potter*, „Možná jsi myslel…“) v prohlížeči; **hledání v popisech filmů** (fulltext na serveru, všechny jazyky) – najde slova, ne smysl |
@@ -2800,6 +2802,25 @@ testovacích seznamů byla vymyšlená.
 - **Šablony zůstaly v `supabase/templates/`** (plán psal `supabase/email-templates/`) – složka už existovala.
 - **Texty jako proměnné nad jedním vzhledem**, ne pět kopií celého HTML – vzhled se mění na jednom místě.
 
+### Fáze 47f.3 – Změna e-mailu ✅ (24. 12. 2026) – **V4.4.6.3**
+- **Settings → Change email** (`web/js/views/email-change.js`): nová adresa + současné heslo (a CAPTCHA). Změna platí
+  až po otevření odkazu z nové schránky, do té doby karta ukazuje, že se čeká; potvrzení na jiném zařízení si karta zjistí.
+- **Účet jen z Googlu** má dva kroky: vysvětlení a pak nová adresa s prvním heslem. Přihlášení přes Google zůstane.
+- **Oznámení na starou adresu** (`email-changed.html`, *Email address changed* v Supabase) v pěti jazycích.
+- **Návrat z odkazu** (`?email-changed=1`) má vlastní hlášky – dřív by uživatele přivítal jako po registraci.
+- Ověřeno: `node --test` (158), celý postup v prohlížeči s podvrženou Supabase (heslo, Google, obsazená adresa, špatné
+  heslo, prošlý odkaz, potvrzení jinde), 320 a 1280 px, světlý i tmavý režim. Skutečné e-maily ověřuje vlastník.
+
+#### Rozhodnutí ve fázi 47f.3
+- **Potvrzuje jen nová schránka** (rozhodl vlastník) – kdo e-mail mění, do staré schránky se často už nedostane.
+  Slabší ochrana proti krádeži přihlášeného účtu, proto aspoň oznámení na starou adresu.
+- **Heslo se u Googlu nechce při registraci**, ale až při změně e-mailu – jinak by přihlášení přes Google ztratilo smysl.
+- **Google se neodpojuje** – Supabase nechá obě přihlášení. Naopak účet s e-mailem připojí Google sám, když se
+  uživatel přihlásí Googlem se stejnou adresou.
+- **Oznámení neuvádí novou adresu** – do staré schránky může vidět i někdo cizí.
+
 ## Drobnosti k dořešení
+- Hlavička je na 320 px v češtině a němčině o 10–19 px širší než displej (tlačítko *Nainstalovat* + ikona požadavků),
+  stránka jde proto kousek posunout do strany. Zjištěno 24. 12. 2026, je to starší chyba.
 - Nausicaä se v TMDB může zobrazovat pod starým americkým názvem *Warriors of the Wind* – případně doplnit možnost přepsat zobrazovaný název (admin panel).
 - GitHub vypne plánované workflow (keep-alive) ve veřejném repozitáři po 60 dnech bez aktivity v repozitáři – přijde e-mail, zapne se jedním kliknutím.

@@ -2,7 +2,7 @@
 
 import {
     initAuth, onAuthChange, getUser, getProfile, hasGeneratedUsername, authRedirectResult, isRecoverySession,
-    hasStoredSession,
+    hasStoredSession, refreshAccount,
 } from "./auth.js";
 import { syncAccountLanguage } from "./account-language.js";
 import { addRoute, setNotFound, startRouter, render, navigate, currentPath } from "./router.js";
@@ -400,13 +400,20 @@ async function handleAuthRedirect() {
     if (!result) return;
 
     // Uklidit adresu: ?code= / ?error= pryč, chyba v # by router četl jako stránku
-    const hash = window.location.hash.startsWith("#error") ? "#/" : window.location.hash;
+    const hash = /^#(error|message)/.test(window.location.hash) ? "#/" : window.location.hash;
     window.history.replaceState(window.history.state, "", window.location.pathname + hash);
 
     if (result.type === "recovery") {
         // Odkaz z jiného prohlížeče – PKCE kód se tu vyměnit nedá
         toast(TEXTS.resetOtherBrowser, "error");
         window.location.hash = "/forgot";
+    } else if (result.type === "email-changed") {
+        // Odkaz z jiného prohlížeče: tady může být ještě relace se starou adresou
+        if (getUser()) await refreshAccount();
+        toast(TEXTS.emailChanged, "achievement");
+        window.location.hash = getUser() ? "/settings" : "/login";
+    } else if (result.type === "email-change-half") {
+        toast(TEXTS.emailChangeHalf);
     } else if (result.type === "email-confirmed") {
         if (getUser()) {
             toast(TEXTS.emailConfirmedWelcome, "achievement");
@@ -419,6 +426,9 @@ async function handleAuthRedirect() {
         if (result.recovery) {
             toast(expired ? TEXTS.resetLinkExpired : format("authLinkError", result.message || result.code), "error");
             window.location.hash = "/forgot";
+        } else if (result.emailChange) {
+            toast(expired ? TEXTS.emailChangeExpired : format("authLinkError", result.message || result.code), "error");
+            window.location.hash = getUser() ? "/settings" : "/login";
         } else {
             toast(expired ? TEXTS.authLinkExpired : format("authLinkError", result.message || result.code), "error");
             if (!getUser()) window.location.hash = "/login";
