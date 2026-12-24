@@ -24,6 +24,9 @@
 //   film-trailer – GET ?id=<tmdb_id> (V4.4.6, veřejná): klíč traileru na YouTube pro detail filmu.
 //             Jen pro filmy, které už jsou v katalogu; výsledek se uloží (films.trailer_key),
 //             TMDB se ptá jen poprvé (film bez traileru se zkusí znovu po 30 dnech).
+//   film-details – GET ?id=<tmdb_id> (V4.5, veřejná): žánry, země, studia, herci a štáb pro stránku
+//             filmu. Jen filmy z katalogu; uloží se do tabulky film_details a obnovují se po 180 dnech
+//             (chystané filmy po 30).
 //
 // Hledání filmu (V4.4.6): když v daném roce nesedí název, zkusí se přesný název ±1 rok
 // (TMDB má často rok premiéry na festivalu / v USA o rok jinak) – teprve pak první výsledek
@@ -247,6 +250,15 @@ interface TmdbMovieDetails {
   belongs_to_collection?: { id: number; name: string } | null;
   translations?: TmdbTranslations;  // s append_to_response=translations (V4.2.2)
   videos?: TmdbVideos;              // s append_to_response=videos (V4.4.6)
+  genres?: { id: number; name: string }[];                          // odsud dál jen pro film_details (V4.5)
+  production_countries?: { iso_3166_1: string; name: string }[];
+  production_companies?: { id: number; name: string }[];
+  credits?: TmdbCredits;            // s append_to_response=credits
+}
+
+interface TmdbCredits {
+  cast?: { id: number; name: string; character?: string; profile_path: string | null; order: number }[];
+  crew?: { id: number; name: string; job: string }[];
 }
 
 interface TmdbVideos {
@@ -682,6 +694,85 @@ async function handleFilmTrailer(url: URL): Promise<Response> {
     .eq("tmdb_id", id);
   if (saveError) throw new Error(`trailer save: ${saveError.message}`);
   return json({ key, cached: false });
+}
+
+// ---------------------------------------------------------------------
+// Údaje pro stránku filmu (V4.5) – veřejná akce, bez klíče správce
+//
+// GET ?action=film-details&id=603 → { details: řádek tabulky film_details, cached }
+// Jen pro filmy z katalogu (nejde použít jako volný přístup k TMDB). Obnova: vydaný film
+// po 180 dnech, chystaný po 30 (obsazení se ještě mění) – stejné pravidlo má web
+// (needsDetailsLookup v web/js/film-page-data.js).
+// ---------------------------------------------------------------------
+
+const DETAILS_MAX_ACTORS = 30;
+const DETAILS_RECHECK_DAYS = { released: 180, upcoming: 30 };
+
+/** Profese z TMDB, které stránka filmu ukazuje; pořadí = pořadí na stránce. */
+const CREW_ROLES: [role: string, jobs: string[]][] = [
+  ["director", ["Director"]],
+  ["writer", ["Screenplay", "Writer", "Story"]],
+  ["music", ["Original Music Composer"]],
+  ["camera", ["Director of Photography"]],
+];
+
+interface FilmDetailsRow {
+  tmdb_id: number;
+  genres: number[];
+  countries: string[];
+  studios: { id: number; name: string }[];
+  actors: { id: number; name: string; character: string | null; photo: string | null }[];
+  crew: { id: number; name: string; role: string }[];
+  fetched_at: string;
+}
+
+/** Z odpovědi TMDB vybere jen to, co stránka filmu potřebuje. */
+function pickFilmDetails(tmdbId: number, movie: TmdbMovieDetails): FilmDetailsRow {
+  const crew = CREW_ROLES.flatMap(([role, jobs]) => {
+    const people = (movie.credits?.crew ?? []).filter((c) => jobs.includes(c.job));
+    // Jeden člověk může mít víc profesí ve stejné skupině (Writer i Screenplay) – ukázat jednou
+    return [...new Map(people.map((c) => [c.id, { id: c.id, name: c.name, role }])).values()];
+  });
+  return {
+    tmdb_id: tmdbId,
+    genres: (movie.genres ?? []).map((g) => g.id),
+    countries: (movie.production_countries ?? []).map((c) => c.iso_3166_1),
+    studios: (movie.production_companies ?? []).map((c) => ({ id: c.id, name: c.name })),
+    actors: [...(movie.credits?.cast ?? [])]
+      .sort((a, b) => a.order - b.order)
+      .slice(0, DETAILS_MAX_ACTORS)
+      .map((c) => ({ id: c.id, name: c.name, character: c.character || null, photo: c.profile_path ?? null })),
+    crew,
+    fetched_at: new Date().toISOString(),
+  };
+}
+
+async function handleFilmDetails(url: URL): Promise<Response> {
+  const id = Number(url.searchParams.get("id"));
+  if (!Number.isInteger(id) || id <= 0) return json({ error: "Invalid id" }, 400);
+
+  const db = createAdminClient();
+  const { data: film, error } = await db.from("films").select("tmdb_id, release_date").eq("tmdb_id", id).maybeSingle();
+  if (error) throw new Error(`film: ${error.message}`);
+  if (!film) return json({ error: "Not in the catalog" }, 404);
+
+  const { data: saved, error: savedError } = await db.from("film_details").select("*").eq("tmdb_id", id).maybeSingle();
+  if (savedError) throw new Error(`details: ${savedError.message}`);
+  const released = film.release_date && film.release_date <= new Date().toISOString().slice(0, 10);
+  const maxAge = DETAILS_RECHECK_DAYS[released ? "released" : "upcoming"] * 86_400_000;
+  if (saved && Date.now() - Date.parse(saved.fetched_at) < maxAge) return json({ details: saved, cached: true });
+
+  let movie: TmdbMovieDetails;
+  try {
+    movie = await tmdbGet<TmdbMovieDetails>(`/movie/${id}`, { language: TMDB_LANGUAGE, append_to_response: "credits" });
+  } catch (tmdbError) {
+    if (saved) return json({ details: saved, cached: true });     // výpadek TMDB – lepší starší údaje než žádné
+    throw tmdbError;
+  }
+  const details = pickFilmDetails(id, movie);
+  const { error: saveError } = await db.from("film_details").upsert(details);
+  if (saveError) throw new Error(`details save: ${saveError.message}`);
+  return json({ details, cached: false });
 }
 
 // ---------------------------------------------------------------------
@@ -1143,6 +1234,8 @@ Deno.serve(async (request) => {
         return await handleTranslate(request, url);
       case "film-trailer":
         return await handleFilmTrailer(url);
+      case "film-details":
+        return await handleFilmDetails(url);
       default:
         return json({ error: `Unknown action: ${action}` }, 400);
     }

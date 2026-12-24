@@ -23,7 +23,7 @@ filmy, úrovně a achievementy, pět jazyků a admin panel pro tým agentů.
   `tmdb`, `admin`, `requests`, `account`, `login`), data o filmech z TMDB přes Edge Function.
 - **Velikost:** 428 kolekcí, ~4 160 různých filmů v kolekcích + filmy mimo kolekce z požadavků.
 
-## Aktuální verze: V4.4.6.3 (hotová, čeká na vydání podle `docs/setup.md`, krok 35)
+## Aktuální verze: V4.5 (hotová, čeká na vydání podle `docs/setup.md`, krok 36)
 
 Poslední hotové věci:
 - **V4.4.6** – okno s detailem filmu (klik na plakát / název: popis, kolekce, trailer na YouTube, TMDB),
@@ -36,42 +36,25 @@ Poslední hotové věci:
   k účtu (`web/js/account-language.js`), šablony a předměty jsou v `supabase/templates/`.
 - **V4.4.6.3** – změna e-mailu v Settings (`web/js/views/email-change.js`): potvrzuje jen nová schránka, na starou
   přijde oznámení; účet z Googlu si s novou adresou nastaví i heslo.
+- **V4.5** – stránka filmu `#/film/<tmdb_id>` (`web/js/views/film.js`, logika `web/js/film-page-data.js`): zhlédnutí
+  s daty, hodnocení, popis, herci, štáb, kolekce; tabulka `film_details`, kterou plní akce `film-details` funkce `tmdb`.
 
 Tým: vlastník (balíčky, import, migrace, nasazení) + agent, který přidává kolekce režisérů a filmy přes
 admin panel. Změny z admin panelu se při dalším importu propíšou do seedu (`scripts/sync-seed.sh`).
 
-## Další krok: V4.5 – Stránka filmu
+## Další krok: V4.6 – Samostatné filmy a automatické řazení
 
 Podrobný plán je v `docs/decisions.md`, oddíl **„V4.4.6.2–V5.0 – stránka filmu, samostatné filmy, hledání, oblíbené, vzhledy, nové jméno“**.
-Shrnutí:
-
-- Adresa `#/film/<tmdb_id>`; okno detailu z V4.4.6 (`web/js/views/film-detail.js`) zůstane jako rychlý
-  náhled s odkazem na celou stránku.
-- Na stránce: záběr z filmu, plakát, název (přeložený + původní), rok, délka, žánry, země, režie;
-  **můj film** (zhlédnutí s daty, +1 / −1, *Seen before*, watchlist, hodnocení, průměr MMD); popis v jazyce
-  aplikace, trailer, **herci a štáb**; dole **kolekce, ve kterých film je**.
-- Hledání vede na stránku filmu; odkazy na film z kolekcí, watchlistu, Coming soon, profilu a seznamů.
-- Inspirace rozložením ČSFD, ale data **jen z TMDB** (texty, hodnocení a fotky z ČSFD nepřebírat).
+Před programováním navrhnout datový model a počkat na schválení vlastníka.
 
 Co už existuje a dá se použít:
-- `films` (popis EN, trailer, původní jazyk), `film_translations` (názvy a popisy v jazycích),
-  `watches` (víc zhlédnutí s daty, `seen_before`), `watchlist`, `ratings` + `film_rating_stats()`.
-- `web/js/film-detail-data.js` – čistá logika detailu (trailer, popis, kolekce filmu); `collectionsOf()`.
-- Edge Function `tmdb`, akce `film-trailer` – vzor pro líné dotažení dat při prvním otevření
-  (stejně se dají dotáhnout a uložit `credits`).
-- Hledání už filmy mimo kolekce zná (`otherFilms`, štítek *Other movie*, od V3.5.1).
+- Každý film má stránku i bez kolekce (V4.5); hledání filmy mimo kolekce zná (`otherFilms`, pohled `other_films`).
+- `film_details` má čísla osob a studií z TMDB (`crew`, `actors`, `studios`) – plní se ale až při prvním otevření
+  stránky, při přidání filmu je potřeba je dotáhnout hned.
+- Admin panel už při přidání filmu nabízí kolekci režiséra podle jména (funkce `admin`, V4.3.5).
+- Stavitel kolekcí umí osobu, dvojici, studio i klíčové slovo (V4.3.2).
 
-Pravděpodobně bude potřeba:
-1. migrace – herci a štáb (tabulka nebo `jsonb` u filmu), žánry a země filmu, případně jejich překlady;
-2. Edge Function `tmdb` – akce na dotažení `credits` / žánrů a uložení (jako `film-trailer`), import
-   a admin panel je můžou plnit rovnou (`append_to_response`);
-3. `web/js/film-page-data.js` (logika) + `web/js/views/film.js` (stránka), trasa v `app.js`;
-4. texty v pěti jazycích (`web/js/i18n/*.js`), CSS (320–1280 px, světlý i tmavý režim), testy v `tests/`;
-5. dokumentace: `decisions.md` (fáze 48), `CHANGELOG.md`, `README.md`, `docs/data-model.md`,
-   `docs/setup.md` (krok vydání), `tests/README.md`; verze `V4.5` v `web/js/config.js`, nová verze
-   cache v `web/sw.js` (a nové soubory do jeho seznamu).
-
-## Plán po V4.5
+## Plán od V4.6
 
 | Verze | Obsah |
 |---|---|
@@ -113,6 +96,6 @@ filmy, kolekce podle herců, časem seriály a knihy.
 ## Jak začít v Claude Code
 
 1. Přečti `CLAUDE.md`, tenhle soubor a v `docs/decisions.md` oddíly *Plán fází* a *V4.4.6.2–V5.0*.
-2. Spusť `node --test` – výchozí stav musí projít (V4.4.6.3: 158 testů, 0 chyb).
+2. Spusť `node --test` – výchozí stav musí projít (V4.5: 172 testů, 0 chyb).
 3. U V4.5 shrň, jak ji chápeš, navrhni datový model a pořadí kroků
    a počkej na schválení vlastníka.

@@ -2,8 +2,10 @@
 // Čistá logika – vrací data, nic nevykresluje.
 
 import { supabase } from "./supabase.js";
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config.js";
 import { cached, invalidate } from "./cache.js";
 import { backdropUrl } from "./dom.js";
+import { LANG } from "./texts.js";
 import { check, fetchAllRows } from "./db.js";
 import { TRANSLATED, catalogReady, localizeUniverse, localizeCategory, localizeItem, localizeRows, localizeFilm } from "./catalog-i18n.js";
 
@@ -322,9 +324,9 @@ export function warmOverview() {
     }).catch(() => {});
 }
 
-/** +1: zapíše nové zhlédnutí (dnes podle hodin uživatele). */
-export async function addWatch(tmdbId) {
-    await supabase.from("watches").insert({ tmdb_id: tmdbId, watched_on: todayLocal() }).then(check);
+/** +1: zapíše nové zhlédnutí (výchozí datum je dnešek podle hodin uživatele). */
+export async function addWatch(tmdbId, watchedOn = todayLocal()) {
+    await supabase.from("watches").insert({ tmdb_id: tmdbId, watched_on: watchedOn }).then(check);
     watchesChanged();
 }
 
@@ -349,6 +351,69 @@ export async function removeLatestWatch(tmdbId) {
     const count = await supabase.rpc("remove_latest_watch", { p_tmdb_id: tmdbId }).then(check);
     watchesChanged();
     return count;
+}
+
+// ---------------------------------------------------------------------
+// Stránka filmu (V4.5)
+// ---------------------------------------------------------------------
+
+/** Film podle čísla TMDB (název v jazyce aplikace), nebo null, když v katalogu není. */
+export function fetchFilm(tmdbId) {
+    return translated(supabase.from("films").select("*").eq("tmdb_id", tmdbId).maybeSingle().then(check),
+        (film) => localizeFilm(film));
+}
+
+/** Žánry, země, herci a štáb; null = ještě nestažené (nebo databáze před migrací V4.5). */
+export function fetchFilmDetails(tmdbId) {
+    return supabase.from("film_details").select("*").eq("tmdb_id", tmdbId).maybeSingle()
+        .then(({ data }) => data ?? null, () => null);
+}
+
+/** Přeložený popis filmu { overview }, nebo null (angličtina, chybějící překlad). */
+export function fetchFilmTranslation(tmdbId) {
+    if (!TRANSLATED) return Promise.resolve(null);
+    return supabase.from("film_translations").select("overview").eq("tmdb_id", tmdbId).eq("lang", LANG).maybeSingle()
+        .then(({ data }) => data ?? null, () => null);
+}
+
+/** Položky kolekcí s tímhle filmem: [{ universe_id, is_upcoming }]. */
+export function fetchFilmMemberships(tmdbId) {
+    return supabase.from("universe_items").select("universe_id, is_upcoming").eq("tmdb_id", tmdbId).then(check);
+}
+
+/** Veřejná akce Edge Function tmdb nad jedním filmem. Chyba → null. */
+async function filmAction(action, tmdbId) {
+    try {
+        const response = await fetch(`${SUPABASE_URL}/functions/v1/tmdb?action=${action}&id=${tmdbId}`, {
+            headers: { apikey: SUPABASE_PUBLISHABLE_KEY },
+        });
+        return response.ok ? await response.json() : null;
+    } catch {
+        return null;
+    }
+}
+
+/** Dohledá trailer na TMDB a uloží ho; vrací klíč videa, nebo null. */
+export const lookupTrailer = async (tmdbId) => (await filmAction("film-trailer", tmdbId))?.key ?? null;
+
+/** Stáhne z TMDB herce, štáb, žánry a země a uloží je; vrací řádek film_details, nebo null. */
+export const lookupFilmDetails = async (tmdbId) => (await filmAction("film-details", tmdbId))?.details ?? null;
+
+/** Moje zhlédnutí jednoho filmu: [{ id, watched_on, seen_before }]. */
+export function fetchFilmWatches(tmdbId) {
+    return supabase.from("watches").select("id, watched_on, seen_before").eq("tmdb_id", tmdbId).then(check);
+}
+
+/** Opraví datum zhlédnutí; „Seen before“ tím dostane datum a počítá se i do časových statistik. */
+export async function updateWatchDate(watchId, watchedOn) {
+    await supabase.from("watches").update({ watched_on: watchedOn, seen_before: false }).eq("id", watchId).then(check);
+    watchesChanged();
+}
+
+/** Smaže jedno konkrétní zhlédnutí. */
+export async function deleteWatch(watchId) {
+    await supabase.from("watches").delete().eq("id", watchId).then(check);
+    watchesChanged();
 }
 
 // ---------------------------------------------------------------------

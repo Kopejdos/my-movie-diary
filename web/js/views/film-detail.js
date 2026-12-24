@@ -5,11 +5,12 @@
 // <dialog> (Esc a klik mimo ho zavřou, fokus zůstane uvnitř). Údaje, které řádek filmu nemá
 // (popis, trailer), se načtou až po otevření; trailer, který ještě nikdo nehledal, dohledá
 // Edge Function tmdb (akce film-trailer) a uloží – jinak odkaz na hledání na YouTube.
+// Od V4.5 je okno rychlý náhled; zhlédnutí, herci a štáb jsou na stránce filmu (views/film.js).
 
 import { supabase } from "../supabase.js";
-import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, TMDB_IMAGE_ROOT, BACKDROP_SIZES } from "../config.js";
-import { fetchUniverseRows, fetchCatalogItems } from "../data.js";
-import { LANG, TEXTS, format } from "../texts.js";
+import { TMDB_IMAGE_ROOT, BACKDROP_SIZES } from "../config.js";
+import { fetchUniverseRows, fetchCatalogItems, fetchFilmTranslation, lookupTrailer } from "../data.js";
+import { TEXTS, format } from "../texts.js";
 import { h, mount, poster, pill, yearOf } from "../dom.js";
 import {
     youtubeUrl, youtubeSearchUrl, tmdbUrl, pickOverview, needsTrailerLookup, collectionsOf,
@@ -75,29 +76,12 @@ async function loadDetails(film) {
     const [row, translation, collections] = await Promise.all([
         supabase.from("films").select("*").eq("tmdb_id", film.tmdb_id).maybeSingle()
             .then(({ data }) => data ?? {}, () => ({})),
-        LANG === "en"
-            ? Promise.resolve(null)
-            : supabase.from("film_translations").select("overview").eq("tmdb_id", film.tmdb_id).eq("lang", LANG).maybeSingle()
-                .then(({ data }) => data, () => null),
+        fetchFilmTranslation(film.tmdb_id),
         Promise.all([fetchUniverseRows(), fetchCatalogItems()])
             .then(([universes, items]) => collectionsOf(film.tmdb_id, { universes, items }), () => []),
     ]);
     const { title: _englishTitle, ...rest } = row;         // název nechá přeložený z řádku
     return { film: rest, overview: pickOverview(row, translation), collections, loading: false };
-}
-
-/** Dohledá trailer přes Edge Function tmdb (veřejná akce). Chyba / žádný → null. */
-async function lookupTrailer(tmdbId) {
-    try {
-        const response = await fetch(`${SUPABASE_URL}/functions/v1/tmdb?action=film-trailer&id=${tmdbId}`, {
-            headers: { apikey: SUPABASE_PUBLISHABLE_KEY },
-        });
-        if (!response.ok) return null;
-        const body = await response.json();
-        return body.key ?? null;
-    } catch {
-        return null;
-    }
 }
 
 function render(body, film, { loading = false, overview = null, collections = [] } = {}) {
@@ -117,6 +101,7 @@ function render(body, film, { loading = false, overview = null, collections = []
                     year ? pill(year) : null,
                     film.runtime ? pill(format("minutes", film.runtime)) : null),
                 h("div", { class: "film-detail__actions" },
+                    h("a", { class: "btn btn--small", href: `#/film/${film.tmdb_id}` }, `${TEXTS.filmDetailFull} →`),
                     h("a", {
                         class: "btn btn--primary btn--small", href: trailer ?? youtubeSearchUrl(film), target: "_blank", rel: "noopener",
                     }, `▶ ${trailer ? TEXTS.filmDetailTrailer : TEXTS.filmDetailFindTrailer}`),

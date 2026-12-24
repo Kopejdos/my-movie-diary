@@ -1,5 +1,6 @@
 // Sdílené ovládací prvky u filmů (V3.6.2) – dřív byly zkopírované v několika pohledech.
 //   watchlistStar  – hvězdička ☆ / ★ pro watchlist (kolekce, hledání, Coming soon, Upcoming)
+//   filmLink       – plakát / název jako odkaz na stránku filmu (hledání, statistiky, porovnání)
 //   collectionPill – barevná pilulka s odkazem na kolekci (hledání, watchlist, Today, requesty…)
 
 import { addToWatchlist, removeFromWatchlist } from "../data.js";
@@ -13,17 +14,19 @@ import { inkFor } from "../theme.js";
  * @param {{ tmdb_id: number, title: string }} film
  * @param {Set<number>} watchlist
  * @param {string} [extraClass] další CSS třída (např. "soon-card__star")
+ * @param {{ labelled?: boolean }} [options] labelled = tlačítko s textem (stránka filmu, V4.5)
  */
-export function watchlistStar(film, watchlist, extraClass = "") {
+export function watchlistStar(film, watchlist, extraClass = "", { labelled = false } = {}) {
     const id = film.tmdb_id;
-    const base = extraClass ? `star-btn ${extraClass}` : "star-btn";
+    const base = `${labelled ? "btn btn--small star-label" : "star-btn"} ${extraClass}`.trim();
+    const active = labelled ? "star-label--active" : "star-btn--active";
     const button = h("button", { class: base, type: "button" });
 
     const paint = () => {
         const inList = watchlist.has(id);
         const label = inList ? TEXTS.watchlistRemove : TEXTS.watchlistAdd;
-        button.className = inList ? `${base} star-btn--active` : base;
-        button.textContent = inList ? "★" : "☆";
+        button.className = inList ? `${base} ${active}` : base;
+        button.textContent = `${inList ? "★" : "☆"}${labelled ? ` ${TEXTS.navWatchlist}` : ""}`;
         button.title = label;
         button.setAttribute("aria-label", `${label}: ${film.title}`);
         button.setAttribute("aria-pressed", String(inList));
@@ -45,6 +48,11 @@ export function watchlistStar(film, watchlist, extraClass = "") {
 
     paint();
     return button;
+}
+
+/** Plakát nebo název filmu jako odkaz na jeho stránku (V4.5 – hledání, statistiky, porovnání). */
+export function filmLink(film, content, className = "film-open") {
+    return h("a", { class: className, href: `#/film/${film.tmdb_id}`, "aria-label": film.title }, content);
 }
 
 /**

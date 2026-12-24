@@ -7,6 +7,7 @@ import { computeStats, computeRatingStats } from "../stats.js";
 import { getPendingCount } from "../social.js";
 import { fetchMyRatings, starsText } from "../ratings.js";
 import { starsView } from "./rating.js";
+import { filmLink } from "./film-controls.js";
 import { isSignedIn } from "../auth.js";
 import { navigate } from "../router.js";
 import { setAccent, applyUniverseColor } from "../theme.js";
@@ -146,7 +147,7 @@ function topRated(list) {
             h("span", { class: "top-films__rank" }, String(index + 1)),
             poster(r.film.poster_path, r.film.title, "top-films__poster", false, "tiny"),
             h("div", { class: "top-films__info" },
-                h("strong", {}, r.film.title),
+                h("strong", {}, filmLink(r.film, r.film.title)),
                 starsView(r.score, "rate-stars--small")),
             h("span", { class: "top-films__count" }, starsText(r.score)))));
 }
@@ -229,7 +230,7 @@ function topFilms(films) {
             h("span", { class: "top-films__rank" }, String(index + 1)),
             poster(f.film.poster_path, f.film.title, "top-films__poster", false, "tiny"),
             h("div", { class: "top-films__info" },
-                h("strong", {}, f.film.title),
+                h("strong", {}, filmLink(f.film, f.film.title)),
                 h("span", { class: "muted" }, f.last ? format("lastWatched", formatDate(f.last)) : TEXTS.seenBeforeStatus)),
             h("span", { class: "top-films__count" }, `${f.count}×`))));
 }
@@ -240,7 +241,7 @@ function otherFilms(films) {
         films.map((f) => h("li", { class: "top-films__item top-films__item--plain" },
             poster(f.film.poster_path, f.film.title, "top-films__poster", false, "tiny"),
             h("div", { class: "top-films__info" },
-                h("strong", {}, f.film.title),
+                h("strong", {}, filmLink(f.film, f.film.title)),
                 h("span", { class: "muted" }, f.last ? format("lastWatched", formatDate(f.last)) : TEXTS.seenBeforeStatus)),
             h("span", { class: "top-films__count" }, `${f.count}×`))));
 }

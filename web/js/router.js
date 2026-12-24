@@ -7,6 +7,7 @@ let container = null;
 let renderCounter = 0;
 let leaveGuard = null;      // { path, check } – neuložené změny (V4.3.1)
 let lastHash = globalThis.location?.hash ?? "";
+let moved = false;          // přešel už uživatel uvnitř webu na jinou stránku?
 
 /**
  * Hlídání odchodu ze stránky s neuloženými změnami (V4.3.1 – editor kolekce).
@@ -36,6 +37,7 @@ function onHashChange() {
         leaveGuard = null;
     }
     lastHash = window.location.hash;
+    moved = true;
     render();
 }
 
@@ -76,6 +78,14 @@ export function replaceQuery(params) {
     const query = new URLSearchParams(params).toString();
     window.history.replaceState(window.history.state, "", `#${currentPath()}${query ? `?${query}` : ""}`);
     lastHash = window.location.hash;
+}
+
+/**
+ * Zpět na předchozí stránku webu (V4.5). Kdo přišel rovnou z odkazu, žádnou nemá –
+ * tlačítko Zpět prohlížeče by ho odvedlo pryč z webu, proto jde na přehled.
+ */
+export function goBack() {
+    if (moved) window.history.back(); else navigate("/");
 }
 
 /** Přejde na jinou cestu (může obsahovat i ?parametry). */

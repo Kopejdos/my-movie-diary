@@ -32,6 +32,8 @@ Jeden soubor: `node --test tests/levels.test.mjs`.
 | `guide.test.mjs` | průvodce pro nováčky (V4.3.4): která prohlídka se kde spustí, kratší verze bez přihlášení, texty všech kroků, zapamatování i bez úložiště |
 | `perks.test.mjs` | výhody za úroveň (V4.4): tabulka limitů v JS = SQL (`level_perks`), limity se s úrovní nesnižují, další úroveň / která úroveň zvedne limit, vzorec úrovní a XP achievementů v JS = SQL |
 | `account-language.test.mjs` | jazyk uložený u účtu (V4.4.6.2): registrace, doplnění u starších účtů, změna v Settings (i před přihlášením), opakování po chybě |
+| `film-page.test.mjs` | stránka filmu (V4.5): číslo z adresy, žánry a země (i zaniklé), štáb, kolekce osob, řazení a kontrola dat zhlédnutí |
+| `film-details-function.test.mjs` | Edge Function `tmdb`, akce `film-details` (V4.5): výběr údajů z TMDB, uložení, obnova, výpadek TMDB; databázi nahrazuje `stub-edge.mjs`, Node.js bez podpory TypeScriptu test přeskočí |
 | `email-change.test.mjs` | změna e-mailu (V4.4.6.3): ověření hesla, první heslo u účtu z Googlu, opakovaná žádost, kódy chyb, čekající adresa, návrat z odkazu |
 | `email-templates.test.mjs` | šablony e-mailů a předměty v `supabase/templates/` (V4.4.6.2): pět jazyků, nic nezůstalo anglicky, neznámý jazyk = angličtina, oslovení s nickem i bez něj, předmět do 255 znaků; oznámení na starou adresu neprozradí novou (V4.4.6.3) |
 | `theme.test.mjs` | každá barva kolekce ze `supabase/seed/universes.json` dá tlačítko s kontrastem aspoň 4,5 : 1 (WCAG AA) |

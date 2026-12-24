@@ -386,7 +386,7 @@ Nejdřív se uklidí a rozšíří to, co už na webu je (V3.0), a teprve podle 
 | 47f.1 | V4.4.6.1 | Agenti ✅ | správci se v rozhraní jmenují **agenti** (`Agent_A`, `Agent_F`); **vyhrazená slova** v nickách (*admin*, *agent*, *staff*…) – běžný uživatel ne, agent ano, urážky nikdo; vyhrazená slova se nekontrolují v názvech seznamů; přepínání v záložce Nicknames |
 | 47f.2 | V4.4.6.2 | E-maily v jazyce uživatele ✅ | ověřovací e-mail, obnova hesla a změna e-mailu v jazyce webu (cs, de, es, uk, jinak en) – jazyk se uloží k účtu při registraci a při změně v Settings, šablony Supabase s větvemi podle `.Data.lang` |
 | 47f.3 | V4.4.6.3 | Změna e-mailu ✅ | v Settings změna e-mailu s potvrzením z **nové** schránky a oznámením na starou; účet z Googlu si k nové adrese nastaví i heslo, přihlášení přes Google mu zůstane |
-| 48 | V4.5 | Stránka filmu | každý film má **vlastní stránku** `#/film/<id>` (z okna detailu z V4.4.6): zhlédnutí s daty, +1 / −1, *Seen before*, watchlist, hodnocení, popis, **herci a štáb** z TMDB, žánry, země, trailer, **kolekce, ve kterých film je**; hledání filmu vede na jeho stránku; inspirace rozložením ČSFD, data jen z TMDB |
+| 48 | V4.5 | Stránka filmu ✅ | každý film má **vlastní stránku** `#/film/<id>` (z okna detailu z V4.4.6): zhlédnutí s daty, +1 / −1, *Seen before*, watchlist, hodnocení, popis, **herci a štáb** z TMDB, žánry, země, trailer, **kolekce, ve kterých film je**; hledání filmu vede na jeho stránku; inspirace rozložením ČSFD, data jen z TMDB |
 | 49 | V4.6 | Samostatné filmy a automatické řazení | film nemusí být v kolekci (schválený požadavek *No collection* – dnes jen v hledání – dostane stránku a je vidět všude); **nový film se sám zařadí** do kolekcí svého režiséra, herců a studia (režisér rovnou, herec a studio jako návrh pro agenty); typ kolekce **Actors**; první vlna samostatných filmů z požadavků |
 | 50 | V4.7 | Lepší hledání | **překlepy a podobné názvy** („Harry Poter“ → *Harry Potter*, „Možná jsi myslel…“) v prohlížeči; **hledání v popisech filmů** (fulltext na serveru, všechny jazyky) – najde slova, ne smysl |
 | 51 | V4.8 | Favorites a Naskoč zpět | ❤ **oblíbené filmy i kolekce** (vidět na veřejném profilu a u přátel); řada **Naskoč zpět** – filmy, které jsi dlouho neviděl, podle bodování (oblíbený film, oblíbená kolekce, kdy naposledy, kolikrát) |
@@ -540,7 +540,7 @@ před seriály.
 - Staré účty jazyk uložený nemají → angličtina, dokud nezmění jazyk v Settings. Předmět e-mailu: ověřit,
   jestli umí podmínky; jinak dvojjazyčný. Přihlášení přes Google tyhle e-maily neposílá.
 
-**V4.5 – Stránka filmu**
+**V4.5 – Stránka filmu** ✅ (hotovo, podrobnosti ve *Fázi 48*)
 - Adresa `#/film/<tmdb_id>`; okno detailu z V4.4.6 zůstane jako rychlý náhled s odkazem *Celá stránka*.
 - Nahoře záběr z filmu, plakát, název (přeložený i původní), rok, délka, žánry, země, režie.
 - **Můj film:** počet zhlédnutí a jejich data (přidat / odebrat, datum), *Seen before*, watchlist, hodnocení,
@@ -2819,7 +2819,31 @@ testovacích seznamů byla vymyšlená.
   uživatel přihlásí Googlem se stejnou adresou.
 - **Oznámení neuvádí novou adresu** – do staré schránky může vidět i někdo cizí.
 
+### Fáze 48 – Stránka filmu ✅ (24. 12. 2026) – **V4.5**
+- **Stránka `#/film/<číslo TMDB>`** (`web/js/views/film.js`, logika `web/js/film-page-data.js`): záběr, plakát, název
+  přeložený i původní, rok, délka, země, žánry, režie, trailer, watchlist, přidání do seznamu, popis, herci
+  (8, *Zobrazit vše* až 30), štáb a kolekce. Jde otevřít i bez přihlášení a poslat odkazem.
+- **Můj film:** všechna zhlédnutí s daty – přidat dnešek nebo jiné datum, opravit, smazat jedno konkrétní; „Viděno dřív“
+  jde doplnit o datum; hodnocení a průměr MMD.
+- **Údaje z TMDB** v nové tabulce `film_details`; stáhne je Edge Function `tmdb` (akce `film-details`) při prvním otevření.
+- **Odkazy:** hledání, statistiky a porovnání vedou na stránku; rychlé okno má tlačítko *Celá stránka*. Režisér nebo
+  herec s vlastní kolekcí je odkaz na ni. Film mimo katalog → odkaz na požadavky.
+- **Web funguje i před migrací** – chybí jen herci, štáb, žánry a země.
+- Ověřeno: `node --test` (172), celý postup v prohlížeči s podvrženou Supabase (zápis, oprava a smazání zhlédnutí,
+  hodnocení, chyba ukládání, bez přihlášení, chystaný film, film mimo katalog), 320–1280 px, světlý i tmavý režim.
+
+#### Rozhodnutí ve fázi 48
+- **Jeden záznam na film, ne tabulky osob a rolí** (schválil vlastník) – stránky herců v plánu nejsou a čísla osob
+  a studií z TMDB jsou uložená, takže na nich postaví automatické řazení ve V4.6.
+- **Neukládat vůbec a ptát se TMDB pokaždé** zavrženo – stránka by byla pomalejší a závislá na výpadcích TMDB.
+- **Kolekce osoby se pozná podle jména** (bez diakritiky, série a cesty ne); podle čísla osoby až ve V4.6.
+- **Datum zhlédnutí nesmí být v budoucnosti**, zpětné se počítá do statistik podle zadaného dne.
+- **Zaniklé země mají vlastní texty** – prohlížeč by Sovětský svaz ukázal jako Rusko a Československo nezná.
+- **Edge Function má poprvé test** – spouští se skutečný soubor s podvrženou databází a TMDB.
+
 ## Drobnosti k dořešení
+- Prohlížeč může do pole *Nový e-mail* v Settings sám doplnit přezdívku, kterou se uživatel přihlašuje; pole má zůstat
+  prázdné (24. 12. 2026, nespěchá).
 - Hlavička je na 320 px v češtině a němčině o 10–19 px širší než displej (tlačítko *Nainstalovat* + ikona požadavků),
   stránka jde proto kousek posunout do strany. Zjištěno 24. 12. 2026, je to starší chyba.
 - Nausicaä se v TMDB může zobrazovat pod starým americkým názvem *Warriors of the Wind* – případně doplnit možnost přepsat zobrazovaný název (admin panel).

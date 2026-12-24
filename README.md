@@ -6,7 +6,7 @@ Instead of a simple checkbox, every viewing is logged, so you can see how many t
 
 🌐 **Live:** https://kopejdos.github.io/my-movie-diary/
 
-> **V4.4.6.3** – see [CHANGELOG.md](CHANGELOG.md) for what's new and [docs/decisions.md](docs/decisions.md) for the roadmap.
+> **V4.5** – see [CHANGELOG.md](CHANGELOG.md) for what's new and [docs/decisions.md](docs/decisions.md) for the roadmap.
 
 ## Features
 
@@ -20,6 +20,7 @@ Instead of a simple checkbox, every viewing is logged, so you can see how many t
 - Ratings from ½ to 5 stars, with the average of all My Movie Diary users
 - Release order or story (chronological) order, "unwatched only" filter
 - Movie details – tap a poster or title for a bigger poster, the story in your language, the collections it's in and a YouTube trailer
+- A page for every movie – the story, genres, countries, cast & crew, trailer and every collection it's in; log a viewing with any date, fix or delete old ones, rate it; opens straight from search and can be shared as a link
 - Instant search across all movies, collections and series inside them (by title, original title or year), plus people search
 - Public profiles you can share with a link – opt-in, private by default
 - Friends – mutual friend requests by nickname; friends can see each other's profile even when it's private
@@ -44,7 +45,6 @@ Instead of a simple checkbox, every viewing is logged, so you can see how many t
 - Installable on a phone or computer (PWA), opens even offline
 
 **Coming next** – see the roadmap in [docs/decisions.md](docs/decisions.md)
-- V4.5 – a page for every movie: your viewings, rating and watchlist, the story, cast & crew, trailer and every collection it's in; search takes you straight to it
 - V4.6 – movies outside collections, and new movies filed automatically into their director's, actors' and studio's collections; actor collections
 - V4.7 – smarter search: typos and similar titles, and search in movie descriptions
 - V4.8 – Favorites (movies and whole collections, on your profile) and *Jump back in* – movies you haven't seen in a long time

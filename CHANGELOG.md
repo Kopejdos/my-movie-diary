@@ -3,6 +3,12 @@
 All notable changes to My Movie Diary. Versions follow **V<major>.<minor>.<patch>** –
 see [docs/decisions.md](docs/decisions.md#verzování) for the rules.
 
+## V4.5 – December 2026
+- Every movie now has its own page: the story, genres, countries, cast & crew, trailer and all the collections it's in – and you can send it to anyone as a link
+- All your viewings in one place, with dates: add one for any day, fix a wrong date, delete a single viewing or give a date to a movie marked *Seen before*
+- Directors and actors with their own collection link straight to it
+- Search, your stats and the comparison with a friend open the movie's page; the quick look in collections, your watchlist and Coming soon stays, now with a *Full page* button
+
 ## V4.4.6.3 – December 2026
 - Change your email in Settings – confirm the new address with a link and you're done; your old address gets a heads-up
 - Signed up with Google? You can switch to another email too: set a password along with it, and signing in with Google keeps working

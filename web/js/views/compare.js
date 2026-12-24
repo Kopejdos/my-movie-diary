@@ -12,6 +12,7 @@ import { setAccent, inkFor } from "../theme.js";
 import { TEXTS, format, movies } from "../texts.js";
 import { h, mount, poster, yearOf, loadingView, errorView } from "../dom.js";
 import { friendButton } from "./friends.js";
+import { filmLink } from "./film-controls.js";
 
 const FILMS_SHOWN = 48;          // kolik filmů v záložce ukázat před tlačítkem „Show all“
 
@@ -129,7 +130,7 @@ function ratingsSection(them, ratings, friendship) {
     }
     const row = (x) => h("li", { class: "cmp-rated" },
         poster(x.film.poster_path, x.film.title, "cmp-rated__poster", false, "tiny"),
-        h("span", { class: "cmp-rated__title" }, x.film.title),
+        h("span", { class: "cmp-rated__title" }, filmLink(x.film, x.film.title)),
         h("span", { class: "cmp-rated__scores" },
             h("span", { title: TEXTS.compareYou }, `${TEXTS.compareYouShort} ★ ${starsText(x.mine)}`),
             h("span", { title: `@${them}` }, `@${them} ★ ${starsText(x.theirs)}`)));
@@ -206,7 +207,7 @@ function filmsSection(them, result) {
 function filmGrid(entries) {
     return h("ul", { class: "cmp-grid" }, entries.map(({ film, note }) => h("li", { class: "cmp-film" },
         poster(film.poster_path, film.title, "cmp-film__poster", false, "small"),
-        h("span", { class: "cmp-film__title" }, film.title),
+        h("span", { class: "cmp-film__title" }, filmLink(film, film.title)),
         note ? h("span", { class: "cmp-film__note" }, note) : null)));
 }
 

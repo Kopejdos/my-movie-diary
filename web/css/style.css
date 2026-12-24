@@ -8326,3 +8326,306 @@ a.friend-row__name:hover {
         padding: 16px;
     }
 }
+
+/* ---------- Stránka filmu (V4.5) ---------- */
+.film-hero {
+    min-height: 0;
+    gap: 28px;
+}
+
+/* Text leží přímo na záběru (víc než u kolekcí) – silnější závoj, aby šel číst i ve světlém režimu */
+.film-hero::before {
+    background:
+        linear-gradient(180deg, color-mix(in srgb, var(--bg) 45%, transparent), color-mix(in srgb, var(--bg) 88%, transparent) 75%),
+        linear-gradient(90deg, color-mix(in srgb, var(--bg) 70%, transparent), transparent 75%),
+        var(--banner-image, none) center 25% / cover no-repeat,
+        var(--bg-deep);
+}
+
+.film-hero .back-link {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.film-hero__main {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 28px;
+    align-items: end;
+}
+
+.film-hero__poster {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border-radius: var(--radius-small);
+    box-shadow: var(--shadow);
+    background: var(--panel-hover);
+}
+
+.film-hero__poster.poster--empty {
+    display: grid;
+    place-items: center;
+    padding: 8px;
+    text-align: center;
+}
+
+.film-hero__info {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+}
+
+.film-hero__title {
+    font-size: clamp(1.7rem, 5vw, 3.2rem);
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+}
+
+.film-hero__original,
+.film-hero__line {
+    margin: 0;
+}
+
+.film-hero__original {
+    font-style: italic;
+}
+
+.film-page__facts {
+    display: grid;
+    gap: 8px;
+}
+
+.film-page__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.state .film-page__actions {
+    justify-content: center;
+}
+
+.star-label--active {
+    color: var(--star);
+    border-color: var(--star);
+}
+
+.film-page {
+    display: grid;
+    gap: 32px;
+    margin-top: 24px;
+}
+
+/* Část bez obsahu (údaje z TMDB nedorazily) nedělá mezeru */
+.film-page > :empty {
+    display: none;
+}
+
+.film-page h2 {
+    margin: 0 0 12px;
+    font-size: 1.35rem;
+}
+
+.film-page__overview {
+    max-width: 75ch;
+    margin: 0;
+    line-height: 1.6;
+}
+
+.film-page__source {
+    margin: 0;
+    font-size: 0.85rem;
+}
+
+.film-mine {
+    display: grid;
+    gap: 14px;
+    padding: 18px 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--panel);
+}
+
+.film-mine > p {
+    margin: 0;
+}
+
+.film-mine > .btn {
+    justify-self: start;
+}
+
+.film-mine__head,
+.film-mine__rating {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+}
+
+.film-mine__head h2 {
+    margin: 0;
+}
+
+.film-mine__rating .rate-editor {
+    flex-basis: 100%;
+    margin-top: 0;
+}
+
+.film-watches {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.film-watch {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 14px;
+    padding: 9px 0;
+    border-top: 1px solid var(--border);
+}
+
+.film-watch__date {
+    flex: 1 1 5em;
+    font-weight: 600;
+}
+
+.film-date {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.film-date input {
+    padding: 7px 10px;
+    font: inherit;
+    color: var(--text);
+    color-scheme: inherit;
+    background: var(--bg-deep);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.film-date .form-error {
+    flex-basis: 100%;
+    margin: 0;
+}
+
+.film-date .form-error:empty {
+    display: none;
+}
+
+.film-cast {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+    gap: 18px 14px;
+    list-style: none;
+    margin: 0 0 16px;
+    padding: 0;
+}
+
+.film-actor {
+    display: grid;
+    align-content: start;
+    gap: 3px;
+    min-width: 0;
+    font-size: 0.88rem;
+    overflow-wrap: anywhere;
+}
+
+.film-actor__photo {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    margin-bottom: 4px;
+    object-fit: cover;
+    border-radius: var(--radius-small);
+    background: var(--panel-hover);
+}
+
+.film-actor__photo--empty {
+    display: grid;
+    place-items: center;
+    font-size: 2rem;
+    color: var(--muted);
+}
+
+.film-actor__name {
+    font-weight: 700;
+}
+
+.film-actor__role {
+    font-size: 0.82rem;
+}
+
+.film-crew {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px 24px;
+    margin: 0;
+}
+
+.film-crew dt {
+    font-size: 0.82rem;
+    color: var(--muted);
+}
+
+.film-crew dd {
+    margin: 2px 0 0;
+    font-weight: 600;
+}
+
+@media (max-width: 599px) {
+    .film-hero__main {
+        grid-template-columns: 104px minmax(0, 1fr);
+        gap: 16px;
+        align-items: start;
+    }
+
+    /* Tlačítka přes celou šířku pod plakátem, vedle něj by se lámala po jednom */
+    .film-hero__info {
+        display: contents;
+    }
+
+    .film-hero__title,
+    .film-hero__original,
+    .film-page__facts {
+        grid-column: 2;
+    }
+
+    .film-hero__poster {
+        grid-row: 1 / span 4;
+    }
+
+    .film-page__actions,
+    .film-hero .film-page__actions {
+        grid-column: 1 / -1;
+    }
+
+    .film-hero__main {
+        row-gap: 8px;
+    }
+
+    .film-hero::before {
+        background:
+            linear-gradient(180deg, color-mix(in srgb, var(--bg) 35%, transparent), color-mix(in srgb, var(--bg) 82%, transparent) 30%),
+            var(--banner-image, none) center 25% / cover no-repeat,
+            var(--bg-deep);
+    }
+
+    .film-watch .link-button {
+        font-size: 0.9rem;
+    }
+
+    .film-cast {
+        grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+        gap: 16px 12px;
+    }
+
+    .film-mine {
+        padding: 16px;
+    }
+}

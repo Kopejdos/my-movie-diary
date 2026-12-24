@@ -39,6 +39,7 @@ const profileView = lazy(() => import("./views/profile.js"), "profileView");
 const settingsView = lazy(() => import("./views/settings.js"), "settingsView");
 const watchlistView = lazy(() => import("./views/watchlist.js"), "watchlistView");
 const searchView = lazy(() => import("./views/search.js"), "searchView");
+const filmView = lazy(() => import("./views/film.js"), "filmView");
 const comingSoonView = lazy(() => import("./views/upcoming.js"), "comingSoonView");
 const friendsView = lazy(() => import("./views/friends.js"), "friendsView");
 const compareView = lazy(() => import("./views/compare.js"), "compareView");
@@ -74,6 +75,7 @@ addRoute("/collection/:slug", universeView);
 // replace = stará adresa nezůstane v historii (tlačítko Zpět by jinak cyklilo)
 const redirect = (path) => () => window.location.replace(`#${path}`);
 addRoute("/universe/:slug", (container, { params }) => redirect(`/collection/${params.slug}`)());
+addRoute("/film/:id", filmView);
 addRoute("/login", loginView);
 addRoute("/register", registerView);
 addRoute("/profile", profileView);

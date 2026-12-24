@@ -16,6 +16,12 @@ export async function fetchMyRatings(signedIn) {
     return new Map(rows.map((r) => [r.tmdb_id, r.score]));
 }
 
+/** Vlastní hodnocení jednoho filmu (1–10), nebo null. */
+export async function fetchMyRating(tmdbId) {
+    const row = await supabase.from("ratings").select("score").eq("tmdb_id", tmdbId).maybeSingle().then(check);
+    return row?.score ?? null;
+}
+
 /** Uloží (nebo změní) hodnocení filmu. score 1–10. */
 export async function saveRating(tmdbId, score) {
     await supabase

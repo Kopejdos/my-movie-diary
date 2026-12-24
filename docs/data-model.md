@@ -53,6 +53,20 @@ films ◄──── universe_items ────► universes
 
 Zapisuje do ní jen Edge Function `tmdb` (service role), web ji jen čte.
 
+### `film_details` – údaje pro stránku filmu (V4.5)
+Jeden řádek na film, stranou od `films`, aby se nestahoval s katalogem. Zapisuje jen Edge Function `tmdb`
+(akce `film-details`) při prvním otevření stránky; obnovuje se po 180 dnech, chystané filmy po 30. Čte každý.
+
+| Sloupec | Typ | Popis |
+|---|---|---|
+| `tmdb_id` | `integer` PK | film (`films`, smaže se s ním) |
+| `genres` | `integer[]` | čísla žánrů TMDB; názvy v `web/js/i18n` (`genre_28`…) |
+| `countries` | `text[]` | kódy zemí; názvy překládá prohlížeč, zaniklé země mají texty `country_XC`… |
+| `studios` | `jsonb` | `[{ id, name }]` – zatím jen pro automatické řazení (V4.6) |
+| `actors` | `jsonb` | `[{ id, name, character, photo }]`, nejvýš 30 v pořadí titulků |
+| `crew` | `jsonb` | `[{ id, name, role }]`, role `director` / `writer` / `music` / `camera` |
+| `fetched_at` | `timestamptz` | kdy se údaje stáhly |
+
 ### `film_translations` – přeložené názvy filmů (V4.2.2)
 | Sloupec | Typ | Poznámka |
 |---|---|---|

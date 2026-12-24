@@ -307,6 +307,8 @@ Na svém osobním účtu zůstane běžný uživatel a heslo k hlavnímu admin �
 35. **Změna e-mailu v Settings (V4.4.6.3):** bez migrace a beze změn funkcí – v Supabase podle **6b** vložit a zapnout
     oznámení *Email address changed* a teprve potom vypnout *Secure email change*. Pak push webu a vyzkoušet změnu na
     testovacím účtu (e-mail s odkazem na novou adresu, po potvrzení oznámení na starou).
+36. **Stránka filmu (V4.5):** migrace `20261224100000_film_details.sql`, potom znovu nasadit Edge Function **`tmdb`**
+    (Verify JWT vypnuté). Import ani skripty nejsou potřeba – herci a štáb se stáhnou, až film někdo poprvé otevře.
 
 **Seed a admin panel (od V3.5.2.1):** seed je zdroj pravdy pro import, ale **úpravy z aplikace se neztratí** –
 databáze si je pamatuje (`universe_items.source`, `universes.source`, tabulka `seed_removals`) a `import.sh`
