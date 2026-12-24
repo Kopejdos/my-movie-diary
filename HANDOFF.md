@@ -21,9 +21,9 @@ filmy, úrovně a achievementy, pět jazyků a admin panel pro tým agentů.
 - **Web:** https://kopejdos.github.io/my-movie-diary/ (GitHub Pages, nasazuje se samo po pushi do `web/`)
 - **Technika:** vanilla JS (ES moduly, bez build kroku), Supabase (PostgreSQL + RLS, Auth, Edge Functions
   `tmdb`, `admin`, `requests`, `account`, `login`), data o filmech z TMDB přes Edge Function.
-- **Velikost:** po V4.12.1 asi 440 kolekcí a ~4 455 filmů (i s filmy mimo kolekce); V4.12.2 je na pozadí doplňuje na 12 000.
+- **Velikost:** po V4.12.1 asi 440 kolekcí a ~4 455 filmů (i s filmy mimo kolekce); V4.12.2 je na pozadí doplňuje na 16 000.
 
-## Aktuální verze: V4.12.2 (hotová, čeká na vydání podle `docs/setup.md`, krok 45)
+## Aktuální verze: V4.12.2 (vydaná, doplňování běží)
 
 Poslední hotové věci:
 - **V4.4.6** – okno s detailem filmu (klik na plakát / název: popis, kolekce, trailer na YouTube, TMDB),
@@ -54,7 +54,8 @@ Poslední hotové věci:
 - **V4.12.1** – kategorie Romance, 9 nových kolekcí a širší Vánoce (balíček `supabase/packs/v4.12.1-christmas-romance-drama.json`,
   každý film s číslem TMDB).
 - **V4.12.2** – hromadné doplnění z TMDB: `pg_cron` každých 10 minut volá akci `fill` funkce `tmdb` (20 filmů), stav a fronta
-  jsou v tabulkách `catalog_fill*`, ovládání v admin panelu (`web/js/views/admin-fill.js`). Cíl 12 000, pevný strop 16 000.
+  jsou v tabulkách `catalog_fill*`, ovládání v admin panelu (`web/js/views/admin-fill.js`). Cíl nastavil vlastník na 16 000;
+  strop platí jen pro hromadné doplnění, chystané filmy se přidávají dál (migrace `20261231110000_catalog_fill_upcoming.sql`).
 
 Tým: vlastník (balíčky, import, migrace, nasazení) + agent, který přidává kolekce režisérů a filmy přes
 admin panel. Změny z admin panelu se při dalším importu propíšou do seedu (`scripts/sync-seed.sh`).

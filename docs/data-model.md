@@ -62,7 +62,7 @@ a databáze.
 
 **Hromadné doplnění (V4.12.2):** úloha `catalog-fill` (každých 10 minut) spustí `run_catalog_fill()`, ta zavolá funkci `tmdb`,
 akci `fill`. Tabulky (bez pravidel RLS, přístup jen přes funkce):
-- `catalog_fill` – jediný řádek se stavem: `running`, `target` (nejvýš 16 000), časy, poslední dávka a chyba TMDB,
+- `catalog_fill` – jediný řádek se stavem: `running`, `target` (nejvýš 16 000; platí jen pro hromadné doplnění, chystané filmy pokračují i nad ním), časy, poslední dávka a chyba TMDB,
 - `catalog_fill_sources` – co se hledá: pořadí (`priority`), nejvyšší počet (`quota`), další stránka; podmínky hledání jsou v kódu funkce,
 - `catalog_fill_queue` – nalezené filmy: `waiting` / `added` / `skipped` (s důvodem) / `removed` (vyřadil agent, znovu se nepřidá).
 

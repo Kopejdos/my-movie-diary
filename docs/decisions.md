@@ -642,7 +642,7 @@ před seriály.
 **V4.11 – Optimalizace před seriály** ✅ (hotovo, podrobnosti ve *Fázi 54*)
 
 **V4.12.x – Katalog na 12 000 filmů** (plán 25. 12. 2026)
-- **Cíl:** z ~4 250 filmů na **12 000** (původně 10 000), pevný strop **16 000**, až potom V5.0. Tři části schválené 25. 12. 2026: **V4.12.1** výběry balíčkem ✅ (*Fáze 55a*),
+- **Cíl:** z ~4 250 filmů na **12 000** (původně 10 000), strop hromadného doplnění **16 000**, až potom V5.0. Tři části schválené 25. 12. 2026: **V4.12.1** výběry balíčkem ✅ (*Fáze 55a*),
   **V4.12.2** hromadné doplnění z TMDB na pozadí ✅ (*Fáze 55b*), **V4.12.3** co nejvíc nových kolekcí.
 - **V4.12.3 – nápady:** série podle `films.tmdb_collection_id` (aspoň 3 filmy a kolekce ještě není), herci, sezónní výběry
   (Halloween, Valentýn, Velikonoce, léto…), projít návrhy studií. Začít, až doplňování doběhne.
@@ -3050,7 +3050,10 @@ testovacích seznamů byla vymyšlená.
   stahování z TMDB ověří až nasazení.
 
 #### Rozhodnutí ve fázi 55b
-- **Cíl 12 000, pevný strop 16 000** (vlastník). Strop hlídá databáze. Hodinová obnova z V4.10 zvládne po 40 dnech asi 19 000 filmů.
+- **Cíl 12 000, strop 16 000** (vlastník; po spuštění si v panelu nastavil 16 000). **Strop platí jen pro tohle jednorázové
+  doplnění** – katalog smí růst dál. Týdenní chystané filmy proto pokračují i nad ním (migrace
+  `20261231110000_catalog_fill_upcoming.sql`, první verze je na 16 000 zastavovala); požadavky, admin panel a balíčky
+  omezené nebyly. Hodinová obnova z V4.10 zvládne po 40 dnech asi 19 000 filmů.
 - **Návrhy studií se u doplněných filmů nevytvářejí** – jen Warner Bros. by jich měl přes 400. Projdou se ve V4.12.3.
 - **Zařazuje databáze, ne Edge Function** (`catalog_fill_place`): kratší výpočet ve funkci a celé zařazení najednou.
 - **Veřejná akce bez klíče**, stejně jako `refresh`: co se smí dělat, určuje databáze a mezi dávkami musí uběhnout 5 minut.

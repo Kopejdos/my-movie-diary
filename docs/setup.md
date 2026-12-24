@@ -334,6 +334,7 @@ Na svém osobním účtu zůstane běžný uživatel a heslo k hlavnímu admin �
     Pak v admin panelu na záložce Collections kliknout na **Start**. Výsledky dávek:
     `select created, status_code, content from net._http_response order by created desc limit 5;` – má tam být
     `200` a `{"run":true,…,"added":…}`. Vypnutí úplně: `select cron.unschedule('catalog-fill');`.
+    Potom ještě migrace `20261231110000_catalog_fill_upcoming.sql` (chystané filmy se přidávají i nad 16 000), jde spustit za běhu.
 
 **Seed a admin panel (od V3.5.2.1):** seed je zdroj pravdy pro import, ale **úpravy z aplikace se neztratí** –
 databáze si je pamatuje (`universe_items.source`, `universes.source`, tabulka `seed_removals`) a `import.sh`
