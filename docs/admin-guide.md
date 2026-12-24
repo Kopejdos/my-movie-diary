@@ -62,6 +62,10 @@ filmy v databázi zůstanou). Hledání najde kolekci i podle filmu, který v n�
 | Genre picks | ručně vybraná klasika žánru | AI & Robots, Film Noir |
 | Paths | cesta krok za krokem, s poznámkou ke každému filmu | Kaiju 101, Czech Classics |
 
+**Filling the catalog** (V4.12.2): samo doplňuje známé filmy z TMDB, 20 každých 10 minut. *Start* / *Pause* ho spustí a zastaví,
+stránka přitom nemusí být otevřená. V *Movies added this way* jde nevhodný film odebrat (*Remove*), znovu se už nepřidá.
+Film, který je v kolekci nebo ho má někdo v deníku, tu odebrat nejde.
+
 ### Editor kolekce (Edit)
 
 Změny se sbírají a ukládají najednou tlačítkem **Save** dole (lišta ukáže počet neuložených změn;

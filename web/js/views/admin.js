@@ -21,6 +21,7 @@ import { adminSearch, matchesQuery, highlight, noResults } from "./admin-search.
 import { seriesUpdatesPanel } from "./admin-series.js";
 import { filingPanel } from "./admin-filing.js";
 import { refreshPanel } from "./admin-refresh.js";
+import { fillPanel } from "./admin-fill.js";
 import { badgeChip, forgetBadges } from "../badges.js";
 
 /** Je přihlášený správce? Jinak ukáže hlášku a vrátí false. */
@@ -154,6 +155,7 @@ export async function adminUniversesView(container, context) {
         seriesUpdatesPanel(),            // nové díly sérií (V3.5.2.3)
         filingPanel(),                   // nové filmy pro kolekce osob a studií (V4.6)
         refreshPanel(),                  // obnova dat z TMDB (V4.10)
+        fillPanel(),                     // hromadné doplnění katalogu (V4.12.2)
         newUniverseForm(),
         h("div", { class: "section-title" },
             h("h2", {}, TEXTS.adminTabUniverses),

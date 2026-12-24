@@ -3,6 +3,12 @@
 All notable changes to My Movie Diary. Versions follow **V<major>.<minor>.<patch>** –
 see [docs/decisions.md](docs/decisions.md#verzování) for the rules.
 
+## V4.12.2 – December 2026
+- The catalog is growing by itself: over the next days, thousands of well-known movies from TMDB will appear in Search – the target is 12,000, including hundreds of Czech and Slovak ones
+- *Coming soon* gets many more upcoming movies, and newly announced ones are added every week
+- New movies by a director who has a collection are filed into it automatically, so a finished collection may get a movie you haven't seen yet
+- For agents: the admin panel shows the progress, can pause it and can remove a movie that doesn't belong here
+
 ## V4.12.1 – December 2026
 - A new category: **Romance** 💕, with *Timeless Romance*, *Modern Love Stories* and a bigger *Rom-coms*
 - *Christmas Movies* grew from 17 to 61 – from Holiday Inn to Violent Night

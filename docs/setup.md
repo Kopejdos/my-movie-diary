@@ -329,6 +329,11 @@ Na svém osobním účtu zůstane běžný uživatel a heslo k hlavnímu admin �
 44. **Vánoce, romantika a dramata (V4.12.1):** nejdřív migrace `20261230100000_category_romance.sql` (kategorie Romance –
     bez ní import nové kolekce odmítne), pak `./scripts/add-pack.sh supabase/packs/v4.12.1-christmas-romance-drama.json`
     a commit seedu. Edge Functions beze změn.
+45. **Hromadné doplnění katalogu (V4.12.2):** migrace `20261231100000_catalog_fill.sql` (založí úlohu `catalog-fill`, sama nic
+    nespustí), potom Edge Function **`tmdb`** (Verify JWT vypnuté) a push. Funkce `admin`, import ani skripty nejsou potřeba.
+    Pak v admin panelu na záložce Collections kliknout na **Start**. Výsledky dávek:
+    `select created, status_code, content from net._http_response order by created desc limit 5;` – má tam být
+    `200` a `{"run":true,…,"added":…}`. Vypnutí úplně: `select cron.unschedule('catalog-fill');`.
 
 **Seed a admin panel (od V3.5.2.1):** seed je zdroj pravdy pro import, ale **úpravy z aplikace se neztratí** –
 databáze si je pamatuje (`universe_items.source`, `universes.source`, tabulka `seed_removals`) a `import.sh`

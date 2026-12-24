@@ -60,6 +60,16 @@ a `film_details`; `tmdb_refresh_copies(p_ids)` přepíše názvy a plakáty i ve
 (filmy mimo katalog se tam obnovují zvlášť, stáří říká `refreshed_at`). Všechny tři funkce smí volat jen Edge Functions
 a databáze.
 
+**Hromadné doplnění (V4.12.2):** úloha `catalog-fill` (každých 10 minut) spustí `run_catalog_fill()`, ta zavolá funkci `tmdb`,
+akci `fill`. Tabulky (bez pravidel RLS, přístup jen přes funkce):
+- `catalog_fill` – jediný řádek se stavem: `running`, `target` (nejvýš 16 000), časy, poslední dávka a chyba TMDB,
+- `catalog_fill_sources` – co se hledá: pořadí (`priority`), nejvyšší počet (`quota`), další stránka; podmínky hledání jsou v kódu funkce,
+- `catalog_fill_queue` – nalezené filmy: `waiting` / `added` / `skipped` (s důvodem) / `removed` (vyřadil agent, znovu se nepřidá).
+
+Funkce pro `tmdb`: `catalog_fill_claim()` (smí se teď něco dělat a co), `catalog_fill_found`, `catalog_fill_next`, `catalog_fill_save`
+(uloží výsledky a zařadí filmy do kolekcí s režimem `auto`). Pro admin panel: `catalog_fill_status`, `catalog_fill_control`,
+`catalog_fill_remove`.
+
 **Katalog v prohlížeči (V4.11):** `catalog_sync(p_lang, p_have)` dostane otisky dílů, které prohlížeč má, a vrátí
 `{ changed: { díl: { hash, data } }, gone: [díl] }`. Díly: `collections`, `categories`, `texts`, `i0`–`i31` (položky podle
 `universe_id`), `f0`–`f63` (filmy podle `tmdb_id`). Pořadí sloupců a počty dílů musí sedět s `web/js/catalog-store.js`;

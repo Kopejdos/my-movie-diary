@@ -5305,6 +5305,53 @@ a.friend-row__name:hover {
     font-size: 0.9rem;
 }
 
+/* hromadné doplnění katalogu (V4.12.2) */
+.admin-series__quiet .admin-fill__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.admin-fill__actions .btn {
+    margin-left: 0;
+}
+
+.admin-fill__target {
+    width: auto;
+}
+
+.admin-fill__status > .hint {
+    margin: 6px 14px 0;
+}
+
+.admin-fill__bar {
+    flex-basis: 100%;
+}
+
+.admin-fill__films {
+    display: grid;
+    gap: 8px;
+    margin: 12px 0;
+    padding: 0;
+    list-style: none;
+}
+
+.admin-fill__films li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.admin-fill__films a {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.admin-fill__films .btn {
+    margin-left: auto;
+}
+
 .admin-series__title {
     margin-top: 8px;
     flex-wrap: wrap;

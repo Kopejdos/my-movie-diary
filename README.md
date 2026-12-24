@@ -6,7 +6,7 @@ Instead of a simple checkbox, every viewing is logged, so you can see how many t
 
 🌐 **Live:** https://kopejdos.github.io/my-movie-diary/
 
-> **V4.12.1** – see [CHANGELOG.md](CHANGELOG.md) for what's new and [docs/decisions.md](docs/decisions.md) for the roadmap.
+> **V4.12.2** – see [CHANGELOG.md](CHANGELOG.md) for what's new and [docs/decisions.md](docs/decisions.md) for the roadmap.
 
 ## Features
 
@@ -51,7 +51,7 @@ Instead of a simple checkbox, every viewing is logged, so you can see how many t
 - Installable on a phone or computer (PWA), opens even offline; the catalog is kept in the browser, so repeat visits only download what changed
 
 **Coming next** – see the roadmap in [docs/decisions.md](docs/decisions.md)
-- V4.12.2–V4.12.3 – many more movies: from about 4,450 to 10,000, then new collections, mainly actors
+- V4.12.3 – many new collections from the added movies: series, actors and seasonal picks
 - V5 – a new name and our own domain, then TV shows; books later
 - Yearbook – your year in movies (and shows), first in January 2028
 

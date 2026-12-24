@@ -31,6 +31,9 @@
 //             chystané po 7) – TMDB dovoluje mít údaje uložené nejvýš 6 měsíců. Volá ji každou hodinu
 //             databáze (pg_cron) a jako pojistka admin panel. Klíč nepotřebuje: co je na řadě, určuje
 //             databáze, takže opakované volání jen dřív skončí s prázdnou.
+//   fill    – POST (V4.12.2, veřejná): doplní do katalogu až 20 nejznámějších filmů, které v něm chybí.
+//             Volá ji každých 10 minut databáze, když doplňování v admin panelu běží. Jestli se má něco
+//             dělat a co, určuje databáze (catalog_fill_claim) – cizí volání nic neurychlí.
 //
 // Hledání filmu (V4.4.6): když v daném roce nesedí název, zkusí se přesný název ±1 rok
 // (TMDB má často rok premiéry na festivalu / v USA o rok jinak) – teprve pak první výsledek
@@ -258,6 +261,8 @@ interface TmdbMovieDetails {
   production_countries?: { iso_3166_1: string; name: string }[];
   production_companies?: { id: number; name: string }[];
   credits?: TmdbCredits;            // s append_to_response=credits
+  adult?: boolean;
+  keywords?: { keywords?: { id: number; name: string }[] };         // s append_to_response=keywords (V4.12.2)
 }
 
 interface TmdbCredits {
@@ -860,6 +865,124 @@ async function handleRefresh(request: Request): Promise<Response> {
   });
 }
 
+// ---------------------------------------------------------------------
+// Hromadné doplnění katalogu (V4.12.2) – veřejná akce, bez klíče správce
+//
+// POST ?action=fill → { run, found, added, skipped, failed, filed }
+// Databáze řekne, které stránky hledání dohledat do fronty a kolik filmů uložit. Do kolekcí je
+// zařadí taky ona (catalog_fill_save). Výpadek TMDB = film i stránka zůstanou na příště.
+// ---------------------------------------------------------------------
+
+const FILL_MIN_RUNTIME = 60;
+const FILL_BLOCKED_KEYWORDS = ["softcore", "hentai", "pink film"];   // include_adult=false je nezachytí
+
+/** Podmínky hledání v TMDB pro zdroje z tabulky catalog_fill_sources. */
+function fillSearch(source: string): Record<string, string> | null {
+  const now = Date.now();
+  const day = (offset: number) => new Date(now + offset * 86_400_000).toISOString().slice(0, 10);
+  const upcoming = { sort_by: "popularity.desc", "primary_release_date.gte": day(1), "primary_release_date.lte": day(730) };
+  const released = { sort_by: "vote_count.desc", "primary_release_date.lte": day(0), "with_runtime.gte": String(FILL_MIN_RUNTIME) };
+  switch (source) {
+    case "upcoming": return upcoming;
+    case "upcoming-czech": return { ...upcoming, with_original_language: "cs" };
+    case "czech": return { ...released, with_original_language: "cs" };
+    case "slovak": return { ...released, with_original_language: "sk" };
+    case "world-classic": return { ...released, "vote_count.gte": "50", "primary_release_date.lte": "1999-12-31" };
+    case "world": return { ...released, "vote_count.gte": "50", "primary_release_date.gte": "2000-01-01" };
+    default: return null;
+  }
+}
+
+/** Proč film do katalogu nepatří; null = patří. */
+function fillRejection(movie: TmdbMovieDetails, upcoming: boolean): string | null {
+  const unreleased = !movie.release_date || movie.release_date > new Date().toISOString().slice(0, 10);
+  if (movie.adult || movie.keywords?.keywords?.some((k) => FILL_BLOCKED_KEYWORDS.includes(k.name.toLowerCase()))) return "adult";
+  if (movie.status === "Canceled") return "canceled";
+  if (movie.status === "Rumored") return "only a rumor";
+  if (!movie.poster_path) return "no poster";
+  if (upcoming && !unreleased) return "already released";
+  if (!upcoming && unreleased) return "not released";
+  if (movie.runtime ? movie.runtime < FILL_MIN_RUNTIME : !upcoming) return "too short";
+  return null;
+}
+
+/** „TMDB 500“ z chyby „Error: TMDB 500 for /movie/1“. */
+const tmdbReason = (error: unknown) => String(error).replace(/^Error: /, "").replace(/ for \/.*$/, "").slice(0, 200);
+
+/** Dohledá stránky do fronty; vrací počet nalezených filmů a první chybu TMDB. */
+async function fillQueue(db: SupabaseClient, scan: { source: string; page: number }[]) {
+  const known = scan.flatMap((item) => {
+    const params = fillSearch(item.source);
+    return params ? [{ ...item, params }] : [];
+  });
+  const pages = await mapLimited(known, CONCURRENCY, async ({ source, page, params }) => {
+    try {
+      const data = await tmdbGet<{ results: (TmdbSearchResult & { poster_path: string | null })[]; total_pages: number }>(
+        "/discover/movie", { language: TMDB_LANGUAGE, include_adult: "false", page: String(page), ...params });
+      return { source, page, data, error: null };
+    } catch (error) {
+      return { source, page, data: null, error: tmdbReason(error) };
+    }
+  });
+
+  let found = 0;
+  const failed = new Set<string>();      // po chybě zdroj nepokračuje, jinak by stránka vypadla
+  for (const { source, page, data } of pages) {
+    if (!data) failed.add(source);
+    if (!data || failed.has(source)) continue;
+    const films = data.results.filter((f) => f.poster_path).map((f) => ({ id: f.id, title: f.title }));
+    const { error } = await db.rpc("catalog_fill_found", { p_source: source, p_page: page, p_total_pages: data.total_pages, p_films: films });
+    if (error) throw new Error(`fill found: ${error.message}`);
+    found += films.length;
+  }
+  return { found, error: pages.find((p) => p.error)?.error ?? null };
+}
+
+async function handleFill(request: Request): Promise<Response> {
+  if (request.method !== "POST") return json({ error: "Use POST" }, 405);
+  const db = createAdminClient();
+  const { data: claim, error: claimError } = await db.rpc("catalog_fill_claim");
+  if (claimError) throw new Error(`fill claim: ${claimError.message}`);
+  if (!claim?.run) return json({ run: false });
+
+  const queue = await fillQueue(db, claim.scan);
+  const { data: next, error: nextError } = await db.rpc("catalog_fill_next", { p_limit: claim.limit, p_upcoming_only: claim.upcoming_only });
+  if (nextError) throw new Error(`fill next: ${nextError.message}`);
+
+  const results = await mapLimited((next ?? []) as { tmdb_id: number; upcoming: boolean }[], CONCURRENCY, async (item) => {
+    try {
+      const movie = await tmdbGet<TmdbMovieDetails>(`/movie/${item.tmdb_id}`, {
+        language: TMDB_LANGUAGE, append_to_response: "translations,videos,credits,keywords",
+      });
+      const reason = fillRejection(movie, item.upcoming);
+      return { id: item.tmdb_id, status: reason ? "skipped" : "added", ...(reason ? { reason } : {}), movie };
+    } catch (error) {
+      const reason = tmdbReason(error);
+      return reason === "TMDB 404"
+        ? { id: item.tmdb_id, status: "skipped", reason: "not on TMDB", movie: null }
+        : { id: item.tmdb_id, status: "failed", reason, movie: null };
+    }
+  });
+
+  const films = results.flatMap((r) => (r.status === "added" && r.movie ? [r.movie] : []));
+  if (films.length > 0) {
+    const { error: filmsError } = await db.from("films").upsert(films.map(filmRow), { onConflict: "tmdb_id" });
+    if (filmsError) throw new Error(`fill films: ${filmsError.message}`);
+    const { error: detailsError } = await db.from("film_details").upsert(films.map((m) => pickFilmDetails(m.id, m)));
+    if (detailsError) throw new Error(`fill details: ${detailsError.message}`);
+    await saveTranslations(db, films.flatMap((m) => pickTranslations(m.id, m.title, m.translations)));
+  }
+
+  const report = results.map(({ movie: _movie, ...result }) => result);
+  // Chyba hledání nepatří k žádnému filmu – id 0 ji jen dostane do stavu pro admin panel
+  if (queue.error) report.push({ id: 0, status: "failed", reason: queue.error });
+  const { data: filed, error: saveError } = await db.rpc("catalog_fill_save", { p_results: report });
+  if (saveError) throw new Error(`fill save: ${saveError.message}`);
+
+  const count = (status: string) => results.filter((r) => r.status === status).length;
+  return json({ run: true, found: queue.found, added: count("added"), skipped: count("skipped"), failed: count("failed"), filed });
+}
+
 /** Smaže překlady, které TMDB k filmu už nemá – jinak by u nás zůstaly bez obnovy. */
 async function removeOldTranslations(db: SupabaseClient, ids: number[], fresh: TranslationRow[]) {
   const { data, error } = await db.from("film_translations").select("tmdb_id, lang").in("tmdb_id", ids);
@@ -1335,6 +1458,8 @@ Deno.serve(async (request) => {
         return await handleFilmDetails(url);
       case "refresh":
         return await handleRefresh(request);
+      case "fill":
+        return await handleFill(request);
       default:
         return json({ error: `Unknown action: ${action}` }, 400);
     }

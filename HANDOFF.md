@@ -21,9 +21,9 @@ filmy, úrovně a achievementy, pět jazyků a admin panel pro tým agentů.
 - **Web:** https://kopejdos.github.io/my-movie-diary/ (GitHub Pages, nasazuje se samo po pushi do `web/`)
 - **Technika:** vanilla JS (ES moduly, bez build kroku), Supabase (PostgreSQL + RLS, Auth, Edge Functions
   `tmdb`, `admin`, `requests`, `account`, `login`), data o filmech z TMDB přes Edge Function.
-- **Velikost:** po V4.12.1 asi 440 kolekcí a ~4 455 filmů (i s filmy mimo kolekce).
+- **Velikost:** po V4.12.1 asi 440 kolekcí a ~4 455 filmů (i s filmy mimo kolekce); V4.12.2 je na pozadí doplňuje na 12 000.
 
-## Aktuální verze: V4.12.1 (hotová, čeká na vydání podle `docs/setup.md`, krok 44)
+## Aktuální verze: V4.12.2 (hotová, čeká na vydání podle `docs/setup.md`, krok 45)
 
 Poslední hotové věci:
 - **V4.4.6** – okno s detailem filmu (klik na plakát / název: popis, kolekce, trailer na YouTube, TMDB),
@@ -53,24 +53,25 @@ Poslední hotové věci:
   z mezipaměti s kontrolou čísla sestavení (`web/sw.js`, vkládá ho nasazení; ze zdrojáků je „dev“ = vždy ze sítě).
 - **V4.12.1** – kategorie Romance, 9 nových kolekcí a širší Vánoce (balíček `supabase/packs/v4.12.1-christmas-romance-drama.json`,
   každý film s číslem TMDB).
+- **V4.12.2** – hromadné doplnění z TMDB: `pg_cron` každých 10 minut volá akci `fill` funkce `tmdb` (20 filmů), stav a fronta
+  jsou v tabulkách `catalog_fill*`, ovládání v admin panelu (`web/js/views/admin-fill.js`). Cíl 12 000, pevný strop 16 000.
 
 Tým: vlastník (balíčky, import, migrace, nasazení) + agent, který přidává kolekce režisérů a filmy přes
 admin panel. Změny z admin panelu se při dalším importu propíšou do seedu (`scripts/sync-seed.sh`).
 
-## Další krok: V4.12.2 – hromadné doplnění na 10 000 filmů
+## Další krok: V4.12.3 – co nejvíc kolekcí z doplněných filmů
 
-Rozdělení na části je v `docs/decisions.md`, oddíl *V4.12.x*. U návodů vlastníkovi občas přihodit
+Začít, až doplňování doběhne (stav v admin panelu). Rozdělení na části je v `docs/decisions.md`, oddíl *V4.12.x*. U návodů vlastníkovi občas přihodit
 nápad na nové jméno (V5.0).
 
 Podrobný plán je v `docs/decisions.md`, oddíl **„V4.4.6.2–V5.0 – stránka filmu, samostatné filmy, hledání,
 oblíbené, vzhledy, nové jméno“**. Před programováním navrhnout postup a počkat na schválení vlastníka.
 
-## Plán od V4.12.2
+## Plán od V4.12.3
 
 | Verze | Obsah |
 |---|---|
-| V4.12.2 | Nejznámější filmy z TMDB, které v katalogu chybí – samy na pozadí, až do 10 000 |
-| V4.12.3 | Nové kolekce z doplněných filmů, hlavně herci |
+| V4.12.3 | Co nejvíc nových kolekcí z doplněných filmů: série, herci, sezónní výběry, projít studia |
 | V5.0 | Nové univerzální jméno a jedna vlastní doména, přejmenování všude |
 | V5.x | Seriály, potom Yearbook (rok v kostce, poprvé 10. 1. 2028 za rok 2027) |
 | V6 (nápad) | Knihy – jiný zdroj dat než TMDB |
@@ -100,6 +101,6 @@ filmy, kolekce podle herců, časem seriály a knihy.
 ## Jak začít v Claude Code
 
 1. Přečti `CLAUDE.md`, tenhle soubor a v `docs/decisions.md` oddíly *Plán fází* a *V4.4.6.2–V5.0*.
-2. Spusť `node --test` – výchozí stav musí projít (V4.12.1: 254 testů, 0 chyb).
-3. U V4.12.2 shrň, jak ji chápeš, navrhni datový model a pořadí kroků
+2. Spusť `node --test` – výchozí stav musí projít (V4.12.2: 262 testů, 0 chyb).
+3. U V4.12.3 shrň, jak ji chápeš, navrhni datový model a pořadí kroků
    a počkej na schválení vlastníka.

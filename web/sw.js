@@ -14,7 +14,7 @@
 // („dev“ = spuštěno ze zdrojáků) jdou soubory vždy ze sítě, aby se úpravy hned ukázaly.
 // =====================================================================
 
-const VERSION = "mmd-v4121";     // V4.12.1: nová kategorie Romance
+const VERSION = "mmd-v4122";     // V4.12.1: nová kategorie Romance
 const BUILD = "dev";
 const DEV = BUILD === "dev";
 const CACHE = `${VERSION}-${BUILD}`;
@@ -60,6 +60,7 @@ const SHELL = [
     "js/social.js",
     "js/today.js",
     "js/tmdb-refresh.js",
+    "js/catalog-fill.js",
     "js/compare.js",
     "js/requests.js",
     "js/lists.js",
@@ -99,6 +100,7 @@ const SHELL = [
     "js/views/admin-series.js",
     "js/views/admin-filing.js",
     "js/views/admin-refresh.js",
+    "js/views/admin-fill.js",
     "js/views/lists.js",
     "js/views/list.js",
     "js/views/list-picker.js",

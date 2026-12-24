@@ -396,8 +396,8 @@ Nejdřív se uklidí a rozšíří to, co už na webu je (V3.0), a teprve podle 
 | 53 | V4.10 | Obnova dat z TMDB ✅ | automatická obnova uložených údajů o filmech – TMDB dovoluje mít je uložené **nejvýš 6 měsíců**; hotové nejpozději do konce dubna 2027 |
 | 54 | V4.11 | Optimalizace před seriály ✅ | katalog uložený v prohlížeči (stahují se jen změny), soubory webu z mezipaměti s kontrolou verze, rychlejší start a dlouhé kolekce |
 | 55a | V4.12.1 | Vánoce, romantika a dramata ✅ | filmy z podnětů, kategorie Romance, 9 nových kolekcí, Vánoce ze 17 na 61 filmů |
-| 55b | V4.12.2 | Hromadné doplnění | nejznámější filmy z TMDB, které v katalogu chybí, samy na pozadí až do **10 000** (bez kolekce, režisérům se zařadí samy) |
-| 55c | V4.12.3 | Kolekce z doplněných filmů | hlavně herci |
+| 55b | V4.12.2 | Hromadné doplnění ✅ | nejznámější filmy z TMDB, které v katalogu chybí, samy na pozadí až do **12 000** (bez kolekce, režisérům se zařadí samy), víc chystaných filmů |
+| 55c | V4.12.3 | Kolekce z doplněných filmů | co nejvíc: série, herci, sezónní výběry |
 | 56 | V5.0 | Nové jméno a doména | univerzální název pro filmy, seriály i knihy, **jedna vlastní doména**, přejmenování všude (repozitář, web, PWA, Google přihlášení, e-maily, Supabase, Turnstile, složky) |
 | 57 | V5.x | Yearbook | rok v kostce (dřív *Wrapped*, V4.12) – **poprvé 10. 1. 2028 za rok 2027**, po seriálech; vydat do konce roku 2027 |
 
@@ -641,9 +641,11 @@ před seriály.
 
 **V4.11 – Optimalizace před seriály** ✅ (hotovo, podrobnosti ve *Fázi 54*)
 
-**V4.12.x – Katalog na 10 000 filmů** (plán 25. 12. 2026)
-- **Cíl:** z ~4 250 filmů na **10 000**, až potom V5.0. Tři části schválené 25. 12. 2026: **V4.12.1** výběry balíčkem ✅ (*Fáze 55a*),
-  **V4.12.2** hromadné doplnění z TMDB na pozadí, **V4.12.3** nové kolekce, hlavně herci.
+**V4.12.x – Katalog na 12 000 filmů** (plán 25. 12. 2026)
+- **Cíl:** z ~4 250 filmů na **12 000** (původně 10 000), pevný strop **16 000**, až potom V5.0. Tři části schválené 25. 12. 2026: **V4.12.1** výběry balíčkem ✅ (*Fáze 55a*),
+  **V4.12.2** hromadné doplnění z TMDB na pozadí ✅ (*Fáze 55b*), **V4.12.3** co nejvíc nových kolekcí.
+- **V4.12.3 – nápady:** série podle `films.tmdb_collection_id` (aspoň 3 filmy a kolekce ještě není), herci, sezónní výběry
+  (Halloween, Valentýn, Velikonoce, léto…), projít návrhy studií. Začít, až doplňování doběhne.
 - **Filmy z podnětů** (všechny jsou ve V4.12.1): The Nutcracker and the Mouse King (2004), Watership Down,
   Malèna (2000), American Psycho (2000), Piggy (2022), The Fallout (2021), The Notebook, Bridge to Terabithia (2007),
   Hundreds of Beavers, Snack Shack (2024), Life as a House (2001), Život k sežrání (2024), Backrooms (2026),
@@ -686,7 +688,7 @@ až po seriálech.
 - **25. 12.: Yearbook místo Wrapped** – *Wrapped* patří Spotify a nové jméno sedí i k seriálům a knihám. Přesunutý za seriály
   (jinak by skoro rok ležel schovaný a předělával se). Zvažovaný konec v listopadu jako u Spotify vlastník zavrhl:
   vánoční filmy k roku patří.
-- **25. 12.: nejdřív 10 000 filmů, pak V5.0** – jméno se mezitím vymyslí.
+- **25. 12.: nejdřív 10 000 filmů (upřesněno na 12 000), pak V5.0** – jméno se mezitím vymyslí.
 - ~~Wrapped až na konec kapitoly 4 (V4.12)~~ (změněno 25. 12.) – poprvé poběží v prosinci 2027, nespěchá; dřív přijde to, co lidé chtějí teď.
 - **Jedno jméno a jedna doména, až před seriály** – přejmenování se dělá jednou; s doménou a před novou
   sekcí, aby se adresy neměnily dvakrát.
@@ -3033,6 +3035,26 @@ testovacích seznamů byla vymyšlená.
 - **Číslo TMDB u každého filmu.** Dohledaná přes Wikidata a u nových filmů zkontrolovaná podle režiséra; import tak
   nemůže chytit jmenovce (Ghost, Lion, The Father…).
 - **Vlastní kategorie Romance**, i když stojí migraci: pod Drama by se romantické filmy ztratily.
+
+### Fáze 55b – Hromadné doplnění katalogu ✅ (25. 12. 2026) – **V4.12.2**
+- **Na pozadí:** `pg_cron` každých 10 minut zavolá akci `fill` funkce `tmdb`, ta uloží 20 filmů i s překlady a obsazením.
+  Ze 4 455 na 12 000 to trvá asi 2,5 dne. Na cíli se doplňování samo zastaví, spouští a pozastavuje ho agent v admin panelu.
+- **Pořadí:** chystané filmy (nejočekávanější na dva roky dopředu, zvlášť české) → české (nejvýš 800) a slovenské (nejvýš 200)
+  → světové podle počtu hodnocení na TMDB, z toho nejvýš 2 000 do roku 1999.
+- **Co se přeskočí:** kratší než hodina, bez plakátu, erotika, zrušené a jen údajné filmy.
+- **Kolekce:** film se zařadí jen tam, kde je režim „přidávat rovnou“ (režiséři, MCU).
+- **Coming soon:** po doběhnutí se jednou týdně doplní nově oznámené filmy.
+- **Vyřazení:** film jde v admin panelu odebrat a znovu se nepřidá. Nejde to, když je v kolekci nebo ho má někdo v deníku,
+  hodnocení, oblíbených, watchlistu či seznamu.
+- Ověřeno: `node --test` (262), migrace dvakrát v místní databázi, admin panel v prohlížeči na 320 a 1280 px. Skutečné
+  stahování z TMDB ověří až nasazení.
+
+#### Rozhodnutí ve fázi 55b
+- **Cíl 12 000, pevný strop 16 000** (vlastník). Strop hlídá databáze. Hodinová obnova z V4.10 zvládne po 40 dnech asi 19 000 filmů.
+- **Návrhy studií se u doplněných filmů nevytvářejí** – jen Warner Bros. by jich měl přes 400. Projdou se ve V4.12.3.
+- **Zařazuje databáze, ne Edge Function** (`catalog_fill_place`): kratší výpočet ve funkci a celé zařazení najednou.
+- **Veřejná akce bez klíče**, stejně jako `refresh`: co se smí dělat, určuje databáze a mezi dávkami musí uběhnout 5 minut.
+- **Premiéry 2027 zkontrolované na internetu:** velké tituly už v katalogu byly, zbytek má doplnit hledání chystaných filmů.
 
 ## Drobnosti k dořešení
 - Prohlížeč může do pole *Nový e-mail* v Settings sám doplnit přezdívku, kterou se uživatel přihlašuje; pole má zůstat
