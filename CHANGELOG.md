@@ -3,6 +3,12 @@
 All notable changes to My Movie Diary. Versions follow **V<major>.<minor>.<patch>** –
 see [docs/decisions.md](docs/decisions.md#verzování) for the rules.
 
+## V4.12.1 – December 2026
+- A new category: **Romance** 💕, with *Timeless Romance*, *Modern Love Stories* and a bigger *Rom-coms*
+- *Christmas Movies* grew from 17 to 61 – from Holiday Inn to Violent Night
+- New picks: *Tearjerkers*, *Dramas of the 90s & 2000s*, *Modern Dramas*, *Indie Gems*, *Indie Horror* and *Video Game Movies*, plus the *Jack Reacher* series
+- About 190 movies are new in the catalog, including many you asked for. More are on the way
+
 ## V4.11 – December 2026
 - Faster start: the app keeps the movie catalog in your browser, shows it right away and downloads only what has changed
 - Long collections open faster on phones

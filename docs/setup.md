@@ -326,6 +326,9 @@ Na svém osobním účtu zůstane běžný uživatel a heslo k hlavnímu admin �
     order by start_time desc limit 5;`. Vypnutí: `select cron.unschedule('tmdb-refresh');`.
 43. **Rychlejší načítání (V4.11):** migrace `20261229100000_catalog_sync.sql`. Edge Functions, import ani skripty nejsou
     potřeba; do spuštění migrace web načítá katalog po staru. Číslo sestavení doplňuje do webu samo nasazení (GitHub Actions).
+44. **Vánoce, romantika a dramata (V4.12.1):** nejdřív migrace `20261230100000_category_romance.sql` (kategorie Romance –
+    bez ní import nové kolekce odmítne), pak `./scripts/add-pack.sh supabase/packs/v4.12.1-christmas-romance-drama.json`
+    a commit seedu. Edge Functions beze změn.
 
 **Seed a admin panel (od V3.5.2.1):** seed je zdroj pravdy pro import, ale **úpravy z aplikace se neztratí** –
 databáze si je pamatuje (`universe_items.source`, `universes.source`, tabulka `seed_removals`) a `import.sh`

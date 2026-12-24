@@ -13,7 +13,8 @@
         "drama": "Drama",
         "western": "Western",
         "anime": "Anime",
-        "czech-slovak": "České a slovenské"
+        "czech-slovak": "České a slovenské",
+        "romance": "Romantické"
     },
     "collections": {
         "mcu": {
@@ -1485,6 +1486,41 @@
         "short-circuit": {
             "name": "Krátké spojení",
             "description": "Číslo 5 žije! Vojenský robot, do kterého uhodil blesk, objeví knížky, svobodu a život."
+        },
+        "romance-classics": {
+            "name": "Nestárnoucí romance",
+            "description": "Casablanca, Doktor Živago, Hříšný tanec – velké příběhy lásky od 30. do 80. let."
+        },
+        "romance-modern": {
+            "name": "Moderní příběhy lásky",
+            "description": "Od Ducha a Titaniku po Minulé životy – láska, která vydrží, která skončí i která přišla pozdě."
+        },
+        "drama-tearjerkers": {
+            "name": "Filmy k pláči",
+            "description": "Připrav si kapesníky – Zelená míle, Dlouhá cesta, Hačikó i prvních deset minut filmu Vzhůru do oblak."
+        },
+        "drama-90s-00s": {
+            "name": "Dramata 90. a nultých let",
+            "description": "Vykoupení z věznice Shawshank, Americká krása, Requiem za sen – dvě desetiletí dramat, která v tobě zůstanou."
+        },
+        "drama-modern": {
+            "name": "Moderní dramata",
+            "description": "Nejlepší dramata od roku 2010 – od Černé labutě a Honu po Parazita a Anoru."
+        },
+        "indie-gems": {
+            "name": "Nezávislé perly",
+            "description": "Malé rozpočty, velké nápady – Primer, Frances Ha, Stovky bobrů a další nezávislé filmy."
+        },
+        "horror-indie": {
+            "name": "Nezávislé horory",
+            "description": "Levně natočené, hrozivě dobré – od Lesního ducha a Blair Witch po Skinamarink a Iron Lung."
+        },
+        "video-game-movies": {
+            "name": "Filmy podle videoher",
+            "description": "Od prvních Super Mario Bros. po Minecraft – hry, které se dostaly do kin, ať už to dopadlo jakkoli."
+        },
+        "jack-reacher": {
+            "description": "Tom Cruise jako tulák z knih Leeho Childa – bývalý vojenský vyšetřovatel, který potíže nehledá, ale vždycky najde."
         }
     },
     "notes": {

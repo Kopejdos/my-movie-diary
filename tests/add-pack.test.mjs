@@ -436,3 +436,43 @@ test("balíček V4.4.6: opravy s ověřeným ID, filmy do skupin, nová série",
     assert.equal(parsed.universes[1].films[0].tmdb, 1271);
     assert.deepEqual(result.fixed.sort(), ["300", "bud-spencer-terence-hill"]);
 });
+
+test("balíček V4.12.1: výběry s přesnými čísly TMDB, Vánoce a kategorie Romance", () => {
+    const pack = JSON.parse(readFileSync(new URL("../supabase/packs/v4.12.1-christmas-romance-drama.json", import.meta.url), "utf8"));
+    const seedText = readFileSync(new URL("../supabase/seed/universes.json", import.meta.url), "utf8");
+    const categories = new Set(["superhero", "scifi", "fantasy", "animation", "anime", "family", "action-adventure", "comedy",
+        "drama", "crime-thriller", "war", "western", "horror", "czech-slovak", "romance"]);
+    assert.equal(pack.universes.length, 9);
+    for (const universe of pack.universes) {
+        assert.match(universe.slug, /^[a-z0-9-]{2,40}$/, universe.slug);
+        assert.ok(universe.categories.length > 0 && universe.categories.every((c) => categories.has(c)), universe.slug);
+        assert.match(universe.color, /^#[0-9a-f]{6}$/, universe.slug);
+        assert.ok(universe.description && universe.description.length <= 160, universe.slug);
+    }
+    // Každý film má číslo TMDB (import nehádá podle názvu) a stejný film má všude stejné číslo
+    const lists = [...pack.universes.map((u) => [u.slug, u.films]), ...Object.entries(pack.update).map(([slug, u]) => [slug, u.addFilms ?? []])];
+    const ids = new Map();
+    for (const [slug, films] of lists) {
+        assert.equal(new Set(films.map((f) => f.tmdb)).size, films.length, `${slug}: film dvakrát`);
+        assert.deepEqual(films.map((f) => f.year), films.map((f) => f.year).sort((a, b) => a - b), `${slug}: pořadí podle roku`);
+        for (const film of films) {
+            assert.ok(film.title && Number.isInteger(film.year) && Number.isInteger(film.tmdb), `${slug}: ${film.title}`);
+            const key = `${film.title}|${film.year}`;
+            assert.equal(ids.get(key) ?? film.tmdb, film.tmdb, key);
+            ids.set(key, film.tmdb);
+        }
+    }
+    assert.equal(new Set(ids.values()).size, ids.size, "dva různé filmy se stejným číslem");
+    // Překlady nových kolekcí ve všech jazycích
+    for (const lang of ["cs", "de", "es", "uk"]) {
+        const { collections, categories: names } = JSON.parse(readFileSync(new URL(`../web/js/i18n/catalog.${lang}.json`, import.meta.url), "utf8"));
+        assert.ok(names.romance, lang);
+        for (const universe of pack.universes) assert.ok(collections[universe.slug]?.description, `${lang}: ${universe.slug}`);
+    }
+    // Na skutečném seedu: Vánoce přibudou, podruhé se nic nezmění
+    const first = applyPack(seedText, pack);
+    const byslug = new Map(JSON.parse(first.text).universes.map((u) => [u.slug, u]));
+    assert.ok(byslug.get("holiday-christmas").films.length >= 60);
+    assert.ok(byslug.get("comedy-rom-com").categories.includes("romance"));
+    assert.equal(applyPack(first.text, pack).text, first.text);
+});

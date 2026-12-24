@@ -13,7 +13,8 @@
         "drama": "Drama",
         "western": "Western",
         "anime": "Anime",
-        "czech-slovak": "Tschechisch & Slowakisch"
+        "czech-slovak": "Tschechisch & Slowakisch",
+        "romance": "Romantik"
     },
     "collections": {
         "mcu": {
@@ -1426,6 +1427,41 @@
         "short-circuit": {
             "name": "Nummer 5 lebt!",
             "description": "Nummer 5 lebt! Ein Militärroboter wird vom Blitz getroffen und entdeckt Bücher, Freiheit und das Leben."
+        },
+        "romance-classics": {
+            "name": "Zeitlose Romanzen",
+            "description": "Casablanca, Doktor Schiwago, Dirty Dancing – die großen Liebesgeschichten von den 1930ern bis zu den 1980ern."
+        },
+        "romance-modern": {
+            "name": "Moderne Liebesgeschichten",
+            "description": "Von Ghost und Titanic bis Past Lives – Liebe, die bleibt, Liebe, die endet, und Liebe, die zu spät kommt."
+        },
+        "drama-tearjerkers": {
+            "name": "Filme zum Weinen",
+            "description": "Taschentücher bereithalten – The Green Mile, Nur mit dir, Hachiko und die ersten zehn Minuten von Oben."
+        },
+        "drama-90s-00s": {
+            "name": "Dramen der 90er und 2000er",
+            "description": "Die Verurteilten, American Beauty, Requiem for a Dream – Dramen aus zwei Jahrzehnten, die lange nachwirken."
+        },
+        "drama-modern": {
+            "name": "Moderne Dramen",
+            "description": "Die besten Dramen seit 2010 – von Black Swan und Die Jagd bis Parasite und Anora."
+        },
+        "indie-gems": {
+            "name": "Indie-Perlen",
+            "description": "Kleines Budget, große Ideen – Primer, Frances Ha, Hundreds of Beavers und andere Independent-Lieblinge."
+        },
+        "horror-indie": {
+            "name": "Indie-Horror",
+            "description": "Wenig Geld, viel Angst – von Tanz der Teufel und Blair Witch bis Skinamarink und Iron Lung."
+        },
+        "video-game-movies": {
+            "name": "Videospiel-Verfilmungen",
+            "description": "Vom ersten Super Mario Bros. bis Minecraft – Spiele, die es ins Kino geschafft haben, mal gut, mal weniger."
+        },
+        "jack-reacher": {
+            "description": "Tom Cruise als Lee Childs Einzelgänger – ein Ex-Militärermittler, der keinen Ärger sucht und ihn doch immer findet."
         }
     },
     "notes": {

@@ -14,7 +14,7 @@
 // („dev“ = spuštěno ze zdrojáků) jdou soubory vždy ze sítě, aby se úpravy hned ukázaly.
 // =====================================================================
 
-const VERSION = "mmd-v411";      // V4.11: soubory webu z mezipaměti s kontrolou verze
+const VERSION = "mmd-v4121";     // V4.12.1: nová kategorie Romance
 const BUILD = "dev";
 const DEV = BUILD === "dev";
 const CACHE = `${VERSION}-${BUILD}`;

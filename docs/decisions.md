@@ -219,7 +219,7 @@ Formát **V<hlavní>.<vedlejší>.<oprava>** (např. V1.2.1):
 - **V4.4.6.1** – agenti a vyhrazená slova v nickách (doplněk k V4.4.6, čtvrté číslo jako u V4.3.1.1).
 - **V4.4.6.2** – e-maily v jazyce uživatele (oprava podle zpětné vazby, nečeká na V4.5).
 - **V4.4.6.3** – změna e-mailu v Settings (navazuje na šablony z V4.4.6.2).
-- **V4.10–V4.12** – po V4.9 pokračuje vedlejší číslo desítkami (V4.10, V4.11…), kapitola 4 končí Wrapped.
+- **V4.10–V4.12** – po V4.9 pokračuje vedlejší číslo desítkami (V4.10, V4.11…), kapitola 4 končí rozšířením katalogu (V4.12.x).
 - Verze a **měsíc poslední aktualizace** jsou v patičce webu (např. „V1.1 · November 2026“). Obojí je v `web/js/config.js` (`APP_VERSION`, `APP_UPDATED` ve tvaru `2026-11` – od V4.2.1 se název měsíce ukáže v jazyce aplikace) – při vydání nové verze se změní tam.
 - Při vydání: úprava `config.js`, záznam do `CHANGELOG.md`, commit a **tag verze** (`git tag v1.1`, `git push --tags`). Tagy `faze-N` z verzí V0.x zůstávají, od V1.1 se používají jen tagy `vX.Y`.
 
@@ -395,8 +395,11 @@ Nejdřív se uklidí a rozšíří to, co už na webu je (V3.0), a teprve podle 
 | 52 | V4.9 | Vzhledy ✅ | nové vzhledy **Simple**, **Theater** a **Party** (pořadí Simple, Modern, Paper, Theater, Party), každý ve světlé i tmavé verzi; jen barvy, písmo a ozdoby – rozložení a funkce beze změny; výchozí **Modern tmavý** |
 | 53 | V4.10 | Obnova dat z TMDB ✅ | automatická obnova uložených údajů o filmech – TMDB dovoluje mít je uložené **nejvýš 6 měsíců**; hotové nejpozději do konce dubna 2027 |
 | 54 | V4.11 | Optimalizace před seriály ✅ | katalog uložený v prohlížeči (stahují se jen změny), soubory webu z mezipaměti s kontrolou verze, rychlejší start a dlouhé kolekce |
-| 55 | V4.12 | Wrapped | rok v kostce – **poprvé za rok 2027** (vydat nejpozději v prosinci 2027): první celý rok dat bude 2027; filmy „Seen before“ se nepočítají (dřív V4.5) |
+| 55a | V4.12.1 | Vánoce, romantika a dramata ✅ | filmy z podnětů, kategorie Romance, 9 nových kolekcí, Vánoce ze 17 na 61 filmů |
+| 55b | V4.12.2 | Hromadné doplnění | nejznámější filmy z TMDB, které v katalogu chybí, samy na pozadí až do **10 000** (bez kolekce, režisérům se zařadí samy) |
+| 55c | V4.12.3 | Kolekce z doplněných filmů | hlavně herci |
 | 56 | V5.0 | Nové jméno a doména | univerzální název pro filmy, seriály i knihy, **jedna vlastní doména**, přejmenování všude (repozitář, web, PWA, Google přihlášení, e-maily, Supabase, Turnstile, složky) |
+| 57 | V5.x | Yearbook | rok v kostce (dřív *Wrapped*, V4.12) – **poprvé 10. 1. 2028 za rok 2027**, po seriálech; vydat do konce roku 2027 |
 
 #### V4.3 – velké doplnění filmů (plán 9. 11. 2026)
 **Cíl:** z dnešních **1 264 filmů na 2 000**, pak dál po 500 (2 500, 3 000…). Rozděleno na **osm částí** (od 18. 11.; od 14. 11. šest) –
@@ -638,6 +641,15 @@ před seriály.
 
 **V4.11 – Optimalizace před seriály** ✅ (hotovo, podrobnosti ve *Fázi 54*)
 
+**V4.12.x – Katalog na 10 000 filmů** (plán 25. 12. 2026)
+- **Cíl:** z ~4 250 filmů na **10 000**, až potom V5.0. Tři části schválené 25. 12. 2026: **V4.12.1** výběry balíčkem ✅ (*Fáze 55a*),
+  **V4.12.2** hromadné doplnění z TMDB na pozadí, **V4.12.3** nové kolekce, hlavně herci.
+- **Filmy z podnětů** (všechny jsou ve V4.12.1): The Nutcracker and the Mouse King (2004), Watership Down,
+  Malèna (2000), American Psycho (2000), Piggy (2022), The Fallout (2021), The Notebook, Bridge to Terabithia (2007),
+  Hundreds of Beavers, Snack Shack (2024), Life as a House (2001), Život k sežrání (2024), Backrooms (2026),
+  Obsession (2026 – ne film z roku 1976, ten v katalogu je), Iron Lung (2026). Dál filmy Jack Reacher
+  (seriál až ve V5.x) a chystaný hraný film The Legend of Zelda.
+
 **V5.0 – Nové jméno a doména**
 - Univerzální název (filmy, seriály, knihy) s **jednou doménou**, sekce jako podstránky – ne tři domény
   pro *movie / series / book diary*. Před koupí ověřit doménu, ochrannou známku a obchody s aplikacemi.
@@ -650,6 +662,18 @@ před seriály.
 **Kapitola V5.x – seriály** (jen seriály): TMDB má seriály, řady i epizody se stejným klíčem; sledování po epizodách,
 řady jako skupiny, běžící seriály „čeká na novou řadu“. Nápady: Reacher (seriál i filmy).
 
+**Yearbook (V5.x, po seriálech)** – pravidla schválená 25. 12. 2026
+- **Počítá se celý kalendářní rok** (1. 1.–31. 12.) a odemkne se sám **10. ledna** dalšího roku; dny předtím web připomene
+  doplnění chybějících zápisů. **Poprvé 10. 1. 2028 za rok 2027**, rok 2026 se vynechá.
+- **Jeden společný** pro filmy, seriály i knihy; obor pod hranicí (třeba jedna kniha za rok) se neukáže.
+- **Obsah:** celkový čas, nově viděné filmy, 5 nejčastějších žánrů, režisérů, herců a známých studií, film roku
+  a 5 nejlépe hodnocených, nejnabitější měsíc a den, souhrnný obrázek ke sdílení (bez plakátů). Opakovaně viděný film
+  jen u toho, kdo nějaký má.
+- **Nepočítá se** „Viděno dřív“ ani den s víc než 24 hodinami filmů (zpětné doplňování).
+- **Žádná zvláštní vydání** (Halloween, Vánoce).
+- Data se sbírají už teď (datum zhlédnutí, hodnocení, oblíbené); počítá se v prohlížeči, databáze se nemění.
+  Agenti uvidí náhled předem.
+
 **Kapitola V6 – knihy (nápad):** jiný zdroj dat (TMDB knihy nemá – např. Open Library), vlastní datový model;
 až po seriálech.
 
@@ -659,7 +683,11 @@ až po seriálech.
 - **Režisér automaticky, herec a studio jako návrh** – režie je jednoznačná, u herců a studií by se do
   kolekcí dostávaly vedlejší role, cameo a distributoři.
 - **Žánrové výběry a série zůstávají ruční** – výběr 15 nejlepších není „všechno s žánrem horor“.
-- **Wrapped až na konec kapitoly 4 (V4.12)** – poprvé poběží v prosinci 2027, nespěchá; dřív přijde to, co lidé chtějí teď.
+- **25. 12.: Yearbook místo Wrapped** – *Wrapped* patří Spotify a nové jméno sedí i k seriálům a knihám. Přesunutý za seriály
+  (jinak by skoro rok ležel schovaný a předělával se). Zvažovaný konec v listopadu jako u Spotify vlastník zavrhl:
+  vánoční filmy k roku patří.
+- **25. 12.: nejdřív 10 000 filmů, pak V5.0** – jméno se mezitím vymyslí.
+- ~~Wrapped až na konec kapitoly 4 (V4.12)~~ (změněno 25. 12.) – poprvé poběží v prosinci 2027, nespěchá; dřív přijde to, co lidé chtějí teď.
 - **Jedno jméno a jedna doména, až před seriály** – přejmenování se dělá jednou; s doménou a před novou
   sekcí, aby se adresy neměnily dvakrát.
 - **Seriály před knihami** – seriály stojí na stejném zdroji (TMDB) a na stejném modelu sledování.
@@ -2991,6 +3019,20 @@ testovacích seznamů byla vymyšlená.
 - **Po úpravě v admin panelu** se uložený katalog nepoužije, dokud se nestáhnou změny; editor kolekce čte vždy databázi.
 - **Hláška o nové verzi se vrátila** jen pro stránku, která zůstala otevřená ve starší verzi.
 - **Import se nezrychloval** – uživatele nezdržuje.
+
+### Fáze 55a – Vánoce, romantika a dramata ✅ (25. 12. 2026) – **V4.12.1**
+- **Balíček** `supabase/packs/v4.12.1-christmas-romance-drama.json`: 330 různých filmů, z toho 189 nových v katalogu
+  (4 266 → 4 455). Nové kolekce Timeless Romance, Modern Love Stories, Tearjerkers, Dramas of the 90s & 2000s,
+  Modern Dramas, Indie Gems, Indie Horror, Video Game Movies a série Jack Reacher.
+- **Rozšířené kolekce:** Christmas Movies (17 → 61), Rom-coms (16 → 37), po jednom až dvou filmech Cult Classics,
+  Coming of Age, Animation for Grown-ups a Czech Animation.
+- **Kategorie Romance** 💕 (migrace `20261230100000_category_romance.sql`).
+- Ověřeno: `node --test` (254), balíček na skutečném seedu (podruhé nic), porovnání se živým katalogem (žádný film v kolekci dvakrát).
+
+#### Rozhodnutí ve fázi 55a
+- **Číslo TMDB u každého filmu.** Dohledaná přes Wikidata a u nových filmů zkontrolovaná podle režiséra; import tak
+  nemůže chytit jmenovce (Ghost, Lion, The Father…).
+- **Vlastní kategorie Romance**, i když stojí migraci: pod Drama by se romantické filmy ztratily.
 
 ## Drobnosti k dořešení
 - Prohlížeč může do pole *Nový e-mail* v Settings sám doplnit přezdívku, kterou se uživatel přihlašuje; pole má zůstat

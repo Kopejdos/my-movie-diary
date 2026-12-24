@@ -13,7 +13,8 @@
         "drama": "Drama",
         "western": "Wéstern",
         "anime": "Anime",
-        "czech-slovak": "Checo y eslovaco"
+        "czech-slovak": "Checo y eslovaco",
+        "romance": "Romance"
     },
     "collections": {
         "mcu": {
@@ -1462,6 +1463,41 @@
         "short-circuit": {
             "name": "Cortocircuito",
             "description": "¡Número 5 está vivo! Un robot militar alcanzado por un rayo descubre los libros, la libertad y la vida."
+        },
+        "romance-classics": {
+            "name": "Romances eternos",
+            "description": "Casablanca, Doctor Zhivago, Dirty Dancing: las grandes historias de amor de los años 30 a los 80."
+        },
+        "romance-modern": {
+            "name": "Historias de amor modernas",
+            "description": "De Ghost y Titanic a Vidas pasadas: amores que duran, amores que acaban y amores que llegan tarde."
+        },
+        "drama-tearjerkers": {
+            "name": "Para llorar",
+            "description": "Prepara los pañuelos: La milla verde, Un paseo para recordar, Hachiko y los primeros diez minutos de Up."
+        },
+        "drama-90s-00s": {
+            "name": "Dramas de los 90 y los 2000",
+            "description": "Cadena perpetua, American Beauty, Réquiem por un sueño: dos décadas de dramas que no se olvidan."
+        },
+        "drama-modern": {
+            "name": "Dramas modernos",
+            "description": "Los mejores dramas desde 2010: de Cisne negro y La caza a Parásitos y Anora."
+        },
+        "indie-gems": {
+            "name": "Joyas indie",
+            "description": "Poco presupuesto y grandes ideas: Primer, Frances Ha, Hundreds of Beavers y otras favoritas del cine independiente."
+        },
+        "horror-indie": {
+            "name": "Terror indie",
+            "description": "Hechas con poco, temidas por muchos: de Posesión infernal y Blair Witch a Skinamarink y Iron Lung."
+        },
+        "video-game-movies": {
+            "name": "Películas de videojuegos",
+            "description": "De la primera Super Mario Bros. a Minecraft: juegos que llegaron al cine, para bien o para mal."
+        },
+        "jack-reacher": {
+            "description": "Tom Cruise es el trotamundos de Lee Child: un exinvestigador militar que no busca problemas, pero siempre los encuentra."
         }
     },
     "notes": {

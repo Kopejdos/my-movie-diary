@@ -61,6 +61,7 @@ export const CATEGORY_ICONS = {
     western: "🤠",              // V4.3.2
     anime: "🎌",                // V4.3.7
     "czech-slovak": "🇨🇿",       // V4.3.7
+    romance: "💕",              // V4.12.1
 };
 
 export function tierLabel(index, count) {
