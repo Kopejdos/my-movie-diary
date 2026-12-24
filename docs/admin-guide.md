@@ -42,6 +42,9 @@ Přehled všech kolekcí v pořadí, v jakém jsou na webu. Nahoře:
 - **New movies for your collections** – filmy, které patří ke kolekci podle režiséra, herce nebo studia. Film režiséra se
   přidá sám, u herců a studií čeká návrh: **Add** ho zařadí podle premiéry, **Dismiss** ho už nikdy nenabídne.
   **Link … collections to TMDB** najde kolekcím jejich osobu nebo studio; nejasné kolekce potvrdíš v *Which one is it?*.
+- **Movie data from TMDB** – stáří uložených údajů o filmech. Obnovují se samy, dělat nemusíš nic. Když řádek hlásí
+  zpoždění, zkus **Refresh now**; když zčervená, napiš vlastníkovi. *Gone from TMDB* jsou filmy, které na TMDB už
+  nejsou – většinou zrušené duplikáty, v kolekcích je nahraď správným filmem.
 - **New collection** – prázdná kolekce: název, adresa (slug – malá písmena, čísla a pomlčky, např.
   `star-wars`; po vytvoření ho neměň), typ, kategorie (kde se na přehledu ukáže, může jich být víc),
   barva a popis. Filmy přidáš v editoru.

@@ -393,7 +393,7 @@ Nejdřív se uklidí a rozšíří to, co už na webu je (V3.0), a teprve podle 
 | 50 | V4.7 | Lepší hledání ✅ | **překlepy a podobné názvy** („Harry Poter“ → *Harry Potter*, „Možná jsi myslel…“) v prohlížeči; **hledání v popisech filmů** (fulltext na serveru, všechny jazyky) – najde slova, ne smysl |
 | 51 | V4.8 | Favorites a Naskoč zpět ✅ | ❤ **oblíbené filmy i kolekce** (vidět na veřejném profilu a u přátel); řada **Naskoč zpět** – filmy, které jsi dlouho neviděl, podle bodování (oblíbený film, oblíbená kolekce, kdy naposledy, kolikrát) |
 | 52 | V4.9 | Vzhledy ✅ | nové vzhledy **Simple**, **Theater** a **Party** (pořadí Simple, Modern, Paper, Theater, Party), každý ve světlé i tmavé verzi; jen barvy, písmo a ozdoby – rozložení a funkce beze změny; výchozí **Modern tmavý** |
-| 53 | V4.10 | Dýško | dobrovolný příspěvek na provoz přes externí odkaz (Ko-fi / Buy Me a Coffee / GitHub Sponsors) – **nic neodemyká**, žádné platby na webu, nikde se neukazuje, kdo přispěl |
+| 53 | V4.10 | Obnova dat z TMDB ✅ | automatická obnova uložených údajů o filmech – TMDB dovoluje mít je uložené **nejvýš 6 měsíců**; hotové nejpozději do konce dubna 2027 |
 | 54 | V4.11 | Optimalizace před seriály | úklid a výkon s velkým katalogem (načítání, hledání, import), **katalog v mezipaměti prohlížeče** pro opakované návštěvy – připravit půdu pro kapitolu V5 (dřív V4.6) |
 | 55 | V4.12 | Wrapped | rok v kostce – **poprvé za rok 2027** (vydat nejpozději v prosinci 2027): první celý rok dat bude 2027; filmy „Seen before“ se nepočítají (dřív V4.5) |
 | 56 | V5.0 | Nové jméno a doména | univerzální název pro filmy, seriály i knihy, **jedna vlastní doména**, přejmenování všude (repozitář, web, PWA, Google přihlášení, e-maily, Supabase, Turnstile, složky) |
@@ -629,12 +629,12 @@ před seriály.
   světlá / tmavá) i s barvou kolekce jako akcentem; screenshoty hlavních obrazovek na 320 a 1280 px ve
   všech kombinacích.
 - Zavrženo: vzhled podle oblíbené série (logo, písmo a postavy chrání ochranné známky a autorská práva),
-  odemykání vzhledů úrovní nebo dýškem – všechny vzhledy má každý hned.
+  odemykání vzhledů úrovní – všechny vzhledy má každý hned.
 
-**V4.10 – Dýško**
-- Odkaz *Support the site* v patičce a v Settings na externí službu; text „příspěvek na provoz (doména,
-  server)“. Nic neodemyká – ani funkce, ani vzhled, ani odznak; nikde se neukazuje, kdo přispěl.
-- Žádné platby ani platební údaje na webu; doplnit zásady ochrany soukromí; ověřit daňovou stránku darů.
+**V4.10 – Obnova dat z TMDB** ✅ (hotovo, podrobnosti ve *Fázi 53*)
+- Podmínky TMDB (oddíl 1.C) zakazují mít údaje uložené déle než 6 měsíců bez obnovení. Obsazení (`film_details`) se
+  obnovuje, ale názvy, popisy, plakáty a překlady (`films`, `film_translations`) dnes jen při importu.
+- Nejstarší údaje jsou z listopadu 2026, automatická obnova proto musí běžet nejpozději do konce dubna 2027.
 
 **V5.0 – Nové jméno a doména**
 - Univerzální název (filmy, seriály, knihy) s **jednou doménou**, sekce jako podstránky – ne tři domény
@@ -657,8 +657,6 @@ až po seriálech.
 - **Režisér automaticky, herec a studio jako návrh** – režie je jednoznačná, u herců a studií by se do
   kolekcí dostávaly vedlejší role, cameo a distributoři.
 - **Žánrové výběry a série zůstávají ruční** – výběr 15 nejlepších není „všechno s žánrem horor“.
-- **Dýško jako externí odkaz** – žádné platby v kódu a žádné výhody, aby nikdo neměl pocit, že bez
-  příspěvku dostává horší web.
 - **Wrapped až na konec kapitoly 4 (V4.12)** – poprvé poběží v prosinci 2027, nespěchá; dřív přijde to, co lidé chtějí teď.
 - **Jedno jméno a jedna doména, až před seriály** – přejmenování se dělá jednou; s doménou a před novou
   sekcí, aby se adresy neměnily dvakrát.
@@ -2944,6 +2942,26 @@ testovacích seznamů byla vymyšlená.
 - **Jen v prohlížeči**, jako zbytek vzhledu – každé zařízení může mít svoji barvu, databáze se nemění.
 - **Karty v přehledu si nechávají barvu své kolekce**, jinak by splynuly. Kino a Párty si nechávají své ozdoby.
 - Opravený zastaralý text u volby jazyka (názvy filmů se překládají už od V4.2.2).
+
+### Fáze 53 – Obnova dat z TMDB ✅ (24. 12. 2026) – **V4.10**
+- **Automatická obnova** uložených údajů: název, popis, plakát, délka, premiéra, trailer, překlady i obsazení. Film je na
+  řadě 40 dní od poslední obnovy, chystaný po 7 dnech. Migrace `20261228100000_tmdb_refresh.sql`, akce `refresh`
+  funkce `tmdb`, jeden dotaz na film.
+- **Obnovují se i filmy mimo katalog** v požadavcích a v nabídkách nových dílů (název, premiéra, plakát).
+- **Admin panel:** stáří nejstarších údajů, poslední obnova, tlačítko *Refresh now* a filmy, které z TMDB zmizely.
+- Oprava: filtr typů kolekcí na telefonu roztahoval admin panel přes okraj displeje.
+- Ověřeno: `node --test`; migrace v místní databázi (výběr filmů, oprávnění, opakované spuštění; `pg_cron` a `pg_net`
+  nahrazené), admin panel v prohlížeči s podvrženou Supabase na 320 a 1280 px.
+
+#### Rozhodnutí ve fázi 53
+- **Plánovač je v databázi, ne na GitHubu.** GitHub vypne plánované úlohy po 60 dnech bez commitu, ať běží jakkoli často;
+  obnova by se tak zastavila přesně ve chvíli, kdy na projekt nikdo nesahá.
+- **40 dní** (rozhodl vlastník, původní návrh byl asi 80) – do limitu 6 měsíců zbývá víc než 4 měsíce rezervy.
+- **Akce je veřejná a bez klíče.** Co je na řadě, určuje databáze, takže opakované volání nic navíc neudělá
+  a v migraci nemusí být žádné tajemství.
+- **20 filmů na jedno volání** kvůli limitu procesoru Edge Function; to je až 480 filmů denně, běžně stačí kolem 110.
+- **Film, který z TMDB zmizel, se nemaže** – lidé ho můžou mít v deníku. Rozhodne správce.
+- **Pojistka:** když jsou údaje starší než 45 dní, obnoví jednu dávku i otevřený admin panel.
 
 ## Drobnosti k dořešení
 - Prohlížeč může do pole *Nový e-mail* v Settings sám doplnit přezdívku, kterou se uživatel přihlašuje; pole má zůstat

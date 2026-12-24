@@ -318,6 +318,12 @@ Na svém osobním účtu zůstane běžný uživatel a heslo k hlavnímu admin �
     nejsou potřeba; do spuštění migrace se srdíčka ani řada Naskoč zpět neukážou.
 40. **Vzhledy (V4.9):** jen push – žádná migrace, Edge Function, import ani skript.
 41. **Víc barev a vlastní barva (V4.9.1):** jen push – žádná migrace, Edge Function, import ani skript.
+42. **Obnova dat z TMDB (V4.10):** migrace `20261228100000_tmdb_refresh.sql` (sama zapne rozšíření `pg_cron` a `pg_net`
+    a založí hodinovou úlohu), potom Edge Function **`tmdb`** (Verify JWT vypnuté). Import ani skripty nejsou potřeba.
+    Vyzkoušet v SQL Editoru: `select public.run_tmdb_refresh();` a po půl minutě
+    `select created, status_code, content from net._http_response order by created desc limit 5;` – má tam být
+    `200` a `{"refreshed":20,…}`. Běhy plánovače: `select status, start_time, return_message from cron.job_run_details
+    order by start_time desc limit 5;`. Vypnutí: `select cron.unschedule('tmdb-refresh');`.
 
 **Seed a admin panel (od V3.5.2.1):** seed je zdroj pravdy pro import, ale **úpravy z aplikace se neztratí** –
 databáze si je pamatuje (`universe_items.source`, `universes.source`, tabulka `seed_removals`) a `import.sh`

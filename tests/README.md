@@ -36,6 +36,7 @@ Jeden soubor: `node --test tests/levels.test.mjs`.
 | `jump-back.test.mjs` | Naskoč zpět (V4.8): body za čas, počet a oblíbené, kdy se film vrátí, denní losování, „Teď ne“ |
 | `favorites.test.mjs` | oblíbené (V4.8): co mají v oblíbených oba přátelé |
 | `film-details-function.test.mjs` | Edge Function `tmdb`, akce `film-details` (V4.5): výběr údajů z TMDB, uložení, obnova, výpadek TMDB; databázi nahrazuje `stub-edge.mjs`, Node.js bez podpory TypeScriptu test přeskočí |
+| `tmdb-refresh.test.mjs` | obnova dat z TMDB (V4.10): akce `refresh` funkce `tmdb` (údaje, překlady a obsazení, zmizelý film, výpadek TMDB, požadavky mimo katalog) a stav v admin panelu; Node.js bez podpory TypeScriptu test přeskočí |
 | `film-filing.test.mjs` | Edge Function `admin`, automatické řazení (V4.6): režisér rovnou, herec a studio jako návrh, MCU, fronta při výpadku TMDB, propojení kolekcí s osobami, zdroje; Node.js bez podpory TypeScriptu test přeskočí |
 | `filing-web.test.mjs` | web k V4.6: seskupení návrhů, zdroj ze stavitele, filmy bez kolekce v Coming soon a v Co dneska, achievement Starstruck |
 | `email-change.test.mjs` | změna e-mailu (V4.4.6.3): ověření hesla, první heslo u účtu z Googlu, opakovaná žádost, kódy chyb, čekající adresa, návrat z odkazu |

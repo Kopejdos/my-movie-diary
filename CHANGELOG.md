@@ -3,6 +3,10 @@
 All notable changes to My Movie Diary. Versions follow **V<major>.<minor>.<patch>** –
 see [docs/decisions.md](docs/decisions.md#verzování) for the rules.
 
+## V4.10 – December 2026
+- Movie details stay fresh by themselves: titles, stories, posters, trailers, cast and translations are updated from TMDB every 40 days, and upcoming movies every week – so a postponed premiere fixes itself
+- For agents: the admin panel shows how old the movie data is and which movies are gone from TMDB; the panel also fits narrow phones again
+
 ## V4.9.1 – December 2026
 - Six more app colors: yellow, orange, red, turquoise, lime and silver
 - Your own color: pick *Custom* in Settings → Color and choose any shade, or type its code. If it would be hard to read, the app shifts it slightly darker or lighter for you

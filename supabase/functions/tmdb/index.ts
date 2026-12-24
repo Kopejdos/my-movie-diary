@@ -27,6 +27,10 @@
 //   film-details – GET ?id=<tmdb_id> (V4.5, veřejná): žánry, země, studia, herci a štáb pro stránku
 //             filmu. Jen filmy z katalogu; uloží se do tabulky film_details a obnovují se po 180 dnech
 //             (chystané filmy po 30).
+//   refresh – POST (V4.10, veřejná): obnoví až 20 filmů, které jsou na řadě (40 dní od poslední obnovy,
+//             chystané po 7) – TMDB dovoluje mít údaje uložené nejvýš 6 měsíců. Volá ji každou hodinu
+//             databáze (pg_cron) a jako pojistka admin panel. Klíč nepotřebuje: co je na řadě, určuje
+//             databáze, takže opakované volání jen dřív skončí s prázdnou.
 //
 // Hledání filmu (V4.4.6): když v daném roce nesedí název, zkusí se přesný název ±1 rok
 // (TMDB má často rok premiéry na festivalu / v USA o rok jinak) – teprve pak první výsledek
@@ -398,22 +402,7 @@ async function resolveFilm(seed: SeedFilm): Promise<Resolved> {
     const today = new Date().toISOString().slice(0, 10);
     const upcoming = details.status !== "Released" || Boolean(details.release_date && details.release_date > today);
 
-    const film: FilmRow = {
-      tmdb_id: details.id,
-      title: details.title,
-      original_title: details.original_title || null,
-      release_date: details.release_date || null,
-      runtime: details.runtime || null,
-      poster_path: details.poster_path,
-      backdrop_path: details.backdrop_path,
-      overview: details.overview || null,
-      original_language: details.original_language || null,
-      trailer_key: pickTrailer(details.videos),
-      trailer_checked_at: new Date().toISOString(),
-      tmdb_collection_id: details.belongs_to_collection?.id ?? 0,
-      translated_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    };
+    const film = filmRow(details);
     const translations = pickTranslations(details.id, details.title, details.translations);
     return { status: "ok", seed, film, translations, upcoming, warning };
   } catch (error) {
@@ -426,6 +415,27 @@ async function resolveFilm(seed: SeedFilm): Promise<Resolved> {
 // ---------------------------------------------------------------------
 
 /** Importuje jedno univerzum: filmy, univerzum, položky; smaže položky, které v seedu nejsou. */
+/** Řádek tabulky films z detailu TMDB (s append_to_response=translations,videos). */
+function filmRow(details: TmdbMovieDetails): FilmRow {
+  const now = new Date().toISOString();
+  return {
+    tmdb_id: details.id,
+    title: details.title,
+    original_title: details.original_title || null,
+    release_date: details.release_date || null,
+    runtime: details.runtime || null,
+    poster_path: details.poster_path,
+    backdrop_path: details.backdrop_path,
+    overview: details.overview || null,
+    original_language: details.original_language || null,
+    trailer_key: pickTrailer(details.videos),
+    trailer_checked_at: now,
+    tmdb_collection_id: details.belongs_to_collection?.id ?? 0,
+    translated_at: now,
+    updated_at: now,
+  };
+}
+
 async function importUniverse(db: SupabaseClient, universe: SeedUniverse, sortOrder: number) {
   const resolved = await mapLimited(universe.films, CONCURRENCY, resolveFilm);
   const ok = resolved.filter((r): r is Extract<Resolved, { status: "ok" }> => r.status === "ok");
@@ -773,6 +783,93 @@ async function handleFilmDetails(url: URL): Promise<Response> {
   const { error: saveError } = await db.from("film_details").upsert(details);
   if (saveError) throw new Error(`details save: ${saveError.message}`);
   return json({ details, cached: false });
+}
+
+// ---------------------------------------------------------------------
+// Obnova uložených dat (V4.10) – veřejná akce, bez klíče správce
+//
+// POST ?action=refresh → { refreshed, missing, failed }
+// Co je na řadě, určuje databázová funkce tmdb_refresh_due. Film, který na TMDB už není, se
+// nemaže (lidé ho můžou mít v deníku), jen se označí. Výpadek TMDB = zkusí se příště.
+// ---------------------------------------------------------------------
+
+const REFRESH_BATCH = 20;      // limit Edge Function je 2 s procesoru na jedno volání
+
+async function handleRefresh(request: Request): Promise<Response> {
+  if (request.method !== "POST") return json({ error: "Use POST" }, 405);
+  const db = createAdminClient();
+  const { data, error } = await db.rpc("tmdb_refresh_due", { p_limit: REFRESH_BATCH });
+  if (error) throw new Error(`refresh due: ${error.message}`);
+  const due = (data ?? []) as { tmdb_id: number; in_catalog: boolean }[];
+
+  const results = await mapLimited(due, CONCURRENCY, async (item) => {
+    try {
+      const movie = await tmdbGet<TmdbMovieDetails>(`/movie/${item.tmdb_id}`, {
+        language: TMDB_LANGUAGE,
+        ...(item.in_catalog ? { append_to_response: "translations,videos,credits" } : {}),
+      });
+      return { ...item, movie, missing: false };
+    } catch (tmdbError) {
+      return { ...item, movie: null, missing: String(tmdbError).includes("TMDB 404") };
+    }
+  });
+  const now = new Date().toISOString();
+
+  // Filmy z katalogu – řádek ve films jako poslední: teprve ten film označí za obnovený
+  const films = results.flatMap((r) => (r.in_catalog && r.movie ? [r.movie] : []));
+  if (films.length > 0) {
+    const ids = films.map((m) => m.id);
+    const { error: detailsError } = await db.from("film_details").upsert(films.map((m) => pickFilmDetails(m.id, m)));
+    if (detailsError) throw new Error(`refresh details: ${detailsError.message}`);
+    const translations = films.flatMap((m) => pickTranslations(m.id, m.title, m.translations));
+    await saveTranslations(db, translations);
+    await removeOldTranslations(db, ids, translations);
+    const { error: filmsError } = await db.from("films").upsert(
+      films.map((m) => ({ ...filmRow(m), refresh_checked_at: now, tmdb_missing_at: null })),
+      { onConflict: "tmdb_id" },
+    );
+    if (filmsError) throw new Error(`refresh films: ${filmsError.message}`);
+    const { error: copiesError } = await db.rpc("tmdb_refresh_copies", { p_ids: ids });
+    if (copiesError) throw new Error(`refresh copies: ${copiesError.message}`);
+  }
+  const missingFilms = results.filter((r) => r.in_catalog && r.missing).map((r) => r.tmdb_id);
+  if (missingFilms.length > 0) {
+    const { error: checkedError } = await db.from("films").update({ refresh_checked_at: now }).in("tmdb_id", missingFilms);
+    if (checkedError) throw new Error(`refresh missing: ${checkedError.message}`);
+    const { error: missingError } = await db.from("films").update({ tmdb_missing_at: now })
+      .in("tmdb_id", missingFilms).is("tmdb_missing_at", null);
+    if (missingError) throw new Error(`refresh missing: ${missingError.message}`);
+  }
+
+  // Filmy mimo katalog (požadavky, nabídky nových dílů)
+  for (const r of results) {
+    if (r.in_catalog || (!r.movie && !r.missing)) continue;
+    const values = r.movie
+      ? { title: r.movie.title, release_date: r.movie.release_date || null, poster_path: r.movie.poster_path, refreshed_at: now }
+      : { poster_path: null, refreshed_at: now };
+    for (const table of ["film_request_items", "series_updates"]) {
+      const { error: otherError } = await db.from(table).update(values).eq("tmdb_id", r.tmdb_id);
+      if (otherError) throw new Error(`refresh ${table}: ${otherError.message}`);
+    }
+  }
+
+  return json({
+    refreshed: results.filter((r) => r.movie).length,
+    missing: results.filter((r) => r.missing).length,
+    failed: results.filter((r) => !r.movie && !r.missing).length,
+  });
+}
+
+/** Smaže překlady, které TMDB k filmu už nemá – jinak by u nás zůstaly bez obnovy. */
+async function removeOldTranslations(db: SupabaseClient, ids: number[], fresh: TranslationRow[]) {
+  const { data, error } = await db.from("film_translations").select("tmdb_id, lang").in("tmdb_id", ids);
+  if (error) throw new Error(`translations: ${error.message}`);
+  const keep = new Set(fresh.map((t) => `${t.tmdb_id}|${t.lang}`));
+  for (const old of (data ?? []) as { tmdb_id: number; lang: string }[]) {
+    if (keep.has(`${old.tmdb_id}|${old.lang}`)) continue;
+    const { error: deleteError } = await db.from("film_translations").delete().eq("tmdb_id", old.tmdb_id).eq("lang", old.lang);
+    if (deleteError) throw new Error(`old translation: ${deleteError.message}`);
+  }
 }
 
 // ---------------------------------------------------------------------
@@ -1236,6 +1333,8 @@ Deno.serve(async (request) => {
         return await handleFilmTrailer(url);
       case "film-details":
         return await handleFilmDetails(url);
+      case "refresh":
+        return await handleRefresh(request);
       default:
         return json({ error: `Unknown action: ${action}` }, 400);
     }

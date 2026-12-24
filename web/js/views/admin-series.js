@@ -12,7 +12,7 @@ import { h, mount, poster, yearOf, toast } from "../dom.js";
 const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 
 /** „3 hours ago“ z času ISO. */
-function ago(iso) {
+export function ago(iso) {
     if (!iso) return TEXTS.adminSeriesNever;
     const minutes = Math.round((Date.parse(iso) - Date.now()) / 60_000);
     if (Math.abs(minutes) < 60) return relative.format(minutes, "minute");

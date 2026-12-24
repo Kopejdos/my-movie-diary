@@ -50,6 +50,15 @@ films ◄──── universe_items ────► universes
 | `trailer_checked_at` | `timestamptz` | kdy se trailer hledal (V4.4.6); `trailer_key = null` + datum = TMDB trailer nemá, znovu se zkusí po 30 dnech |
 | `translated_at` | `timestamptz` | kdy se uložily překlady (V4.2.2); `null` = ještě ne → vezme ho akce `translate` |
 | `updated_at` | `timestamptz` | kdy se naposledy obnovilo z TMDB |
+| `refresh_checked_at` | `timestamptz` | poslední pokus o automatickou obnovu (V4.10); `null` = ještě neproběhla |
+| `tmdb_missing_at` | `timestamptz` | od kdy film na TMDB není (V4.10); film se nemaže, ukáže se v admin panelu |
+
+**Obnova z TMDB (V4.10):** plánovač `pg_cron` (úloha `tmdb-refresh`, každou hodinu) spustí `run_tmdb_refresh()`, ta přes
+`pg_net` zavolá funkci `tmdb`, akci `refresh`. Co je na řadě, vrací `tmdb_refresh_due(p_limit)`: 40 dní od poslední obnovy,
+chystané filmy po 7 dnech, nejstarší první, nejvýš 20 na jedno volání. Obnoví se `films`, `film_translations`
+a `film_details`; `tmdb_refresh_copies(p_ids)` přepíše názvy a plakáty i ve `film_request_items` a `series_updates`
+(filmy mimo katalog se tam obnovují zvlášť, stáří říká `refreshed_at`). Všechny tři funkce smí volat jen Edge Functions
+a databáze.
 
 Zapisuje do ní jen Edge Function `tmdb` (service role), web ji jen čte.
 

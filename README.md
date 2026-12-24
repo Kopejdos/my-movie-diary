@@ -6,7 +6,7 @@ Instead of a simple checkbox, every viewing is logged, so you can see how many t
 
 🌐 **Live:** https://kopejdos.github.io/my-movie-diary/
 
-> **V4.9.1** – see [CHANGELOG.md](CHANGELOG.md) for what's new and [docs/decisions.md](docs/decisions.md) for the roadmap.
+> **V4.10** – see [CHANGELOG.md](CHANGELOG.md) for what's new and [docs/decisions.md](docs/decisions.md) for the roadmap.
 
 ## Features
 
@@ -43,6 +43,7 @@ Instead of a simple checkbox, every viewing is logged, so you can see how many t
 - Admin panel: collections, movies (search TMDB right from the app), users and requests – an editor that saves every change of a collection with one Save, a new collection from a TMDB series or a request in one click; changes are written back into the seed automatically; new parts of TMDB series are spotted for you
 - An admin team of agents – the owner grants the agent role, every change in the admin panel goes into an activity log, and an [admin guide](docs/admin-guide.md) explains every tab
 - Collection builder for admins: a person's filmography, two people together (Bud Spencer & Terence Hill), a studio or a TMDB keyword → tick the movies → a new collection; a progress bar towards the next catalog goal
+- Movie details that refresh themselves from TMDB – every 40 days, upcoming movies every week
 - Five languages – English, Čeština, Deutsch, Español, Українська (follows your browser, or pick one in Settings), including translated movie titles from TMDB and translated collections (admins can check them against TMDB and fix them in the app)
 - A short tour for newcomers and a Help page – what every button does and the rules
 - Account emails in your language, and you can change your email or password in Settings (also if you signed up with Google)
@@ -50,7 +51,6 @@ Instead of a simple checkbox, every viewing is logged, so you can see how many t
 - Installable on a phone or computer (PWA), opens even offline
 
 **Coming next** – see the roadmap in [docs/decisions.md](docs/decisions.md)
-- V4.10 – an optional tip jar (it unlocks nothing)
 - V4.11 – speed-ups for the bigger catalog (over 4,000 movies now)
 - V4.12 – a yearly Wrapped (first one in December 2027)
 - V5 – a new name and our own domain, then TV shows; books later

@@ -5221,6 +5221,7 @@ a.friend-row__name:hover {
 /* ---------- Admin: hledání (V3.5.2.2) ---------- */
 .admin-filter {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);      /* záložky typů se posouvají, neroztahují stránku */
     gap: 10px;
     margin-bottom: 14px;
 }
@@ -5279,6 +5280,26 @@ a.friend-row__name:hover {
 
 .admin-series__quiet .btn {
     margin-left: auto;
+}
+
+/* obnova dat z TMDB (V4.10) */
+.admin-refresh:not(:empty) {
+    display: grid;
+    gap: 8px;
+    margin-block: 12px;
+}
+
+.admin-refresh__line--late {
+    border-color: var(--accent);
+}
+
+.admin-refresh__line--danger {
+    border: 1px solid var(--danger);
+}
+
+.admin-refresh__missing {
+    padding: 0 14px;
+    font-size: 0.9rem;
 }
 
 .admin-series__title {

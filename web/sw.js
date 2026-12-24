@@ -10,7 +10,7 @@
 // • Supabase (data, přihlášení) a obrázky TMDB: prohlížeč sám (bez SW).
 // =====================================================================
 
-const VERSION = "mmd-v491";      // V4.9.1: víc barev a vlastní barva; od V3.1.5 síť první i pro JS a CSS
+const VERSION = "mmd-v410";      // V4.10: obnova dat z TMDB; od V3.1.5 síť první i pro JS a CSS
 const CACHE = `${VERSION}-app`;
 
 // Uloží se při instalaci, aby aplikace šla otevřít i offline
@@ -51,6 +51,7 @@ const SHELL = [
     "js/stats.js",
     "js/social.js",
     "js/today.js",
+    "js/tmdb-refresh.js",
     "js/compare.js",
     "js/requests.js",
     "js/lists.js",
@@ -88,6 +89,7 @@ const SHELL = [
     "js/views/admin-search.js",
     "js/views/admin-series.js",
     "js/views/admin-filing.js",
+    "js/views/admin-refresh.js",
     "js/views/lists.js",
     "js/views/list.js",
     "js/views/list-picker.js",

@@ -2,6 +2,7 @@
 // testované akce používají. Vnořené řádky umí jen „film:films(…)“ a „universe:universes(…)“.
 export const tables = {};
 export const writes = [];           // [tabulka, zapsaný řádek] v pořadí zápisů
+export const rpcs = {};             // databázové funkce: název → (parametry) => data
 
 /** Podle čeho upsert pozná stejný řádek, když to dotaz neříká (onConflict). */
 const KEYS = { films: "tmdb_id", film_details: "tmdb_id", film_translations: "tmdb_id,lang" };
@@ -80,6 +81,9 @@ class Query {
 
 export const createClient = () => ({
     from: (name) => new Query(name),
+    rpc: async (name, params) => rpcs[name]
+        ? { data: await rpcs[name](params), error: null }
+        : { data: null, error: { code: "PGRST202", message: `function ${name} does not exist` } },
     auth: { getUser: (token) => Promise.resolve({ data: { user: token === "admin" ? { id: "admin" } : null }, error: null }) },
 });
 export class SupabaseClient {}      // ve funkci jen jako typ
