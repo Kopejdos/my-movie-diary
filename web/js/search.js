@@ -10,6 +10,15 @@ export const MAX_FILM_RESULTS = 60;
 /** Nejvíc zobrazených kolekcí. */
 export const MAX_COLLECTION_RESULTS = 6;
 
+/** Kolik podobných filmů nabídne „Možná jsi myslel…“ (V4.7). */
+export const MAX_SIMILAR_FILMS = 12;
+
+/** Od kolika písmen se slovo hledá i uprostřed jiného (V4.7) – „ice“ by jinak našlo přes sto filmů. */
+const INSIDE_WORD_MIN = 4;
+
+/** Skóre, od kterého jde o pořádnou shodu (celá slova nebo jejich začátky, i v původním názvu). */
+const STRONG_SCORE = 55;
+
 /**
  * Text pro porovnávání: malá písmena, bez diakritiky a interpunkce.
  * "Bram Stoker's Dracula" → "bram stokers dracula", "Amélie" → "amelie",
@@ -42,7 +51,7 @@ function prepare(text) {
 /**
  * Skóre shody textu s dotazem (0 = neodpovídá).
  * Každé slovo dotazu musí sedět: začátek některého slova, rok filmu,
- * nebo (od 3 znaků) část slepeného názvu.
+ * nebo (od INSIDE_WORD_MIN znaků) část slepeného názvu.
  */
 function scoreText(target, query, year) {
     if (target.normalized === "") return 0;
@@ -51,7 +60,7 @@ function scoreText(target, query, year) {
     for (const token of query.tokens) {
         if (target.words.some((word) => word.startsWith(token))) continue;
         if (year && token === year) continue;
-        if (token.length >= 3 && target.compact.includes(token)) {
+        if (token.length >= INSIDE_WORD_MIN && target.compact.includes(token)) {
             allPrefix = false;
             continue;
         }
@@ -64,6 +73,17 @@ function scoreText(target, query, year) {
     if (text !== "" && target.normalized.startsWith(text)) return 80;   // název tak začíná
     if (target.compact === query.compact) return 90;                     // „spiderman“ = „Spider-Man“
     return allPrefix ? 60 : 40;
+}
+
+/**
+ * Obsahuje text hledaný výraz? Krátký výraz jen na začátku slova („dc“ nenajde „srdce“),
+ * delší kdekoli. Pro jednoduché filtry (admin panel, Coming soon).
+ */
+export function includesText(text, query) {
+    const needle = normalize(query);
+    if (needle === "") return true;
+    const haystack = ` ${normalize(text)}`;
+    return haystack.includes(needle.length < INSIDE_WORD_MIN ? ` ${needle}` : needle);
 }
 
 /** Rozloží dotaz na slova. Prázdný dotaz → null. */
@@ -223,4 +243,167 @@ export function filterByWatched(results, filter, counts) {
     if (filter === "watched") return results.filter((r) => counts.has(r.entry.film.tmdb_id));
     if (filter === "unwatched") return results.filter((r) => !counts.has(r.entry.film.tmdb_id));
     return results;
+}
+
+// ---------------------------------------------------------------------
+// Překlepy – „Možná jsi myslel…“ (V4.7)
+// ---------------------------------------------------------------------
+
+/** Kolik překlepů se slovu odpustí. Krátká slova a čísla (roky, díly) musí sedět přesně. */
+function allowedTypos(word) {
+    if (word.length < 4 || /^\d+$/.test(word)) return 0;
+    return word.length < 8 ? 1 : 2;
+}
+
+/**
+ * Počet překlepů mezi slovy (chybějící, přebytečné, jiné nebo prohozené písmeno).
+ * Víc než max → Infinity (výpočet skončí dřív).
+ */
+function typoDistance(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return Infinity;
+    let older = [];
+    let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+        const current = [i];
+        let best = i;
+        for (let j = 1; j <= b.length; j++) {
+            let value = Math.min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+            if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) value = Math.min(value, older[j - 2] + 1);
+            current[j] = value;
+            if (value < best) best = value;
+        }
+        if (best > max) return Infinity;
+        older = previous;
+        previous = current;
+    }
+    return previous[b.length] <= max ? previous[b.length] : Infinity;
+}
+
+/** Vzdálenost hledaného slova od slova v názvu; rozepsané slovo se porovná i se začátkem delšího. */
+function wordDistance(token, word) {
+    if (word.startsWith(token)) return 0;
+    const max = allowedTypos(token);
+    if (max === 0) return Infinity;
+    const whole = typoDistance(token, word, max);
+    if (word.length <= token.length) return whole;
+    return Math.min(whole, typoDistance(token, word.slice(0, token.length), max) + 0.5);
+}
+
+/** Texty, podle kterých se film nebo kolekce hledá. */
+const textsOf = (item) => [item.title ?? item.name, item.original, item.english].filter(Boolean);
+
+/**
+ * Slova všech názvů s jejich vzdáleností od hledaného slova. Pamatuje se u indexu – při psaní
+ * dalšího slova se ta předchozí nepočítají znovu.
+ */
+function nearWords(index, token) {
+    index.words ??= new Set([...index.films, ...index.collections].flatMap(textsOf).flatMap((text) => text.words));
+    index.near ??= new Map();
+    let near = index.near.get(token);
+    if (!near) {
+        near = new Map();
+        for (const word of index.words) {
+            const distance = wordDistance(token, word);
+            if (distance < Infinity) near.set(word, distance);
+        }
+        if (index.near.size > 50) index.near.clear();
+        index.near.set(token, near);
+    }
+    return near;
+}
+
+/** Podobnost názvu s dotazem: součet překlepů, Infinity = některé slovo nesedí. */
+function similarity(text, query, near, year) {
+    let sum = 0;
+    for (const token of query.tokens) {
+        if (year && token === year) continue;
+        const words = near.get(token);
+        sum += Math.min(...text.words.map((word) => words.get(word) ?? Infinity));
+        if (sum === Infinity) break;
+    }
+    // „harrypoter“ – celý název dohromady
+    if (query.compact.length >= 5) {
+        sum = Math.min(sum, typoDistance(query.compact, text.compact, allowedTypos(query.compact)));
+    }
+    // Při stejném počtu překlepů má přednost název s podobným počtem slov (Shrek před Shrek 2)
+    return sum + Math.abs(text.words.length - query.tokens.length) * 0.01;
+}
+
+/**
+ * Filmy a kolekce s podobným názvem: { films: [entry], collections: [universe] }, nejpodobnější první.
+ * Nechá jen ty, které se od nejlepší shody liší nejvýš o jeden překlep.
+ */
+export function similarNames(index, query) {
+    if (!query) return { films: [], collections: [] };
+    const near = new Map(query.tokens.map((token) => [token, nearWords(index, token)]));
+    const find = (list) => list
+        .map((item) => ({ item, distance: Math.min(...textsOf(item).map((text) => similarity(text, query, near, item.year))) }))
+        .filter((r) => r.distance < Infinity);
+    const films = find(index.films);
+    const collections = find(index.collections);
+    const limit = Math.min(...[...films, ...collections].map((r) => r.distance)) + 1;
+    return {
+        films: films.filter((r) => r.distance <= limit)
+            // stejně překlepů: nejdřív názvy bez dalších slov (Kmotr), pak od nejstaršího (díly série)
+            .sort((a, b) => Math.floor(a.distance) - Math.floor(b.distance)
+                || Number(!Number.isInteger(a.distance)) - Number(!Number.isInteger(b.distance))
+                || a.item.year.localeCompare(b.item.year))
+            .slice(0, MAX_SIMILAR_FILMS)
+            .map((r) => r.item),
+        collections: collections.filter((r) => r.distance <= limit)
+            .sort((a, b) => a.distance - b.distance || a.item.universe.sort_order - b.item.universe.sort_order)
+            .slice(0, MAX_COLLECTION_RESULTS)
+            .map((r) => r.item.universe),
+    };
+}
+
+/** Je mezi výsledky (libovolné seznamy se skóre) pořádná shoda? Když ne, nabídnou se podobné názvy. */
+export const hasStrongMatch = (...lists) => lists.some((list) => list.some((r) => r.score >= STRONG_SCORE));
+
+// ---------------------------------------------------------------------
+// Úryvek popisu (V4.7) – popisy hledá databáze (search_descriptions), tady se jen ukáže kde
+// ---------------------------------------------------------------------
+
+const SNIPPET_LENGTH = 180;
+
+/** Začátek slova bez koncovky – stejné pravidlo jako v databázi (public.search_stem). */
+function stemOf(word) {
+    if (word.length >= 8) return word.slice(0, -3);
+    if (word.length >= 6) return word.slice(0, -2);
+    return word.length === 5 && /[aeiouyаеиоуяюіє]$/.test(word) ? word.slice(0, -1) : word;
+}
+
+/** Část popisu kolem prvního nalezeného slova: [{ text, match }]; match = zvýraznit. */
+export function descriptionSnippet(overview, rawQuery) {
+    const text = (overview ?? "").trim();
+    if (text === "") return [];
+    const stems = (parseQuery(rawQuery)?.tokens ?? []).filter((token) => token.length > 2).map(stemOf);
+    const hits = [...text.matchAll(/[\p{L}\p{N}]+/gu)]
+        .filter((m) => stems.some((stem) => normalize(m[0]).startsWith(stem)))
+        .map((m) => ({ start: m.index, end: m.index + m[0].length }));
+
+    // Výřez začíná kousek před první shodou a drží se celých slov
+    let from = 0;
+    let to = text.length;
+    if (text.length > SNIPPET_LENGTH) {
+        from = Math.max(0, Math.min((hits[0]?.start ?? 0) - 50, text.length - SNIPPET_LENGTH));
+        if (from > 0) from = text.indexOf(" ", from) + 1;
+        to = Math.min(text.length, from + SNIPPET_LENGTH);
+        if (to < text.length) to = Math.max(text.lastIndexOf(" ", to), hits[0]?.end ?? 0);
+    }
+
+    const parts = [];
+    let position = from;
+    for (const hit of hits.filter((x) => x.start >= from && x.end <= to)) {
+        if (hit.start > position) parts.push({ text: text.slice(position, hit.start), match: false });
+        parts.push({ text: text.slice(hit.start, hit.end), match: true });
+        position = hit.end;
+    }
+    if (position < to) {
+        const rest = text.slice(position, to);
+        parts.push({ text: to < text.length ? rest.replace(/[\s.,;:–—-]+$/, "") : rest, match: false });      // „dívky…“, ne „dívky.…“
+    }
+    if (from > 0) parts.unshift({ text: "…", match: false });
+    if (to < text.length) parts.push({ text: "…", match: false });
+    return parts;
 }

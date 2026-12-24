@@ -3,6 +3,11 @@
 All notable changes to My Movie Diary. Versions follow **V<major>.<minor>.<patch>** –
 see [docs/decisions.md](docs/decisions.md#verzování) for the rules.
 
+## V4.7 – December 2026
+- Search forgives typos: *harry poter* or *intersteler* now finds what you meant, under *Did you mean…*
+- Search looks into the stories too: type *artificial intelligence* or *bank robbery* and see the matching movies with the part of the description that fits
+- Short words only match the beginning of a word, so *ice* no longer brings up a hundred unrelated movies
+
 ## V4.6 – December 2026
 - New type of collection: **Actors** – their leading roles in one place, with a new achievement, *Starstruck*, for completing them
 - New movies land in the right collections by themselves: a new Nolan movie goes straight to Christopher Nolan, a new Marvel Studios movie to the MCU

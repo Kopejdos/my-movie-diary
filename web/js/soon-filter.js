@@ -3,7 +3,7 @@
 // jeho kolekce je zvoleného druhu (série, studio, režisér…) a v zvolené kategorii (žánru).
 // Volitelně jen filmy z watchlistu.
 
-import { normalize } from "./search.js";
+import { normalize, includesText } from "./search.js";
 
 /** Text, ve kterém se u filmu hledá (normalizovaný jednou pro všechny úhozy). */
 export function soonHaystack(entry) {
@@ -13,10 +13,10 @@ export function soonHaystack(entry) {
     return { text, compact: text.replace(/ /g, "") };
 }
 
-/** Každé slovo dotazu musí být v textu (ve slovech nebo „slepené“ – spiderman = Spider-Man). */
+/** Každé slovo dotazu musí být v textu (krátké na začátku slova, delší i „slepené“ – spiderman = Spider-Man; V4.7). */
 export function matchesQuery(haystack, query) {
     const words = normalize(query).split(" ").filter(Boolean);
-    return words.every((word) => haystack.text.includes(word) || haystack.compact.includes(word));
+    return words.every((word) => includesText(haystack.text, word) || (word.length >= 4 && haystack.compact.includes(word)));
 }
 
 /** Kolekce filmu, které projdou druhem a kategorií. */

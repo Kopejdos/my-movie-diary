@@ -20,7 +20,7 @@ Jeden soubor: `node --test tests/levels.test.mjs`.
 |---|---|
 | `levels.test.mjs` | prahy úrovní (100 / 450 / 1 950 / 10 400 … 79 150 XP), tituly Extra … Legend, postup k další úrovni |
 | `achievements.test.mjs` | XP za nové filmy, opakování a dokončené kolekce; Auteur (kolekce režisérů, V4.3.5); *Seen before* se nepočítá do času ani Marathonu; datum odemčení |
-| `search.test.mjs` | normalizace textu (diakritika, apostrofy, `&`, cyrilice), pořadí výsledků, „spiderman“ = „Spider-Man“, hledání podle roku i podle anglického názvu přeloženého filmu |
+| `search.test.mjs` | normalizace textu (diakritika, apostrofy, `&`, cyrilice), pořadí výsledků, „spiderman“ = „Spider-Man“, hledání podle roku i podle anglického názvu přeloženého filmu; od V4.7 překlepy, krátká slova a úryvek popisu |
 | `soon-filter.test.mjs` | hledání a filtr na stránce Coming soon (V4.4.5): text v názvu, roku i kolekci, „spiderman“, druh a žánr na téže kolekci, jen watchlist, počty u záložek a žánrů |
 | `settings.test.mjs` | nastavení vzhledu (V4.0): výchozí hodnoty, neplatné volby se ignorují, zápis na `<html>` |
 | `texts.test.mjs` | jazyky (V4.2): každý slovník má všechny texty mimo admin, žádné navíc, stejné `{0}` jako angličtina a tvary podle počtu (1 / 2 / 5 / 21…) |

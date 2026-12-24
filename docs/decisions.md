@@ -388,7 +388,7 @@ Nejdřív se uklidí a rozšíří to, co už na webu je (V3.0), a teprve podle 
 | 47f.3 | V4.4.6.3 | Změna e-mailu ✅ | v Settings změna e-mailu s potvrzením z **nové** schránky a oznámením na starou; účet z Googlu si k nové adrese nastaví i heslo, přihlášení přes Google mu zůstane |
 | 48 | V4.5 | Stránka filmu ✅ | každý film má **vlastní stránku** `#/film/<id>` (z okna detailu z V4.4.6): zhlédnutí s daty, +1 / −1, *Seen before*, watchlist, hodnocení, popis, **herci a štáb** z TMDB, žánry, země, trailer, **kolekce, ve kterých film je**; hledání filmu vede na jeho stránku; inspirace rozložením ČSFD, data jen z TMDB |
 | 49 | V4.6 | Samostatné filmy a automatické řazení ✅ | film nemusí být v kolekci (schválený požadavek *No collection* – dnes jen v hledání – dostane stránku a je vidět všude); **nový film se sám zařadí** do kolekcí svého režiséra, herců a studia (režisér rovnou, herec a studio jako návrh pro agenty); typ kolekce **Actors**; první vlna samostatných filmů z požadavků |
-| 50 | V4.7 | Lepší hledání | **překlepy a podobné názvy** („Harry Poter“ → *Harry Potter*, „Možná jsi myslel…“) v prohlížeči; **hledání v popisech filmů** (fulltext na serveru, všechny jazyky) – najde slova, ne smysl |
+| 50 | V4.7 | Lepší hledání ✅ | **překlepy a podobné názvy** („Harry Poter“ → *Harry Potter*, „Možná jsi myslel…“) v prohlížeči; **hledání v popisech filmů** (fulltext na serveru, všechny jazyky) – najde slova, ne smysl |
 | 51 | V4.8 | Favorites a Naskoč zpět | ❤ **oblíbené filmy i kolekce** (vidět na veřejném profilu a u přátel); řada **Naskoč zpět** – filmy, které jsi dlouho neviděl, podle bodování (oblíbený film, oblíbená kolekce, kdy naposledy, kolikrát) |
 | 52 | V4.9 | Vzhledy | nové vzhledy **Simple**, **Theater** a **Party** (pořadí Simple, Modern, Paper, Theater, Party), každý ve světlé i tmavé verzi; jen barvy, písmo a ozdoby – rozložení a funkce beze změny; výchozí **Modern tmavý** |
 | 53 | V4.10 | Dýško | dobrovolný příspěvek na provoz přes externí odkaz (Ko-fi / Buy Me a Coffee / GitHub Sponsors) – **nic neodemyká**, žádné platby na webu, nikde se neukazuje, kdo přispěl |
@@ -572,7 +572,7 @@ před seriály.
 - **První vlna samostatných filmů:** čekající požadavky uživatelů (i menší a nezávislé filmy – podmínkou je
   jen záznam na TMDB), nevydané filmy rovnou do Coming soon.
 
-**V4.7 – Lepší hledání**
+**V4.7 – Lepší hledání** ✅ (hotovo, podrobnosti a odchylky od plánu ve *Fázi 50*)
 - **Překlepy a podobné názvy** – v prohlížeči nad dnešním indexem (`web/js/search.js`): podobnost slov
   (trigramy / vzdálenost úprav) nad normalizovanými názvy, přesné shody nahoře, podobné pod nimi jako
   „Možná jsi myslel…“. Bez serveru a bez placených služeb.
@@ -2867,6 +2867,26 @@ testovacích seznamů byla vymyšlená.
 - **Dokončená kolekce se přidáním vydaného filmu zase otevře** (odznak a část XP se vrátí po zhlédnutí) – stejně jako dřív
   při ručním přidání; „dokončeno“ má znamenat všechny filmy.
 - **Editor kolekce** nespadne, když film mezitím přidalo automatické řazení (`admin_save_collection`, `on conflict`).
+
+### Fáze 50 – Lepší hledání ✅ (24. 12. 2026) – **V4.7**
+- **Překlepy** (`similarNames` ve `web/js/search.js`): když žádný název nesedí celými slovy, nabídne se *Možná jsi
+  myslel…*. Slovo od 4 písmen smí mít jeden překlep, od 8 dva; prohozená písmena jsou jeden překlep, čísla musí sedět přesně.
+- **Popisy** (`search_descriptions`, migrace `20261226100000_description_search.sql`): oddíl *Nalezeno v popisu* s úryvkem,
+  dotaz odejde 350 ms po dopsání, nejvýš 20 filmů bez těch, které našel název.
+- **Krátká slova** (do 3 písmen) se hledají jen od začátku slov – i v admin panelu a v Coming soon. „ice“ dřív našlo
+  113 filmů, z toho 106 uprostřed slova.
+- Ověřeno: `node --test` (194), hledání nad skutečným katalogem (4 252 filmů), migrace v lokálním Postgresu (PGlite) se
+  skutečnými anglickými a českými popisy, stránka v prohlížeči s podvrženou Supabase (320, 768 a 1280 px).
+
+#### Rozhodnutí ve fázi 50
+- **Vzdálenost úprav místo trigramů** – u krátkých slov je přesnější (*kmort* → *Kmotr*) a zvládne prohozená písmena.
+- **Čeština a ukrajinština se zkracováním slov** (odchylka od plánu, který skloňování vzdal): delším slovům dotazu se
+  usekne koncovka. „umělá inteligence“ tak najde 11 filmů místo 0. Cena: občas film, který tam nepatří; „pes“ pořád nenajde „psa“.
+- **Němčina a španělština** mají skloňování vestavěné v PostgreSQL (plán s ním nepočítal).
+- **Bez rozšíření `unaccent`** – diakritiku odstraní vestavěné `normalize()`, stejně jako web.
+- **Dotazy jsou ve funkci předem v proměnných** – složené uvnitř spojení tabulek obcházely index (1,4 s místo 25 ms).
+- **„man“ už nenajde *Batmana*** (schválil vlastník) – až od čtyř písmen.
+- **Hledání podle herců odloženo** – údaje o hercích má jen část katalogu (filmy, jejichž stránku někdo otevřel).
 
 ## Drobnosti k dořešení
 - Prohlížeč může do pole *Nový e-mail* v Settings sám doplnit přezdívku, kterou se uživatel přihlašuje; pole má zůstat

@@ -4,7 +4,7 @@
 // návštěvy (sessionStorage) – po návratu z detailu kolekce zůstane filtr, jak byl.
 // Klávesa „/“ skočí do pole, Esc ho vymaže.
 
-import { normalize } from "../search.js";
+import { normalize, includesText } from "../search.js";
 import { TEXTS, format } from "../texts.js";
 import { h, mount } from "../dom.js";
 
@@ -30,11 +30,9 @@ function saveState(key, state) {
     }
 }
 
-/** Obsahuje některý z textů hledaný výraz? (bez ohledu na velikost písmen a diakritiku) */
+/** Obsahuje některý z textů hledaný výraz? (bez ohledu na velikost písmen a diakritiku; krátký jen od začátku slova) */
 export function matchesQuery(query, ...texts) {
-    const needle = normalize(query);
-    if (needle === "") return true;
-    return texts.some((text) => normalize(text).includes(needle));
+    return normalize(query) === "" || texts.some((text) => includesText(text, query));
 }
 
 /**
@@ -46,7 +44,10 @@ export function highlight(text, query) {
     const needle = (query ?? "").trim().toLowerCase();
     if (needle.length < 2) return value;
     const plain = value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-    const index = plain.indexOf(needle.normalize("NFD").replace(/[̀-ͯ]/g, ""));
+    const wanted = needle.normalize("NFD").replace(/[̀-ͯ]/g, "");
+    let index = plain.indexOf(wanted);
+    // Krátký výraz našel začátek slova (includesText) – zvýraznit ten, ne kus uprostřed jiného
+    while (wanted.length < 4 && index > 0 && /[\p{L}\p{N}]/u.test(plain[index - 1])) index = plain.indexOf(wanted, index + 1);
     // NFD může text prodloužit – zvýrazňuje se jen tam, kde délky sedí
     if (index < 0 || plain.length !== value.length) return value;
     return [value.slice(0, index), h("mark", { class: "admin-mark" }, value.slice(index, index + needle.length)),

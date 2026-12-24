@@ -100,6 +100,16 @@ export async function fetchSearchData() {
     return { universes, items, otherFilms };
 }
 
+/**
+ * Filmy podle slov v popisu (V4.7) – hledá databáze v jazyce aplikace: [{ tmdb_id, overview }],
+ * nejlepší shoda první. Chyba (databáze bez migrace V4.7, výpadek) = prázdný seznam.
+ */
+export function searchDescriptions(text) {
+    if (text.trim().length < 3) return Promise.resolve([]);
+    return supabase.rpc("search_descriptions", { p_lang: LANG, p_query: text.trim() })
+        .then(({ data }) => data ?? [], () => []);
+}
+
 /** Pořadí typů kolekcí na přehledu – cesty až na konci (V3.0.1; dřív byly první), režiséři za studii (V4.3.5), za nimi herci (V4.6). */
 export const KIND_ORDER = ["series", "studio", "director", "actor", "genre", "path"];
 

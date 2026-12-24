@@ -23,7 +23,7 @@ filmy, úrovně a achievementy, pět jazyků a admin panel pro tým agentů.
   `tmdb`, `admin`, `requests`, `account`, `login`), data o filmech z TMDB přes Edge Function.
 - **Velikost:** 428 kolekcí, ~4 160 různých filmů v kolekcích + filmy mimo kolekce z požadavků.
 
-## Aktuální verze: V4.6 (hotová, čeká na vydání podle `docs/setup.md`, krok 37)
+## Aktuální verze: V4.7 (hotová, čeká na vydání podle `docs/setup.md`, krok 38)
 
 Poslední hotové věci:
 - **V4.4.6** – okno s detailem filmu (klik na plakát / název: popis, kolekce, trailer na YouTube, TMDB),
@@ -40,23 +40,21 @@ Poslední hotové věci:
   s daty, hodnocení, popis, herci, štáb, kolekce; tabulka `film_details`, kterou plní akce `film-details` funkce `tmdb`.
 - **V4.6** – automatické řazení nových filmů (`fileNewFilms` ve funkci `admin`, tabulky `collection_sources`
   a `collection_suggestions`, panel `web/js/views/admin-filing.js`), typ kolekce Actors, filmy bez kolekce v Coming soon.
+- **V4.7** – hledání: překlepy (`similarNames`), slova v popisech (`search_descriptions` v databázi), krátká slova jen
+  od začátku slov.
 
 Tým: vlastník (balíčky, import, migrace, nasazení) + agent, který přidává kolekce režisérů a filmy přes
 admin panel. Změny z admin panelu se při dalším importu propíšou do seedu (`scripts/sync-seed.sh`).
 
-## Další krok: V4.7 – Lepší hledání
+## Další krok: V4.8 – Favorites a Naskoč zpět
 
-Podrobný plán je v `docs/decisions.md`, oddíl **„V4.4.6.2–V5.0 – stránka filmu, samostatné filmy, hledání, oblíbené, vzhledy, nové jméno“**.
-Před programováním navrhnout postup a počkat na schválení vlastníka.
+Podrobný plán (i bodování) je v `docs/decisions.md`, oddíl **„V4.4.6.2–V5.0 – stránka filmu, samostatné filmy, hledání,
+oblíbené, vzhledy, nové jméno“**. Před programováním navrhnout postup a počkat na schválení vlastníka.
 
-Co už existuje: hledání v prohlížeči (`web/js/search.js`, `buildSearchIndex`), popisy v `films.overview`
-a `film_translations.overview`, herci a štáb v `film_details` (zatím jen u otevřených a nově přidaných filmů).
-
-## Plán od V4.7
+## Plán od V4.8
 
 | Verze | Obsah |
 |---|---|
-| V4.7 | Lepší hledání – překlepy a podobné názvy (v prohlížeči), hledání v popisech filmů (fulltext na serveru) |
 | V4.8 | Favorites (filmy i kolekce, veřejný profil a přátelé) + **Naskoč zpět** podle bodování (oblíbený film 4, oblíbená kolekce 2, čas od posledního zhlédnutí 1 bod za půl roku až 11, počet zhlédnutí 3–0, hranice 11) |
 | V4.9 | Vzhledy Simple / Theater / Party (+ Modern, Paper), každý světlý i tmavý, jen vizuálně; výchozí Modern tmavý; automatické kontroly kontrastu |
 | V4.10 | Dýško – externí odkaz (Ko-fi / Buy Me a Coffee / GitHub Sponsors), nic neodemyká, žádné platby na webu |
@@ -93,6 +91,6 @@ filmy, kolekce podle herců, časem seriály a knihy.
 ## Jak začít v Claude Code
 
 1. Přečti `CLAUDE.md`, tenhle soubor a v `docs/decisions.md` oddíly *Plán fází* a *V4.4.6.2–V5.0*.
-2. Spusť `node --test` – výchozí stav musí projít (V4.6: 188 testů, 0 chyb).
-3. U V4.7 shrň, jak ji chápeš, navrhni datový model a pořadí kroků
+2. Spusť `node --test` – výchozí stav musí projít (V4.7: 194 testů, 0 chyb).
+3. U V4.8 shrň, jak ji chápeš, navrhni datový model a pořadí kroků
    a počkej na schválení vlastníka.

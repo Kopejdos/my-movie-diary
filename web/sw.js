@@ -10,7 +10,7 @@
 // • Supabase (data, přihlášení) a obrázky TMDB: prohlížeč sám (bez SW).
 // =====================================================================
 
-const VERSION = "mmd-v46";       // V4.6: automatické řazení, kolekce herců; od V3.1.5 síť první i pro JS a CSS
+const VERSION = "mmd-v47";       // V4.7: překlepy a popisy v hledání; od V3.1.5 síť první i pro JS a CSS
 const CACHE = `${VERSION}-app`;
 
 // Uloží se při instalaci, aby aplikace šla otevřít i offline

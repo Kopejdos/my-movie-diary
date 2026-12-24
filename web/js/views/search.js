@@ -1,13 +1,14 @@
 // Obrazovka: vyhledávání filmů a kolekcí (#/search?q=…).
-// Výsledky se počítají v prohlížeči při každém úhozu (logika v ../search.js).
+// Výsledky se počítají v prohlížeči při každém úhozu (logika v ../search.js). Když nic pořádně
+// nesedí, nabídnou se podobné názvy (překlepy); popisy filmů hledá databáze chvilku po dopsání (V4.7).
 
 import {
     fetchSearchData, fetchMyFilmCounts, fetchWatchlistIds,
-    addWatch, removeLatestWatch, todayLocal, addSeenBefore,
+    addWatch, removeLatestWatch, todayLocal, addSeenBefore, searchDescriptions,
 } from "../data.js";
 import {
     buildSearchIndex, parseQuery, searchFilms, searchCollections, searchGroups, filterByWatched,
-    MAX_FILM_RESULTS, MAX_COLLECTION_RESULTS, normalize,
+    MAX_FILM_RESULTS, MAX_COLLECTION_RESULTS, normalize, similarNames, hasStrongMatch, descriptionSnippet,
 } from "../search.js";
 import { isSignedIn } from "../auth.js";
 import { replaceQuery } from "../router.js";
@@ -25,6 +26,10 @@ import { fetchCommunityLists } from "../lists.js";
 import { listGrid } from "./list-card.js";
 
 const FILTERS = ["all", "unwatched", "watched"];
+
+/** Popisy: pauza po dopsání, než se zeptá databáze (ms), a nejvíc zobrazených filmů. */
+const DESCRIPTION_DELAY = 350;
+const MAX_DESCRIPTION_RESULTS = 20;
 
 export async function searchView(container, context) {
     const { query, isCurrent } = context;
@@ -143,6 +148,9 @@ class SearchPage {
         this.onExample = () => {};
         this.users = [];
         this.lists = [];            // veřejné seznamy komunity (V3.5.4)
+        this.described = [];        // filmy podle popisu (V4.7); null = ještě se hledá
+        this.snippets = new WeakMap();      // řádek → úryvek popisu
+        this.entries = new Map(index.films.map((entry) => [entry.film.tmdb_id, entry]));
         this.filter = signedIn && FILTERS.includes(loadPref("searchFilter", "all"))
             ? loadPref("searchFilter", "all")
             : "all";
@@ -151,8 +159,22 @@ class SearchPage {
     search(text) {
         this.text = text;
         this.users = [];
+        this.described = text.length < 3 ? [] : null;
         this.render();
         this.searchUsers(text);
+        this.searchDescriptions(text);
+    }
+
+    /** Popisy filmů (V4.7) – dotaz až po krátké pauze, odpověď na starší text se zahodí. */
+    searchDescriptions(text) {
+        clearTimeout(this.descriptionTimer);
+        if (this.described !== null) return;
+        this.descriptionTimer = setTimeout(async () => {
+            const rows = await searchDescriptions(text);
+            if (text !== this.text || !this.container.isConnected) return;
+            this.described = rows;
+            this.render();
+        }, DESCRIPTION_DELAY);
     }
 
     /**
@@ -182,18 +204,30 @@ class SearchPage {
         const foundCollections = searchCollections(this.index, query);
         const foundGroups = searchGroups(this.index, query);
         const allFilms = searchFilms(this.index, query);
-        const films = filterByWatched(allFilms, this.filter, this.counts);
+        // Překlepy (V4.7): jen když žádný název nesedí celými slovy
+        const similar = hasStrongMatch(foundCollections, foundGroups, allFilms)
+            ? { films: [], collections: [] }
+            : similarNames(this.index, query);
+        const known = new Set(foundCollections.map((r) => r.universe));
+        const similarCollections = similar.collections.filter((u) => !known.has(u));
+        const shownFilms = new Set(allFilms.map((r) => r.entry));
+        const similarFilms = similar.films.filter((entry) => !shownFilms.has(entry)).map((entry) => ({ entry }));
+        similarFilms.forEach((r) => shownFilms.add(r.entry));
+        const described = this.describedFilms(shownFilms);
 
         const users = this.users ?? [];
         const lists = this.findLists(this.text);
-        if (foundCollections.length === 0 && foundGroups.length === 0 && allFilms.length === 0 && users.length === 0 && lists.length === 0) {
+        const searching = this.described === null ? h("p", { class: "hint search-more" }, TEXTS.searchDescriptionsLoading) : null;
+        const found = [foundCollections, foundGroups, allFilms, similarCollections, similarFilms, described, users, lists];
+        if (found.every((list) => list.length === 0)) {
             mount(this.container,
-                h("div", { class: "empty-filter" },
+                searching ?? h("div", { class: "empty-filter" },
                     h("p", { style: "margin: 0 0 6px" }, format("searchNoResults", this.text)),
                     h("p", { class: "hint", style: "margin: 0" }, TEXTS.searchNoResultsHint)),
                 this.requestLink());
             return;
         }
+        this.filterShown = false;       // přepínač Vše / Neviděné / Viděné je jen u prvního oddílu filmů
 
         mount(this.container,
             foundCollections.length > 0
@@ -216,9 +250,32 @@ class SearchPage {
                 ]
                 : null,
             users.length > 0 ? this.renderUsers(users) : null,
-            allFilms.length > 0 ? this.renderFilms(films) : null,
+            this.renderFilms(TEXTS.searchMovies, allFilms, MAX_FILM_RESULTS),
+            similarCollections.length + similarFilms.length > 0 ? this.renderSimilar(similarCollections, similarFilms) : null,
+            this.renderFilms(TEXTS.searchDescriptions, described, MAX_DESCRIPTION_RESULTS),
+            searching,
             this.requestLink(),
         );
+    }
+
+    /** Filmy nalezené v popisu s úryvkem – bez těch, které už našel název. */
+    describedFilms(shown) {
+        return (this.described ?? [])
+            .map((row) => ({ entry: this.entries.get(row.tmdb_id), overview: row.overview }))
+            .filter((r) => r.entry && !shown.has(r.entry))
+            .slice(0, MAX_DESCRIPTION_RESULTS)
+            .map((r) => ({ entry: r.entry, snippet: descriptionSnippet(r.overview, this.text) }));
+    }
+
+    /** „Možná jsi myslel…“ (V4.7) – kolekce a filmy s podobným názvem. */
+    renderSimilar(similarCollections, similarFilms) {
+        return [
+            h("div", { class: "section-title" }, h("h2", {}, TEXTS.searchSimilar)),
+            similarCollections.length > 0
+                ? h("div", { class: "universe-grid universe-grid--search" }, similarCollections.map((u) => universeCard(u, this.signedIn)))
+                : null,
+            ...(this.renderFilms(null, similarFilms, similarFilms.length) ?? []),
+        ];
     }
 
     /**
@@ -304,16 +361,22 @@ class SearchPage {
         );
     }
 
-    renderFilms(films) {
-        const shown = films.slice(0, MAX_FILM_RESULTS);
+    /** Oddíl s filmy: nadpis (null = bez něj), přepínač filtru u prvního oddílu a řádky. */
+    renderFilms(title, results, limit) {
+        if (results.length === 0) return null;
+        const films = filterByWatched(results, this.filter, this.counts);
+        const first = !this.filterShown;
+        if (films.length === 0 && !first) return null;
+        this.filterShown = true;
+        const shown = films.slice(0, limit);
         return [
-            h("div", { class: "section-title" },
-                h("h2", {}, TEXTS.searchMovies),
-                h("span", { class: "muted" }, movies(films.length))),
-            this.signedIn ? this.renderFilter() : null,
+            title ? h("div", { class: "section-title" },
+                h("h2", {}, title),
+                h("span", { class: "muted" }, movies(films.length))) : null,
+            this.signedIn && first ? this.renderFilter() : null,
             h("ol", { class: "film-list" },
                 shown.length > 0
-                    ? shown.map((r) => this.renderRow(r.entry))
+                    ? shown.map((r) => this.renderRow(r.entry, r.snippet))
                     : h("li", { class: "empty-filter" }, TEXTS.searchFilterEmpty)),
             films.length > shown.length
                 ? h("p", { class: "hint search-more" }, format("searchMore", shown.length, films.length))
@@ -340,8 +403,9 @@ class SearchPage {
     }
 
     /** Řádek filmu: plakát, název, rok, kolekce, stav a ovládání. */
-    renderRow(entry) {
+    renderRow(entry, snippet = null) {
         const row = h("li", { class: "film film--search" });
+        if (snippet) this.snippets.set(row, snippet);
         this.fillRow(row, entry);
         return row;
     }
@@ -363,6 +427,11 @@ class SearchPage {
                     entry.universes.map((u) => collectionPill(u)),
                     entry.other ? h("span", { class: "pill pill--other" }, TEXTS.otherMovieBadge) : null,
                 ),
+                this.snippets.has(row)
+                    ? h("p", { class: "film__snippet" }, this.snippets.get(row).map((part) => part.match
+                        ? h("mark", { class: "admin-mark" }, part.text)
+                        : part.text))
+                    : null,
                 this.signedIn && !upcoming
                     ? h("p", { class: "film__status" },
                         count > 0

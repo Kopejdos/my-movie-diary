@@ -375,6 +375,10 @@ Zapisuje do ní jen GitHub Action přes databázovou funkci `ping()`; drží se 
 - **`is_owner()`** (V4.4.6) – je přihlášený uživatel vlastník? (admin panel podle ní ukáže tlačítka role správce)
 - **`admin_log_action(action, target, details)`** (V4.4.6) – zápis do deníku správců z webu; jen správce (jinak `42501`).
 - **`admin_log_recent(limit)`** (V4.4.6) – posledních N záznamů deníku (max. 500) s nickem správce; jen správce.
+- **`search_descriptions(p_lang, p_query, p_limit)`** (V4.7) – filmy podle slov v popisu, nejlepší shoda první:
+  `tmdb_id` a popis, ve kterém se našla. Smí ji volat kdokoli. Film bez popisu v jazyce se hledá v angličtině.
+  Pomocné funkce `search_plain` (bez diakritiky), `search_stem` (slovo bez koncovky), `search_vector`, `search_query`;
+  indexy GIN `films_overview_search_idx` a `film_translations_overview_search_idx` nad výrazem (žádný sloupec navíc).
 - **`film_titles(lang)`** – názvy filmů v jazyce (překlad z TMDB); od V4.4.6 i **původní název** filmů natočených v tomhle
   jazyce, když TMDB překlad názvu nemá (*Jak svět přichází o básníky* v češtině).
 - **`public_profile(username)`** (V2.0) – veřejný profil jako JSON `{ username, member_since, watches: [{ tmdb_id, watched_on, created_at, film }] }`,

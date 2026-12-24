@@ -312,6 +312,8 @@ Na svém osobním účtu zůstane běžný uživatel a heslo k hlavnímu admin �
 37. **Automatické řazení a kolekce herců (V4.6):** migrace `20261225100000_collection_filing.sql`, potom znovu nasadit
     Edge Function **`admin`** (Verify JWT vypnuté). Po nasazení webu v admin panelu → *Collections* kliknout na
     **Link … collections to TMDB** a projít nejasné kolekce (*Which one is it?*) a návrhy. Import ani skripty nejsou potřeba.
+38. **Lepší hledání (V4.7):** migrace `20261226100000_description_search.sql`. Edge Functions, import ani skripty
+    nejsou potřeba; do spuštění migrace web jen nehledá v popisech.
 
 **Seed a admin panel (od V3.5.2.1):** seed je zdroj pravdy pro import, ale **úpravy z aplikace se neztratí** –
 databáze si je pamatuje (`universe_items.source`, `universes.source`, tabulka `seed_removals`) a `import.sh`
