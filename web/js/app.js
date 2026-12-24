@@ -11,7 +11,7 @@ import { h, mount, toast, loadingView } from "./dom.js";
 import { initPwa, canInstall, promptInstall, onInstallChange, onUpdateAvailable } from "./pwa.js";
 import { APP_VERSION, APP_UPDATED } from "./config.js";
 import { refreshAchievements, tierLabel } from "./achievements.js";
-import { warmOverview, invalidateProgress } from "./data.js";
+import { warmOverview, invalidateProgress, saveCatalog } from "./data.js";
 import { getPendingCount, refreshPendingCount, resetFriends } from "./social.js";
 import { fetchCommunityLists } from "./lists.js";
 import { tourFor, loadSeen } from "./guide.js";
@@ -461,7 +461,11 @@ document.querySelectorAll("[data-text-aria]").forEach((element) => {
 
 // Verze a měsíc poslední aktualizace v patičce
 const versionLabel = document.getElementById("app-version");
-if (versionLabel) versionLabel.textContent = `${APP_VERSION} · ${monthYear(APP_UPDATED)}`;
+if (versionLabel) {
+    versionLabel.textContent = APP_VERSION;
+    // Název měsíce až po vykreslení – formátování data na telefonu zdrželo start o desetinu vteřiny (V4.11)
+    whenIdle(() => { versionLabel.textContent = `${APP_VERSION} · ${monthYear(APP_UPDATED)}`; }, 1500);
+}
 
 // Start
 renderHeader();
@@ -473,6 +477,8 @@ await handleAuthRedirect();
 // Achievementy a level se spočítají až po prvním vykreslení, ve chvíli, kdy je
 // prohlížeč volný – nezdržují start ani první interakci (V2.1.1)
 if (getUser()) whenIdle(() => refreshProgress({ announce: false }), 2500);
+// Katalog do prohlížeče pro příští návštěvu (V4.11) – až po vykreslení, ať první návštěvu nezdržuje
+whenIdle(saveCatalog, 4000);
 // Jazyk e-mailů u účtu (V4.4.6.2) – po změně v Settings a u starších účtů bez jazyka
 if (getUser()) whenIdle(() => syncAccountLanguage(getUser()), 2500);
 if (getUser() && hasGeneratedUsername() && !isRecoverySession()) {

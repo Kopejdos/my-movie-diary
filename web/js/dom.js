@@ -77,12 +77,13 @@ export function yearOf(date) {
     return date ? date.slice(0, 4) : "";
 }
 
+let dateFormat;                 // vytváří se jednou – u dlouhých seznamů je to znát (V4.11)
+
 /** Datum "2026-11-05" → "5 Nov 2026". */
 export function formatDate(date) {
     if (!date) return "";
-    return new Date(`${date}T00:00:00`).toLocaleDateString(LOCALE, {
-        day: "numeric", month: "short", year: "numeric",
-    });
+    dateFormat ??= new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "short", year: "numeric" });
+    return dateFormat.format(new Date(`${date}T00:00:00`));
 }
 
 /**

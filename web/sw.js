@@ -2,16 +2,22 @@
 // My Movie Diary – service worker (PWA; rychlé načítání od V1.4.1)
 //
 // • Stránky (index.html, privacy.html, terms.html): síť první, při výpadku / pomalé
-//   síti (> 3 s) poslední uložená verze.
-// • Soubory webu (JS, CSS, ikony): od V3.1.5 také SÍŤ PRVNÍ (> 2,5 s nebo offline →
-//   uložená verze). Dřív šly hned z mezipaměti a nová verze webu se ukázala až po
-//   druhém obnovení stránky – po nasazení teď stačí jedno načtení.
-// • Soubory s verzí v názvu (vendor/, fonts/): jen z mezipaměti – nemění se.
+//   síti (> 3 s) uložená verze. V hlavičce mají číslo sestavení (<meta name="build">).
+// • Soubory webu (JS, CSS, ikony) od V4.11:
+//     – stránka má stejné sestavení jako tenhle service worker → hned z mezipaměti, bez dotazů na server,
+//     – stránka je novější (právě se vydala nová verze) → ze sítě, takže se nová verze ukáže už při
+//       prvním načtení; nový service worker si ji mezitím uloží.
+//   Dřív se každý soubor při každém otevření ověřoval na serveru (V3.1.5).
 // • Supabase (data, přihlášení) a obrázky TMDB: prohlížeč sám (bez SW).
+//
+// Číslo sestavení doplní nasazení (.github/workflows/deploy-pages.yml) sem i do stránek. Bez něj
+// („dev“ = spuštěno ze zdrojáků) jdou soubory vždy ze sítě, aby se úpravy hned ukázaly.
 // =====================================================================
 
-const VERSION = "mmd-v410";      // V4.10: obnova dat z TMDB; od V3.1.5 síť první i pro JS a CSS
-const CACHE = `${VERSION}-app`;
+const VERSION = "mmd-v411";      // V4.11: soubory webu z mezipaměti s kontrolou verze
+const BUILD = "dev";
+const DEV = BUILD === "dev";
+const CACHE = `${VERSION}-${BUILD}`;
 
 // Uloží se při instalaci, aby aplikace šla otevřít i offline
 const SHELL = [
@@ -33,6 +39,8 @@ const SHELL = [
     "js/texts.js",
     "js/i18n/en.js",            // ostatní jazyky (V4.2) si mezipaměť uloží při prvním použití
     "js/catalog-i18n.js",
+    "js/catalog-store.js",
+    "js/catalog-db.js",
     "js/dom.js",
     "js/theme.js",
     "js/colors.js",
@@ -67,6 +75,7 @@ const SHELL = [
     "js/jump-back.js",
     "js/filing.js",
     "js/admin-log.js",
+    "js/legal.js",
     "js/views/universes.js",
     "js/views/universe.js",
     "js/views/watchlist.js",
@@ -122,19 +131,54 @@ const SHELL = [
     "icons/favicon.png",
 ];
 
+const pageBuild = (html) => html.match(/<meta name="build" content="([^"]*)"/)?.[1] ?? null;
+/** Adresa souboru pro stažení – číslo sestavení obejde mezipaměti po cestě, ve kterých může být ještě stará verze. */
+const versioned = (url) => (DEV ? url : `${url}?v=${BUILD}`);
+
 self.addEventListener("install", (event) => {
-    event.waitUntil(
-        caches.open(CACHE)
-            .then((cache) => cache.addAll(SHELL.map((url) => new Request(url, { cache: "reload" }))))
-            .then(() => self.skipWaiting()),
-    );
+    event.waitUntil(install().then(() => self.skipWaiting()));
 });
+
+async function install() {
+    const extras = await usedFiles();
+    const cache = await caches.open(CACHE);
+    const save = async (url) => {
+        const response = await fetch(versioned(url), { cache: "reload" });
+        if (!response.ok) throw new Error(`${url}: ${response.status}`);
+        await cache.put(url, response);
+    };
+    try {
+        await Promise.all(SHELL.map(save));
+        const page = await (await cache.match("index.html")).text();
+        if (pageBuild(page) !== BUILD) throw new Error("Deployment not finished");      // zkusí se při další návštěvě
+    } catch (error) {
+        await caches.delete(CACHE);
+        throw error;
+    }
+    await Promise.all(extras.map((url) => save(url).catch(() => {})));
+}
+
+/** Soubory navíc, které uživatel používal v minulé verzi (jazyk, písma vzhledu) – uloží se i v nové. */
+async function usedFiles() {
+    const base = new URL("./", self.location).href;
+    const used = new Set();
+    for (const name of await caches.keys()) {
+        for (const { url } of await (await caches.open(name)).keys()) {
+            if (url.startsWith(base) && !url.includes("?")) used.add(url.slice(base.length));
+        }
+    }
+    for (const url of ["", NEWER, ...SHELL]) used.delete(url);
+    return [...used];
+}
 
 self.addEventListener("activate", (event) => {
     event.waitUntil(
         caches.keys()
-            .then((keys) => Promise.all(keys.filter((key) => !key.startsWith(VERSION)).map((key) => caches.delete(key))))
-            .then(() => self.clients.claim()),
+            .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+            .then(() => self.clients.claim())
+            // stránka otevřená ve starší verzi nabídne obnovení (js/pwa.js)
+            .then(() => self.clients.matchAll({ type: "window" }))
+            .then((pages) => { for (const page of pages) page.postMessage({ type: "update-available", build: BUILD }); }),
     );
 });
 
@@ -145,46 +189,89 @@ self.addEventListener("fetch", (event) => {
     if (url.origin !== self.location.origin) return;          // Supabase, TMDB… řeší prohlížeč
 
     if (request.mode === "navigate") {
-        event.respondWith(networkFirst(request, 3000, true));
+        event.respondWith(openPage(request));
     } else if (url.pathname.includes("/vendor/") || url.pathname.includes("/fonts/")) {
-        event.respondWith(cacheFirst(request));
+        event.respondWith(cacheFirst(request));               // verze v názvu – nemění se
     } else {
-        event.respondWith(networkFirst(request, 2500, false));
+        event.respondWith(openFile(request));
     }
 });
 
-/**
- * Síť první s časovým limitem; jinak uložená verze (offline / pomalá síť).
- * isPage = při úplném výpadku vrátit aspoň index.html (aplikace si poradí sama).
- */
-async function networkFirst(request, timeoutMs, isPage) {
+/** Stránka: síť první (limit 3 s), jinak uložená. Podle čísla sestavení se pozná nová verze webu. */
+async function openPage(request) {
     const cache = await caches.open(CACHE);
-    const cached = () => cache.match(request, { ignoreSearch: true })
-        .then((r) => r ?? (isPage ? cache.match("index.html") : undefined));
+    const saved = () => cache.match(request, { ignoreSearch: true }).then((r) => r ?? cache.match("index.html"));
+    const network = fetch(request, { cache: "no-cache" }).then(async (response) => {
+        const build = response.ok ? pageBuild(await response.clone().text()) : null;
+        return { response, newer: build !== null && build !== BUILD };
+    });
+    let result;
+    try {
+        result = await withLimit(network, 3000);
+        if (!result) {
+            const page = await saved();
+            result = page ? { response: page, newer: false } : await network;
+        }
+    } catch {
+        const page = await saved();
+        if (!page) throw new Error("Offline and not cached");
+        result = { response: page, newer: false };
+    }
+    await setNewer(result.newer);
+    if (result.newer) self.registration.update().catch(() => {});
+    return result.response;
+}
 
+/** Soubor webu: z mezipaměti; u novější stránky (a při vývoji) ze sítě. */
+async function openFile(request) {
+    const newer = await isNewer();
+    if (!newer && !DEV) return cacheFirst(request);
+
+    const cache = await caches.open(CACHE);
     const network = fetch(request, { cache: "no-cache" }).then((response) => {
-        if (response.ok) cache.put(request, response.clone());
+        // soubory novější verze do staré mezipaměti nepatří – offline by se smíchaly dvě verze
+        if (response.ok && !newer) cache.put(request, response.clone());
         return response;
     });
-    const timeout = new Promise((resolve) => setTimeout(resolve, timeoutMs, null));
-
     try {
-        const response = await Promise.race([network, timeout]);
-        if (response) return response;
-        return (await cached()) ?? (await network);
+        return (!newer && await withLimit(network, 2500)) || (!newer && await cache.match(request, { ignoreSearch: true })) || await network;
     } catch {
-        const fallback = await cached();
-        if (fallback) return fallback;
+        const saved = await cache.match(request, { ignoreSearch: true });
+        if (saved) return saved;
         throw new Error("Offline and not cached");
     }
 }
 
-/** Soubory, které se nikdy nemění (verze v názvu). */
+/** Soubor z mezipaměti; co v ní není (jiný jazyk, písmo), se stáhne a uloží. */
 async function cacheFirst(request) {
     const cache = await caches.open(CACHE);
-    const cached = await cache.match(request);
-    if (cached) return cached;
-    const response = await fetch(request);
+    const saved = await cache.match(request);
+    if (saved) return saved;
+    const response = await fetch(versioned(request.url), { cache: "no-cache" });
     if (response.ok) cache.put(request, response.clone());
     return response;
+}
+
+/** Výsledek, nebo null po uplynutí limitu. */
+function withLimit(promise, ms) {
+    return Promise.race([promise, new Promise((resolve) => { setTimeout(resolve, ms, null); })]);
+}
+
+// Je otevřená stránka novější než tenhle service worker? Prohlížeč ho může mezitím uspat,
+// proto je odpověď i v mezipaměti.
+const NEWER = "newer-build";
+let newerPage;
+
+async function isNewer() {
+    if (DEV) return false;
+    newerPage ??= Boolean(await (await caches.open(CACHE)).match(NEWER));
+    return newerPage;
+}
+
+async function setNewer(value) {
+    if (DEV || value === await isNewer()) return;
+    newerPage = value;
+    const cache = await caches.open(CACHE);
+    if (value) await cache.put(NEWER, new Response("1"));
+    else await cache.delete(NEWER);
 }

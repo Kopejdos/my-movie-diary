@@ -394,7 +394,7 @@ Nejdřív se uklidí a rozšíří to, co už na webu je (V3.0), a teprve podle 
 | 51 | V4.8 | Favorites a Naskoč zpět ✅ | ❤ **oblíbené filmy i kolekce** (vidět na veřejném profilu a u přátel); řada **Naskoč zpět** – filmy, které jsi dlouho neviděl, podle bodování (oblíbený film, oblíbená kolekce, kdy naposledy, kolikrát) |
 | 52 | V4.9 | Vzhledy ✅ | nové vzhledy **Simple**, **Theater** a **Party** (pořadí Simple, Modern, Paper, Theater, Party), každý ve světlé i tmavé verzi; jen barvy, písmo a ozdoby – rozložení a funkce beze změny; výchozí **Modern tmavý** |
 | 53 | V4.10 | Obnova dat z TMDB ✅ | automatická obnova uložených údajů o filmech – TMDB dovoluje mít je uložené **nejvýš 6 měsíců**; hotové nejpozději do konce dubna 2027 |
-| 54 | V4.11 | Optimalizace před seriály | úklid a výkon s velkým katalogem (načítání, hledání, import), **katalog v mezipaměti prohlížeče** pro opakované návštěvy – připravit půdu pro kapitolu V5 (dřív V4.6) |
+| 54 | V4.11 | Optimalizace před seriály ✅ | katalog uložený v prohlížeči (stahují se jen změny), soubory webu z mezipaměti s kontrolou verze, rychlejší start a dlouhé kolekce |
 | 55 | V4.12 | Wrapped | rok v kostce – **poprvé za rok 2027** (vydat nejpozději v prosinci 2027): první celý rok dat bude 2027; filmy „Seen before“ se nepočítají (dřív V4.5) |
 | 56 | V5.0 | Nové jméno a doména | univerzální název pro filmy, seriály i knihy, **jedna vlastní doména**, přejmenování všude (repozitář, web, PWA, Google přihlášení, e-maily, Supabase, Turnstile, složky) |
 
@@ -635,6 +635,8 @@ před seriály.
 - Podmínky TMDB (oddíl 1.C) zakazují mít údaje uložené déle než 6 měsíců bez obnovení. Obsazení (`film_details`) se
   obnovuje, ale názvy, popisy, plakáty a překlady (`films`, `film_translations`) dnes jen při importu.
 - Nejstarší údaje jsou z listopadu 2026, automatická obnova proto musí běžet nejpozději do konce dubna 2027.
+
+**V4.11 – Optimalizace před seriály** ✅ (hotovo, podrobnosti ve *Fázi 54*)
 
 **V5.0 – Nové jméno a doména**
 - Univerzální název (filmy, seriály, knihy) s **jednou doménou**, sekce jako podstránky – ne tři domény
@@ -1556,7 +1558,7 @@ filmy volitelně:
 a ikony **ze sítě jako první** (limit 2,5 s, offline / pomalá síť → uložená verze). Dřív je vracel hned z mezipaměti
 a nová verze (třeba číslo verze v patičce) se ukázala až po druhém obnovení. Neměnné soubory s verzí v názvu
 (vendor/, fonts/) zůstávají jen z mezipaměti; offline režim funguje stejně. Hláška „update-available“
-s tlačítkem Reload se už nepoužívá. Jednorázově: po nasazení téhle opravy je potřeba obnovit ještě naposledy dvakrát.
+s tlačítkem Reload se už nepoužívá. (Změněno ve V4.11 – viz *Fáze 54*.) Jednorázově: po nasazení téhle opravy je potřeba obnovit ještě naposledy dvakrát.
 
 ### Fáze 33 – hodnocení ✅ (6. 11. 2026) – **V3.2**
 - **0,5–5 ★ po půlkách** (tabulka `ratings`, score 1–10). Migrace `20261106150000_ratings.sql` – RLS ověřené na
@@ -2962,6 +2964,33 @@ testovacích seznamů byla vymyšlená.
 - **20 filmů na jedno volání** kvůli limitu procesoru Edge Function; to je až 480 filmů denně, běžně stačí kolem 110.
 - **Film, který z TMDB zmizel, se nemaže** – lidé ho můžou mít v deníku. Rozhodne správce.
 - **Pojistka:** když jsou údaje starší než 45 dní, obnoví jednu dávku i otevřený admin panel.
+
+### Fáze 54 – Optimalizace před seriály ✅ (24. 12. 2026) – **V4.11**
+- **Katalog v prohlížeči** (`web/js/catalog-store.js`, IndexedDB v `web/js/catalog-db.js`): kolekce, filmy, kategorie
+  a názvy v jazyce aplikace. Ukáže se hned, na pozadí se stáhnou jen změny a projeví se na další obrazovce.
+- **Funkce `catalog_sync`** (migrace `20261229100000_catalog_sync.sql`) porovná otisky 99 dílů katalogu a vrátí jen ty,
+  které se liší. Do spuštění migrace web používá původní dotazy.
+- **Soubory webu z mezipaměti** (`web/sw.js`): při otevření se ověří jen stránka. Nasazení do ní i do service workeru
+  vloží číslo sestavení; když se liší, soubory jdou ze sítě a nová verze se ukáže hned při prvním načtení.
+- **Rychlejší start a vykreslení:** řádky filmů mimo obrazovku se dopočítají až při posouvání (`content-visibility`),
+  formátování dat se připraví až při použití, úložiště se čte ještě před startem aplikace.
+- **Oprava:** service worker se registroval až po načtení všech obrázků; s pomalými plakáty to trvalo i přes 15 s.
+  Teď čeká nejvýš 5 s.
+- **Naměřeno** (místní server, přihlášený uživatel, česky, procesor 4× zpomalený, medián): přehled 2,8 → 2,2 s, kolekce
+  Marvel 2,3 → 2,0 s, data při otevření 481 → 3 kB, požadavky na soubory webu 49 → 2. Odhad 1,5 s z návrhu nevyšel:
+  zbytek je spouštění a kreslení stránky, ne stahování.
+- Ověřeno: `node --test`; migrace v místní databázi (4 252 filmů, 8 druhů změn); v prohlížeči shoda všech dat s původními
+  dotazy (cs, en), přechod V4.10 → V4.11 → další verze, soubory webu bez sítě, web bez migrace, 5 vzhledů na 320 a 1280 px.
+
+#### Rozhodnutí ve fázi 54
+- **Otisky místo časů změn.** Obnova z TMDB mění `updated_at` každou hodinu, i když se údaje nezměnily; otisk pozná jen
+  skutečnou změnu, a navíc i smazání a ruční úpravu v SQL Editoru. Nejsou potřeba triggery ani nové sloupce.
+- **Změna rozhodnutí z V3.1.5** (soubory ze sítě jako první): tehdy mezipaměť ukazovala po vydání starou verzi. Kontrola
+  čísla sestavení tomu brání a ušetří desítky dotazů při každém otevření.
+- **Jen veřejný katalog.** Zhlédnutí, hodnocení a seznamy se v prohlížeči neukládají.
+- **Po úpravě v admin panelu** se uložený katalog nepoužije, dokud se nestáhnou změny; editor kolekce čte vždy databázi.
+- **Hláška o nové verzi se vrátila** jen pro stránku, která zůstala otevřená ve starší verzi.
+- **Import se nezrychloval** – uživatele nezdržuje.
 
 ## Drobnosti k dořešení
 - Prohlížeč může do pole *Nový e-mail* v Settings sám doplnit přezdívku, kterou se uživatel přihlašuje; pole má zůstat

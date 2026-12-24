@@ -6,7 +6,7 @@ Instead of a simple checkbox, every viewing is logged, so you can see how many t
 
 🌐 **Live:** https://kopejdos.github.io/my-movie-diary/
 
-> **V4.10** – see [CHANGELOG.md](CHANGELOG.md) for what's new and [docs/decisions.md](docs/decisions.md) for the roadmap.
+> **V4.11** – see [CHANGELOG.md](CHANGELOG.md) for what's new and [docs/decisions.md](docs/decisions.md) for the roadmap.
 
 ## Features
 
@@ -48,10 +48,9 @@ Instead of a simple checkbox, every viewing is logged, so you can see how many t
 - A short tour for newcomers and a Help page – what every button does and the rules
 - Account emails in your language, and you can change your email or password in Settings (also if you signed up with Google)
 - Phone-friendly: a compact layout with a bottom bar
-- Installable on a phone or computer (PWA), opens even offline
+- Installable on a phone or computer (PWA), opens even offline; the catalog is kept in the browser, so repeat visits only download what changed
 
 **Coming next** – see the roadmap in [docs/decisions.md](docs/decisions.md)
-- V4.11 – speed-ups for the bigger catalog (over 4,000 movies now)
 - V4.12 – a yearly Wrapped (first one in December 2027)
 - V5 – a new name and our own domain, then TV shows; books later
 

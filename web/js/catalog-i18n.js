@@ -1,7 +1,7 @@
 // Přeložená data katalogu (V4.2.2) – názvy filmů, kolekcí, kategorií, poznámky cest a obecné
 // popisky (Phase 1, Remake…). V angličtině se nic nenačítá a funkce vrací data beze změny.
 //
-//   • názvy filmů: z databáze (film_titles – plní je import z TMDB), jeden dotaz při startu,
+//   • názvy filmů: z katalogu uloženého v prohlížeči (V4.11), při první návštěvě z databáze (film_titles),
 //   • kolekce, kategorie, poznámky a popisky: soubor js/i18n/catalog.<jazyk>.json (verzuje se s webem):
 //       categories  { slug: název }             collections { slug: { name?, description? } }
 //       notes       { anglická poznámka: překlad }   terms { anglický popisek: překlad }
@@ -16,6 +16,7 @@
 
 import { supabase } from "./supabase.js";
 import { LANG } from "./texts.js";
+import { catalog, collectionTexts, filmTitles, onCatalogUpdate } from "./catalog-store.js";
 
 /** Překládá se? (ne v angličtině) */
 export const TRANSLATED = LANG !== "en";
@@ -31,16 +32,26 @@ async function load() {
     const rpc = (name) => supabase.rpc(name, { p_lang: LANG })
         .then(({ data, error }) => (error ? null : data))
         .catch(() => null);
+    const fileRequest = fetch(new URL(`./i18n/catalog.${LANG}.json`, import.meta.url))
+        .then((response) => (response.ok ? response.json() : null))
+        .catch(() => null);
+    const stored = await catalog.stored();
     const [titleMap, file, fixes] = await Promise.all([
-        rpc("film_titles"),
-        fetch(new URL(`./i18n/catalog.${LANG}.json`, import.meta.url))
-            .then((response) => (response.ok ? response.json() : null))
-            .catch(() => null),
-        rpc("collection_texts"),                // V4.3.4 – bez migrace chyba → jen soubor
+        stored ? null : rpc("film_titles"),
+        fileRequest,
+        stored ? collectionTexts(stored) : rpc("collection_texts"),      // V4.3.4 – bez migrace chyba → jen soubor
     ]);
-    titles = new Map(Object.entries(titleMap ?? {}).map(([id, title]) => [Number(id), title]));
+    titles = stored ? filmTitles(stored) : new Map(Object.entries(titleMap ?? {}).map(([id, title]) => [Number(id), title]));
     texts = { ...EMPTY, ...(file ?? {}) };
-    texts.collections = mergeCollections(texts.collections, fixes);
+    const fromFile = texts.collections;
+    texts.collections = mergeCollections(fromFile, fixes);
+    // Změny stažené na pozadí (V4.11): nové názvy filmů a opravy kolekcí
+    onCatalogUpdate(async () => {
+        const parts = await catalog.stored();
+        if (!parts) return;
+        titles = filmTitles(parts);
+        texts.collections = mergeCollections(fromFile, collectionTexts(parts));
+    });
 }
 
 /**

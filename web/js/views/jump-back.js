@@ -9,7 +9,8 @@ import { TEXTS, LOCALE, format } from "../texts.js";
 import { h, mount, poster, pill, yearOf, toast } from "../dom.js";
 import { heartIcon } from "./film-controls.js";
 
-const relativeTime = new Intl.RelativeTimeFormat(LOCALE);
+let relativeTime;       // vytvoří se až při použití – na telefonu to trvá i desetiny vteřiny (V4.11)
+const yearsAgo = (years) => (relativeTime ??= new Intl.RelativeTimeFormat(LOCALE)).format(-years, "year");
 
 /**
  * data = { universes, items, otherFilms, counts, favorites, hidden, userId };
@@ -44,7 +45,7 @@ export function jumpBackRow(data, onWatched) {
                 h("h3", { class: "today-card__title" }, h("a", { href }, film.title)),
                 h("p", { class: "today-card__reason" },
                     favorite ? [heartIcon(), " "] : null,
-                    years === null ? TEXTS.seenBeforeStatus : format("jumpBackLast", relativeTime.format(-years, "year"))),
+                    years === null ? TEXTS.seenBeforeStatus : format("jumpBackLast", yearsAgo(years))),
                 h("div", { class: "pills" },
                     pill(yearOf(film.release_date)),
                     film.runtime ? pill(format("minutes", film.runtime)) : null),

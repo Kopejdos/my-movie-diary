@@ -7,6 +7,7 @@ import { cached, invalidate } from "./cache.js";
 import { backdropUrl } from "./dom.js";
 import { LANG } from "./texts.js";
 import { check, fetchAllRows } from "./db.js";
+import { catalog, universeRows, categoryRows, catalogItems, otherFilms as filmsWithoutCollection, universeDetail } from "./catalog-store.js";
 import { TRANSLATED, catalogReady, localizeUniverse, localizeCategory, localizeItem, localizeRows, localizeFilm } from "./catalog-i18n.js";
 
 /** Počká na překlady katalogu (V4.2.2) a přeloží jimi načtená data; v angličtině nic nedělá. */
@@ -14,6 +15,12 @@ async function translated(promise, apply) {
     const [data] = await Promise.all([promise, catalogReady]);
     if (TRANSLATED && data) apply(data);
     return data;
+}
+
+/** Data z katalogu v prohlížeči (V4.11), a když ještě není, z databáze. */
+async function fromCatalog(parts, pick, query) {
+    const stored = await parts;
+    return (stored && pick(stored)) ?? query();
 }
 
 /**
@@ -49,12 +56,12 @@ export async function fetchUniverses() {
  * (V3.6.4 – dřív si achievementy stahovaly kolekce ještě jednou).
  */
 export function fetchUniverseRows() {
-    return cached("universes", () => translated(supabase
+    return cached("universes", () => translated(fromCatalog(catalog.stored(), universeRows, () => supabase
         .from("universes")
         .select("id, slug, name, description, color, kind, sort_order, cover_tmdb_id, cover:films(title, poster_path, backdrop_path), universe_categories(category_id)")
         .order("sort_order")
         .order("id")
-        .then(check), (rows) => rows.forEach(localizeUniverse)));
+        .then(check)), (rows) => rows.forEach(localizeUniverse)));
 }
 
 /**
@@ -63,10 +70,10 @@ export function fetchUniverseRows() {
  * Stránky po 1 000 řádcích se stahují po třech najednou (katalog má přes 1 000 položek).
  */
 export function fetchCatalogItems() {
-    return cached("search-items", () => translated(fetchAllRows(() => supabase
+    return cached("search-items", () => translated(fromCatalog(catalog.full(), catalogItems, () => fetchAllRows(() => supabase
         .from("universe_items")
         .select("id, universe_id, release_order, is_optional, franchise, is_upcoming, film:films(tmdb_id, title, original_title, release_date, runtime, poster_path)")
-        .order("id"), { parallel: 3 }), (rows) => rows.forEach((item) => localizeItem(item))));
+        .order("id"), { parallel: 3 })), (rows) => rows.forEach((item) => localizeItem(item))));
 }
 
 /**
@@ -79,8 +86,8 @@ export function fetchCategories({ original = false } = {}) {
         .select("id, slug, name, color, sort_order")
         .order("sort_order")
         .then(check);
-    if (original && TRANSLATED) return cached("categories-original", load);
-    return cached("categories", () => translated(load(), (rows) => rows.forEach(localizeCategory)));
+    if (original) return cached("categories-original", load);
+    return cached("categories", () => translated(fromCatalog(catalog.stored(), categoryRows, load), (rows) => rows.forEach(localizeCategory)));
 }
 
 /**
@@ -92,10 +99,10 @@ export async function fetchSearchData() {
         fetchUniverses(),
         fetchCatalogItems(),
         // Filmy mimo kolekce – schválené požadavky (V3.5.1); chyba (stará databáze) nevadí
-        cached("other-films", () => translated(fetchAllRows(() => supabase
+        cached("other-films", () => translated(fromCatalog(catalog.full(), filmsWithoutCollection, () => fetchAllRows(() => supabase
             .from("other_films")
             .select("tmdb_id, title, original_title, release_date, runtime, poster_path")
-            .order("tmdb_id")), (rows) => rows.forEach((film) => localizeFilm(film)))).catch(() => []),
+            .order("tmdb_id"))), (rows) => rows.forEach((film) => localizeFilm(film)))).catch(() => []),
     ]);
     return { universes, items, otherFilms };
 }
@@ -124,9 +131,11 @@ export const KIND_ORDER = ["series", "studio", "director", "actor", "genre", "pa
  * original = bez překladu (admin panel – V4.2.2; editor by jinak uložil přeložené texty).
  */
 export function fetchUniverse(slug, { original = false } = {}) {
-    const key = original && TRANSLATED ? `universe-original:${slug}` : `universe:${slug}`;
+    const key = original ? `universe-original:${slug}` : `universe:${slug}`;
     return cached(key, async () => {
-        const universe = await translated(supabase
+        // Admin panel (original) bere kolekci vždy z databáze
+        const stored = original ? null : catalog.stored();
+        const universe = await translated(fromCatalog(stored, (parts) => universeDetail(parts, slug), () => supabase
             .from("universes")
             .select(`
                 id, slug, name, description, color, kind, cover_tmdb_id,
@@ -140,7 +149,7 @@ export function fetchUniverse(slug, { original = false } = {}) {
             .eq("slug", slug)
             .order("release_order", { referencedTable: "universe_items" })
             .maybeSingle()
-            .then(check), (row) => {
+            .then(check)), (row) => {
             if (original) return;
             localizeUniverse(row);
             row.categories?.forEach(localizeCategory);
@@ -342,6 +351,11 @@ export function warmOverview() {
         putWarm("counts", loadMyFilmCounts());
         putWarm("watchlist", loadWatchlistIds());
     }).catch(() => {});
+}
+
+/** Stáhne katalog do prohlížeče, aby byla další návštěva rychlá (V4.11). Ne, když uživatel šetří data. */
+export function saveCatalog() {
+    if (!navigator.connection?.saveData) catalog.full().catch(() => {});
 }
 
 /** +1: zapíše nové zhlédnutí (výchozí datum je dnešek podle hodin uživatele). */

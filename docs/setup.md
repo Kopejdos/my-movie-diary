@@ -324,6 +324,8 @@ Na svém osobním účtu zůstane běžný uživatel a heslo k hlavnímu admin �
     `select created, status_code, content from net._http_response order by created desc limit 5;` – má tam být
     `200` a `{"refreshed":20,…}`. Běhy plánovače: `select status, start_time, return_message from cron.job_run_details
     order by start_time desc limit 5;`. Vypnutí: `select cron.unschedule('tmdb-refresh');`.
+43. **Rychlejší načítání (V4.11):** migrace `20261229100000_catalog_sync.sql`. Edge Functions, import ani skripty nejsou
+    potřeba; do spuštění migrace web načítá katalog po staru. Číslo sestavení doplňuje do webu samo nasazení (GitHub Actions).
 
 **Seed a admin panel (od V3.5.2.1):** seed je zdroj pravdy pro import, ale **úpravy z aplikace se neztratí** –
 databáze si je pamatuje (`universe_items.source`, `universes.source`, tabulka `seed_removals`) a `import.sh`

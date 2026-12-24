@@ -1336,6 +1336,9 @@ button {
         radial-gradient(120% 90% at 0% 0%, var(--gloss), transparent 55%),
         var(--panel);
     transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    /* Řádky mimo obrazovku se dopočítají až při posouvání (V4.11) – velké kolekce mají přes 100 filmů */
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 104px;
 }
 
 .film--watched {

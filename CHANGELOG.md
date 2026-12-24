@@ -3,6 +3,11 @@
 All notable changes to My Movie Diary. Versions follow **V<major>.<minor>.<patch>** –
 see [docs/decisions.md](docs/decisions.md#verzování) for the rules.
 
+## V4.11 – December 2026
+- Faster start: the app keeps the movie catalog in your browser, shows it right away and downloads only what has changed
+- Long collections open faster on phones
+- A new version of the app still shows up on the first load; if you have the app open for a long time, it offers to reload
+
 ## V4.10 – December 2026
 - Movie details stay fresh by themselves: titles, stories, posters, trailers, cast and translations are updated from TMDB every 40 days, and upcoming movies every week – so a postponed premiere fixes itself
 - For agents: the admin panel shows how old the movie data is and which movies are gone from TMDB; the panel also fits narrow phones again

@@ -51,15 +51,23 @@ export function onUpdateAvailable(listener) {
 export function initPwa() {
     if ("serviceWorker" in navigator) {
         navigator.serviceWorker.addEventListener("message", (event) => {
-            if (event.data?.type === "update-available") {
+            // Zpráva přijde i stránce, která se už načetla v nové verzi – té není co nabízet (V4.11)
+            const build = document.querySelector('meta[name="build"]')?.content;
+            if (event.data?.type === "update-available" && event.data.build !== build) {
                 for (const listener of updateListeners) listener();
             }
         });
-        window.addEventListener("load", () => {
+        // Až po načtení stránky, ať ji ukládání souborů nezdržuje; na pomalé plakáty ale nečeká déle než 5 s (V4.11)
+        let registered = false;
+        const register = () => {
+            if (registered) return;
+            registered = true;
             navigator.serviceWorker.register("sw.js").catch((error) => {
                 console.warn("Service worker registration failed", error);
             });
-        });
+        };
+        window.addEventListener("load", register);
+        setTimeout(register, 5000);
     }
 
     window.addEventListener("beforeinstallprompt", (event) => {

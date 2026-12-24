@@ -23,7 +23,7 @@ filmy, úrovně a achievementy, pět jazyků a admin panel pro tým agentů.
   `tmdb`, `admin`, `requests`, `account`, `login`), data o filmech z TMDB přes Edge Function.
 - **Velikost:** 428 kolekcí, ~4 160 různých filmů v kolekcích + filmy mimo kolekce z požadavků.
 
-## Aktuální verze: V4.10 (hotová, čeká na vydání podle `docs/setup.md`, krok 42)
+## Aktuální verze: V4.11 (hotová, čeká na vydání podle `docs/setup.md`, krok 43)
 
 Poslední hotové věci:
 - **V4.4.6** – okno s detailem filmu (klik na plakát / název: popis, kolekce, trailer na YouTube, TMDB),
@@ -49,20 +49,23 @@ Poslední hotové věci:
 - **V4.9.1** – šest dalších barev a vlastní barva (paleta v `web/js/views/appearance.js`, výpočty `web/js/colors.js`).
 - **V4.10** – uložené údaje se samy obnovují z TMDB po 40 dnech (chystané po 7): `pg_cron` v databázi každou hodinu volá
   akci `refresh` funkce `tmdb`; stav ukazuje admin panel (`web/js/views/admin-refresh.js`). Vyžadují to podmínky TMDB.
+- **V4.11** – katalog uložený v prohlížeči (`web/js/catalog-store.js`, funkce `catalog_sync` stáhne jen změny), soubory webu
+  z mezipaměti s kontrolou čísla sestavení (`web/sw.js`, vkládá ho nasazení; ze zdrojáků je „dev“ = vždy ze sítě).
 
 Tým: vlastník (balíčky, import, migrace, nasazení) + agent, který přidává kolekce režisérů a filmy přes
 admin panel. Změny z admin panelu se při dalším importu propíšou do seedu (`scripts/sync-seed.sh`).
 
-## Další krok: V4.11 – Optimalizace před seriály
+## Další krok: V4.12 – Wrapped
+
+Poprvé za rok 2027, takže nespěchá (vydat nejpozději v prosinci 2027). S vlastníkem domluvit, jestli nejdřív nepřijde V5.0.
 
 Podrobný plán je v `docs/decisions.md`, oddíl **„V4.4.6.2–V5.0 – stránka filmu, samostatné filmy, hledání,
 oblíbené, vzhledy, nové jméno“**. Před programováním navrhnout postup a počkat na schválení vlastníka.
 
-## Plán od V4.11
+## Plán od V4.12
 
 | Verze | Obsah |
 |---|---|
-| V4.11 | Optimalizace před seriály – výkon s velkým katalogem, katalog v mezipaměti prohlížeče |
 | V4.12 | Wrapped – poprvé za rok 2027, vydat nejpozději v prosinci 2027 |
 | V5.0 | Nové univerzální jméno a jedna vlastní doména, přejmenování všude |
 | V5.x | Seriály |
@@ -86,13 +89,13 @@ filmy, kolekce podle herců, časem seriály a knihy.
 
 - `npx tsc` na `supabase/functions/tmdb/index.ts` hlásí jednu starou chybu typu v akci `seed-sync`
   (`unknown[]` → `string[]`) – je tam od dřívějších verzí, funkčnost neovlivňuje.
-- `web/js/legal.js` není v seznamu souborů service workeru (offline se nenačte stránka s podmínkami).
+- Nový soubor ve `web/js` nebo `web/css` patří i do seznamu `SHELL` ve `web/sw.js` (hlídá to test).
 - Edge Functions se nasazují ručně v Supabase (Deploy a new function → Via Editor), **Verify JWT vypnuté**
   u všech; migrace se spouštějí ručně v SQL Editoru.
 
 ## Jak začít v Claude Code
 
 1. Přečti `CLAUDE.md`, tenhle soubor a v `docs/decisions.md` oddíly *Plán fází* a *V4.4.6.2–V5.0*.
-2. Spusť `node --test` – výchozí stav musí projít (V4.10: 233 testů, 0 chyb).
-3. U V4.11 shrň, jak ji chápeš, navrhni datový model a pořadí kroků
+2. Spusť `node --test` – výchozí stav musí projít (V4.11: 253 testů, 0 chyb).
+3. U V4.12 shrň, jak ji chápeš, navrhni datový model a pořadí kroků
    a počkej na schválení vlastníka.

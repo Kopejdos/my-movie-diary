@@ -42,6 +42,17 @@ jobs:
       - name: Run tests
         run: node --test
 
+      # Číslo sestavení (V4.11) do service workeru i do stránek – musí být všude stejné. Service worker podle
+      # něj pozná novou verzi; dokud se nezmění, bere soubory webu z mezipaměti bez dotazů na server.
+      - name: Stamp the build number
+        run: |
+          BUILD="${GITHUB_SHA::12}"
+          sed -i "s/^const BUILD = \"dev\";/const BUILD = \"$BUILD\";/" web/sw.js
+          sed -i "s/<meta name=\"build\" content=\"dev\">/<meta name=\"build\" content=\"$BUILD\">/" web/*.html
+          for file in web/sw.js web/index.html web/privacy.html web/terms.html; do
+            grep -q "$BUILD" "$file" || { echo "Build number is missing in $file"; exit 1; }
+          done
+
       # Zmenšení JavaScriptu a CSS (bez komentářů, mezer a s kratšími názvy proměnných).
       # Každý soubor zvlášť (bez spojování) – názvy a cesty souborů zůstanou stejné,
       # takže service worker, dynamické importy i modulepreload fungují beze změny.

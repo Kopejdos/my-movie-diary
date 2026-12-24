@@ -60,6 +60,11 @@ a `film_details`; `tmdb_refresh_copies(p_ids)` přepíše názvy a plakáty i ve
 (filmy mimo katalog se tam obnovují zvlášť, stáří říká `refreshed_at`). Všechny tři funkce smí volat jen Edge Functions
 a databáze.
 
+**Katalog v prohlížeči (V4.11):** `catalog_sync(p_lang, p_have)` dostane otisky dílů, které prohlížeč má, a vrátí
+`{ changed: { díl: { hash, data } }, gone: [díl] }`. Díly: `collections`, `categories`, `texts`, `i0`–`i31` (položky podle
+`universe_id`), `f0`–`f63` (filmy podle `tmdb_id`). Pořadí sloupců a počty dílů musí sedět s `web/js/catalog-store.js`;
+při změně tvaru zvýšit `VERSION` v `web/js/catalog-db.js`. Smí ji volat kdokoli, vrací jen veřejná data.
+
 Zapisuje do ní jen Edge Function `tmdb` (service role), web ji jen čte.
 
 ### `collection_sources` a `collection_suggestions` – automatické řazení (V4.6)
