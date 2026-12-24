@@ -8,6 +8,7 @@
 //   • cizí seznam jde nahlásit (V3.5.4); skrytý seznam (správce) vidí jen autor – s upozorněním.
 
 import { fetchMyFilmCounts, fetchWatchlistIds, fetchCategories } from "../data.js";
+import { fetchFavorites } from "../favorites.js";
 import { isSignedIn } from "../auth.js";
 import { fetchMyRatings, fetchRatingStats } from "../ratings.js";
 import {
@@ -27,14 +28,15 @@ export async function listView(container, context) {
     const signedIn = isSignedIn();
     const id = Number(params.id);
 
-    let list, counts, watchlist, ratings, categories;
+    let list, counts, watchlist, ratings, categories, favorites;
     try {
-        [list, counts, watchlist, ratings, categories] = await Promise.all([
+        [list, counts, watchlist, ratings, categories, favorites] = await Promise.all([
             Number.isInteger(id) && id > 0 ? fetchList(id) : null,
             fetchMyFilmCounts(signedIn),
             fetchWatchlistIds(signedIn),
             fetchMyRatings(signedIn).catch(() => new Map()),
             fetchCategories(),
+            fetchFavorites(signedIn),
         ]);
     } catch (error) {
         if (!isCurrent()) return;
@@ -52,7 +54,7 @@ export async function listView(container, context) {
     }
 
     document.title = `${list.title} · ${TEXTS.appName}`;
-    const page = new ListPage(container, list, categories, counts, watchlist, signedIn, ratings, () => listView(container, context));
+    const page = new ListPage(container, list, categories, counts, watchlist, signedIn, ratings, favorites, () => listView(container, context));
     page.render();
 
     // Zobrazení cizího seznamu se započítá; průměry hodnocení se doplní, až dorazí
@@ -74,12 +76,12 @@ function asItem(entry) {
 }
 
 class ListPage extends UniversePage {
-    constructor(container, list, allCategories, counts, watchlist, signedIn, ratings, reload) {
+    constructor(container, list, allCategories, counts, watchlist, signedIn, ratings, favorites, reload) {
         const categories = allCategories.filter((c) => list.categories.includes(c.id));
         super(container, {
             id: list.id, name: list.title, description: list.description, color: null, kind: "list",
             categories, cover: null, items: list.items.map(asItem), upcoming: list.upcoming.map(asItem),
-        }, counts, watchlist, signedIn, new URLSearchParams(), ratings);
+        }, counts, watchlist, signedIn, new URLSearchParams(), ratings, favorites);
         this.listInfo = list;
         this.allCategories = allCategories;
         this.reload = reload;

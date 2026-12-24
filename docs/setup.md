@@ -314,6 +314,8 @@ Na svém osobním účtu zůstane běžný uživatel a heslo k hlavnímu admin �
     **Link … collections to TMDB** a projít nejasné kolekce (*Which one is it?*) a návrhy. Import ani skripty nejsou potřeba.
 38. **Lepší hledání (V4.7):** migrace `20261226100000_description_search.sql`. Edge Functions, import ani skripty
     nejsou potřeba; do spuštění migrace web jen nehledá v popisech.
+39. **Oblíbené a Naskoč zpět (V4.8):** migrace `20261227100000_favorites.sql`. Edge Functions, import ani skripty
+    nejsou potřeba; do spuštění migrace se srdíčka ani řada Naskoč zpět neukážou.
 
 **Seed a admin panel (od V3.5.2.1):** seed je zdroj pravdy pro import, ale **úpravy z aplikace se neztratí** –
 databáze si je pamatuje (`universe_items.source`, `universes.source`, tabulka `seed_removals`) a `import.sh`

@@ -7899,6 +7899,10 @@ a.friend-row__name:hover {
     color: var(--accent-ink);
 }
 
+.help-key__sample--heart {
+    color: var(--heart);
+}
+
 .help-key__sample--star,
 .help-key__sample--rate {
     color: var(--accent);
@@ -8674,4 +8678,75 @@ a.friend-row__name:hover {
     line-height: 1.45;
     color: var(--muted);
     overflow-wrap: anywhere;
+}
+
+/* ---------- Oblíbené a Naskoč zpět (V4.8) ---------- */
+:root {
+    --heart: color-mix(in srgb, #e5355f 88%, var(--heading));      /* v tmavém režimu světlejší, ve světlém tmavší */
+}
+
+.heart--full,
+.film__heart {
+    color: var(--heart);
+}
+
+.film__heart {
+    margin-left: 6px;
+    font-size: 0.9em;
+}
+
+.favorite-btn--on {
+    border-color: color-mix(in srgb, var(--heart) 60%, var(--border));
+}
+
+.banner__actions {
+    margin-top: 14px;
+}
+
+.favorites {
+    display: grid;
+    gap: 12px;
+}
+
+.tab-label {
+    margin-left: 6px;
+}
+
+/* Na telefonu by se šest záložek s textem nevešlo – zůstane jen srdíčko */
+@media (max-width: 599px) {
+    .tab-label {
+        display: none;
+    }
+
+    .tab-heart {
+        font-size: 1.35em;
+        line-height: 1;
+    }
+}
+
+@media (max-width: 359px) {
+    .profile-tabs .segmented__option {
+        padding-inline: 4px;
+        font-size: 0.66rem;
+    }
+
+    .profile-tabs .segmented__option--icon {
+        padding-inline: 7px;
+    }
+}
+
+.jump-back {
+    margin: 20px 0 8px;
+}
+
+.jump-back .section-title {
+    margin-top: 0;
+}
+
+.jump-back__intro {
+    font-size: 0.88rem;
+}
+
+.jump-back .today-card {
+    min-height: 0;
 }

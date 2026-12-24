@@ -10,11 +10,14 @@
 import { supabase } from "../supabase.js";
 import { TMDB_IMAGE_ROOT, BACKDROP_SIZES } from "../config.js";
 import { fetchUniverseRows, fetchCatalogItems, fetchFilmTranslation, lookupTrailer } from "../data.js";
+import { isSignedIn } from "../auth.js";
+import { fetchFavorites } from "../favorites.js";
 import { TEXTS, format } from "../texts.js";
 import { h, mount, poster, pill, yearOf } from "../dom.js";
 import {
     youtubeUrl, youtubeSearchUrl, tmdbUrl, pickOverview, needsTrailerLookup, collectionsOf,
 } from "../film-detail-data.js";
+import { favoriteButton } from "./film-controls.js";
 
 /**
  * Obalí obsah (plakát, název) tlačítkem, které otevře detail filmu.
@@ -73,18 +76,22 @@ export function openFilmDetail(film) {
 
 /** Popis (v jazyce aplikace), trailer a kolekce filmu. Chyba = jen to, co už je. */
 async function loadDetails(film) {
-    const [row, translation, collections] = await Promise.all([
+    const [row, translation, collections, favorites] = await Promise.all([
         supabase.from("films").select("*").eq("tmdb_id", film.tmdb_id).maybeSingle()
             .then(({ data }) => data ?? {}, () => ({})),
         fetchFilmTranslation(film.tmdb_id),
         Promise.all([fetchUniverseRows(), fetchCatalogItems()])
             .then(([universes, items]) => collectionsOf(film.tmdb_id, { universes, items }), () => []),
+        fetchFavorites(isSignedIn()),
     ]);
     const { title: _englishTitle, ...rest } = row;         // název nechá přeložený z řádku
-    return { film: rest, overview: pickOverview(row, translation), collections, loading: false };
+    return { film: rest, overview: pickOverview(row, translation), collections, loading: false,
+        // jedno tlačítko pro všechna překreslení okna (V4.8)
+        heart: favorites ? favoriteButton("film", film.tmdb_id, film.title, favorites.films) : null,
+    };
 }
 
-function render(body, film, { loading = false, overview = null, collections = [] } = {}) {
+function render(body, film, { loading = false, overview = null, collections = [], heart = null } = {}) {
     const year = yearOf(film.release_date);
     const backdrop = film.backdrop_path ? `${TMDB_IMAGE_ROOT}${BACKDROP_SIZES.phone}${film.backdrop_path}` : null;
     const trailer = youtubeUrl(film.trailer_key);
@@ -105,7 +112,8 @@ function render(body, film, { loading = false, overview = null, collections = []
                     h("a", {
                         class: "btn btn--primary btn--small", href: trailer ?? youtubeSearchUrl(film), target: "_blank", rel: "noopener",
                     }, `▶ ${trailer ? TEXTS.filmDetailTrailer : TEXTS.filmDetailFindTrailer}`),
-                    h("a", { class: "btn btn--small", href: tmdbUrl(film.tmdb_id), target: "_blank", rel: "noopener" }, "TMDB ↗")),
+                    h("a", { class: "btn btn--small", href: tmdbUrl(film.tmdb_id), target: "_blank", rel: "noopener" }, "TMDB ↗"),
+                    heart),
             ),
         ),
         h("div", { class: "film-detail__text" },

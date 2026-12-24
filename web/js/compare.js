@@ -73,6 +73,19 @@ export function computeComparison(mine, theirs, catalog) {
 }
 
 /**
+ * Oblíbené, které mají oba (V4.8): { films, collections } v pořadí toho druhého.
+ * mine = { films, collections } (množiny čísel), theirs = odpověď funkce user_favorites; null = nevím.
+ */
+export function sharedFavorites(mine, theirs, universes) {
+    if (!mine || !theirs) return { films: [], collections: [] };
+    const byId = new Map(universes.map((universe) => [universe.id, universe]));
+    return {
+        films: theirs.films.filter((row) => mine.films.has(row.tmdb_id)).map((row) => ({ tmdb_id: row.tmdb_id, ...row.film })),
+        collections: theirs.collections.filter((id) => mine.collections.has(id)).map((id) => byId.get(id)).filter(Boolean),
+    };
+}
+
+/**
  * Shoda v hodnocení u filmů, které hodnotili oba.
  * agreement = 100 % při stejných hodnoceních, 0 % při rozdílu 4,5 ★ (score 1 vs 10).
  */

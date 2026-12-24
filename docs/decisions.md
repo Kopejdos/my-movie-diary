@@ -389,7 +389,7 @@ Nejdřív se uklidí a rozšíří to, co už na webu je (V3.0), a teprve podle 
 | 48 | V4.5 | Stránka filmu ✅ | každý film má **vlastní stránku** `#/film/<id>` (z okna detailu z V4.4.6): zhlédnutí s daty, +1 / −1, *Seen before*, watchlist, hodnocení, popis, **herci a štáb** z TMDB, žánry, země, trailer, **kolekce, ve kterých film je**; hledání filmu vede na jeho stránku; inspirace rozložením ČSFD, data jen z TMDB |
 | 49 | V4.6 | Samostatné filmy a automatické řazení ✅ | film nemusí být v kolekci (schválený požadavek *No collection* – dnes jen v hledání – dostane stránku a je vidět všude); **nový film se sám zařadí** do kolekcí svého režiséra, herců a studia (režisér rovnou, herec a studio jako návrh pro agenty); typ kolekce **Actors**; první vlna samostatných filmů z požadavků |
 | 50 | V4.7 | Lepší hledání ✅ | **překlepy a podobné názvy** („Harry Poter“ → *Harry Potter*, „Možná jsi myslel…“) v prohlížeči; **hledání v popisech filmů** (fulltext na serveru, všechny jazyky) – najde slova, ne smysl |
-| 51 | V4.8 | Favorites a Naskoč zpět | ❤ **oblíbené filmy i kolekce** (vidět na veřejném profilu a u přátel); řada **Naskoč zpět** – filmy, které jsi dlouho neviděl, podle bodování (oblíbený film, oblíbená kolekce, kdy naposledy, kolikrát) |
+| 51 | V4.8 | Favorites a Naskoč zpět ✅ | ❤ **oblíbené filmy i kolekce** (vidět na veřejném profilu a u přátel); řada **Naskoč zpět** – filmy, které jsi dlouho neviděl, podle bodování (oblíbený film, oblíbená kolekce, kdy naposledy, kolikrát) |
 | 52 | V4.9 | Vzhledy | nové vzhledy **Simple**, **Theater** a **Party** (pořadí Simple, Modern, Paper, Theater, Party), každý ve světlé i tmavé verzi; jen barvy, písmo a ozdoby – rozložení a funkce beze změny; výchozí **Modern tmavý** |
 | 53 | V4.10 | Dýško | dobrovolný příspěvek na provoz přes externí odkaz (Ko-fi / Buy Me a Coffee / GitHub Sponsors) – **nic neodemyká**, žádné platby na webu, nikde se neukazuje, kdo přispěl |
 | 54 | V4.11 | Optimalizace před seriály | úklid a výkon s velkým katalogem (načítání, hledání, import), **katalog v mezipaměti prohlížeče** pro opakované návštěvy – připravit půdu pro kapitolu V5 (dřív V4.6) |
@@ -584,7 +584,7 @@ před seriály.
 - AI hledání (podle obrázku, hlášky, zvuku) **odloženo** – stojí peníze za každý dotaz, vrátí se k němu,
   až bude jasné, jak se platí.
 
-**V4.8 – Favorites a Naskoč zpět**
+**V4.8 – Favorites a Naskoč zpět** ✅ (hotovo, podrobnosti a odchylky od plánu ve *Fázi 51*)
 - ❤ u filmu (stránka filmu, detail, řádek v kolekci) i u kolekce; přehled **Favorites** v profilu.
   Nová tabulka (uživatel + film nebo kolekce), RLS: zapisuje jen majitel, číst smí on, přátelé a všichni
   u veřejného profilu (jako dnes zhlédnutí). Favorites i v porovnání s přítelem. Limit zatím žádný.
@@ -2887,6 +2887,28 @@ testovacích seznamů byla vymyšlená.
 - **Dotazy jsou ve funkci předem v proměnných** – složené uvnitř spojení tabulek obcházely index (1,4 s místo 25 ms).
 - **„man“ už nenajde *Batmana*** (schválil vlastník) – až od čtyř písmen.
 - **Hledání podle herců odloženo** – údaje o hercích má jen část katalogu (filmy, jejichž stránku někdo otevřel).
+
+### Fáze 51 – Favorites a Naskoč zpět ✅ (24. 12. 2026) – **V4.8**
+- **Oblíbené** (`web/js/favorites.js`, `web/js/views/favorites.js`): ♡ / ♥ na stránce filmu, v okně s detailem a na
+  stránce kolekce; u názvu oblíbeného filmu v řádku malé ♥. Stránka `#/favorites` (záložka v profilu), stejný obsah na
+  veřejném profilu a u přítele, společné oblíbené v porovnání.
+- **Naskoč zpět** (`web/js/jump-back.js`, `web/js/views/jump-back.js`): řada pod „Co dneska?“, nejvýš tři filmy, bodování
+  přesně podle plánu. Bez vhodného filmu se neukáže.
+- **Migrace** `20261227100000_favorites.sql`: tabulky `film_favorites`, `collection_favorites`, `jump_back_hidden`
+  a funkce `user_favorites`.
+- Ověřeno: `node --test` (206), migrace a přístupová práva v lokálním Postgresu (PGlite), stránky v prohlížeči
+  s podvrženou Supabase (320, 768 a 1280 px).
+
+#### Rozhodnutí ve fázi 51
+- **Dvě tabulky, ne jedna společná** (schválil vlastník) – jednodušší pravidla, žádné napůl prázdné řádky.
+- **♡ není v řádku kolekce** (odchylka od plánu, schválil vlastník) – páté tlačítko by se na telefon nevešlo.
+- **♡ jde dát i neviděnému a chystanému filmu** (přání vlastníka) – „na tenhle se fakt těším“.
+- **Oblíbené nedávají XP** – jinak by se na ně klikalo kvůli bodům.
+- **Cizí oblíbené jen přes funkci**, ne přes pravidla tabulek – stejně jako zhlédnutí v `public_profile`.
+- **Každý film losuje sám za sebe** (semínko = den + uživatel + film), takže „Teď ne“ vymění jen jeden film.
+- **Na začátku bude řada skoro prázdná** – hranice 11 bodů se kvůli tomu nesnižovala, jinak by se nabízely nedávno
+  viděné filmy.
+- **Zásady soukromí** doplněné o oblíbené a opravené: přátelé vidí deník i u soukromého profilu (platí od V3.4.1).
 
 ## Drobnosti k dořešení
 - Prohlížeč může do pole *Nový e-mail* v Settings sám doplnit přezdívku, kterou se uživatel přihlašuje; pole má zůstat

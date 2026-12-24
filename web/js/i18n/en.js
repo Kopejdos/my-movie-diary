@@ -276,6 +276,7 @@ export default {
     compareDifferences: "Biggest differences",
     compareRecommends: "@{0} recommends",
     compareTimes: "{0}× watched",
+    compareFavorites: "Favorites you share",
     compareCollections: "Collections head to head",
     compareFilms: "Movies",
     compareBoth: "Both",
@@ -739,6 +740,24 @@ export default {
     watchlistBrowse: "Browse collections",
     watchlistAddedOn: "Added {0}",
 
+    // Oblíbené a Naskoč zpět (V4.8)
+    favorite: "Favorite",
+    favoriteAdd: "Add to favorites",
+    favoriteRemove: "Remove from favorites",
+    favoriteAdded: "Added to your favorites.",
+    favoriteRemoved: "Removed from your favorites.",
+    favoritesTitle: "Favorites",
+    favoritesCollections: "Collections",
+    favoritesFilms: "Movies",
+    favoritesEmpty: "No favorites yet. Tap ♡ on a movie or collection page and it will show up here.",
+    favoritesEmptyOther: "No favorites to show.",
+    jumpBackTitle: "Jump back in",
+    jumpBackIntro: "Movies you haven't seen in a long time",
+    jumpBackLast: "Last watched {0}",
+    jumpBackLater: "Not now",
+    jumpBackLaterTitle: "Hide this movie for 30 days",
+    jumpBackHidden: "{0} is hidden for 30 days.",
+
     // Úrovně a XP
     levelLabel: "Level {0}",
     levelXp: "{0} XP",
@@ -1096,6 +1115,7 @@ export default {
     helpKeyAdd: "Mark the movie as seen – press again after a rewatch",
     helpKeyRemove: "Remove the latest viewing",
     helpKeyStar: "Add to your watchlist (★ = already there)",
+    helpKeyHeart: "Favorite movie or collection – visible on your profile",
     helpKeyList: "Add to one of your lists",
     helpKeyRate: "Rate a movie you've seen – ½ to 5 stars",
     helpKeySearch: "Search movies and collections (/ on a keyboard)",
@@ -1120,6 +1140,7 @@ export default {
         "Seen it long ago? “Seen it before?” marks it as seen without a date – it counts towards collections, not towards your time stats.",
         "Optional movies (extras, spin-offs) don't count towards progress. Upcoming movies start counting on their premiere.",
         "Above the list you can switch between release and story order (where they differ) or show only the movies you haven't seen.",
+        "Haven't seen a movie in years? Jump back in on the home page suggests it again – sooner if it is a favorite.",
     ],
     helpListsTitle: "Watchlist, ratings and lists",
     helpListsItems: [

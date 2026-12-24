@@ -3,6 +3,11 @@
 All notable changes to My Movie Diary. Versions follow **V<major>.<minor>.<patch>** –
 see [docs/decisions.md](docs/decisions.md#verzování) for the rules.
 
+## V4.8 – December 2026
+- Favorites: tap ♡ on a movie or a collection. Your favorites have their own tab on your profile; friends can see them, and everyone can if your profile is public
+- Comparing with a friend shows the favorites you share
+- Jump back in: a new row on the home page with movies you haven't seen in a long time – favorites come back sooner. *Not now* hides a movie for 30 days
+
 ## V4.7 – December 2026
 - Search forgives typos: *harry poter* or *intersteler* now finds what you meant, under *Did you mean…*
 - Search looks into the stories too: type *artificial intelligence* or *bank robbery* and see the matching movies with the part of the description that fits

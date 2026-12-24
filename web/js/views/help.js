@@ -17,6 +17,7 @@ function legend() {
         [sample("help-key__sample--add", "+"), TEXTS.helpKeyAdd],
         [sample("", "−"), TEXTS.helpKeyRemove],
         [sample("help-key__sample--star", "☆"), TEXTS.helpKeyStar],
+        [sample("help-key__sample--heart", "♥\uFE0E"), TEXTS.helpKeyHeart],
         [sample("", "☰"), TEXTS.helpKeyList],
         [sample("help-key__sample--rate", "★"), TEXTS.helpKeyRate],
         [icon("search-icon"), TEXTS.helpKeySearch],

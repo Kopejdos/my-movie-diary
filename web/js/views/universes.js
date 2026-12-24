@@ -6,11 +6,13 @@
 // všech druhů ukazuje každá skupina jen první dvě řady – zbytek po „Show all“.
 // V3.5.4: úplně dole sekce Community – jedna řada 7 nejzobrazovanějších veřejných seznamů
 // uživatelů (řídí se žánrem); záložka Community ukáže všechny.
+// V4.8: pod „Co dneska?“ řada Naskoč zpět (views/jump-back.js) – jen když je co nabídnout.
 
 import {
     fetchUniverses, fetchCategories, fetchMyFilmCounts, fetchWatchlistIds, fetchSearchData, percent, KIND_ORDER,
-    prefetchUniverse,
+    prefetchUniverse, todayLocal,
 } from "../data.js";
+import { fetchFavorites, fetchHiddenJumpBack } from "../favorites.js";
 import { loadPref, savePref } from "../prefs.js";
 import { onSettingsChange } from "../settings.js";
 import { isSignedIn, getUser } from "../auth.js";
@@ -18,6 +20,7 @@ import { setAccent, inkFor } from "../theme.js";
 import { TEXTS, format, movies, collections, steps, LOCALE } from "../texts.js";
 import { h, mount, poster, loadingView, errorView } from "../dom.js";
 import { todayPanel, todayPlaceholder } from "./today.js";
+import { jumpBackRow } from "./jump-back.js";
 import { fetchCommunityLists } from "../lists.js";
 import { listCard, listGrid } from "./list-card.js";
 
@@ -354,6 +357,7 @@ export async function universesView(container, context) {
         return button;
     }
 
+    const jumpBackSlot = h("div");
     const heroSlot = h("div", { class: "hero-slot" }, signedIn ? todayPlaceholder() : heroCard(false));
     if (signedIn) {
         todayPromise
@@ -370,10 +374,21 @@ export async function universesView(container, context) {
                 }, () => universesView(container, context)));
             })
             .catch(() => { if (isCurrent()) mount(heroSlot, heroCard(true)); });
+        // Naskoč zpět (V4.8) – oblíbené se načtou zvlášť, ať na ně „Co dneska?“ nečeká
+        Promise.all([todayPromise, fetchFavorites(true), fetchHiddenJumpBack(todayLocal())])
+            .then(([[search, , counts], favorites, hidden]) => {
+                if (!isCurrent() || !favorites) return;
+                mount(jumpBackSlot, jumpBackRow({
+                    universes: search.universes, items: search.items, otherFilms: search.otherFilms,
+                    counts, favorites, hidden, userId: getUser()?.id,
+                }, () => universesView(container, context)));
+            })
+            .catch(() => {});           // bez migrace V4.8 nebo při výpadku se řada jen neukáže
     }
 
     mount(container,
         heroSlot,
+        jumpBackSlot,
         h("div", { class: "section-title" },
             h("h2", {}, TEXTS.universesTitle),
             h("span", { class: "section-title__side" }, count, sortSelect),

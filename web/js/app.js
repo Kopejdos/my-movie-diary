@@ -52,6 +52,7 @@ const adminRequestsView = lazy(() => import("./views/admin-requests.js"), "admin
 const adminReportsView = lazy(() => import("./views/admin-reports.js"), "adminReportsView");
 const adminActivityView = lazy(() => import("./views/admin-activity.js"), "adminActivityView");
 const requestsView = lazy(() => import("./views/requests.js"), "requestsView");
+const favoritesView = lazy(() => import("./views/favorites.js"), "favoritesView");
 const listsView = lazy(() => import("./views/lists.js"), "listsView");
 const listView = lazy(() => import("./views/list.js"), "listView");
 const adminUniverseView = lazy(() => import("./views/admin-universe.js"), "adminUniverseView");
@@ -100,6 +101,7 @@ addRoute("/admin/activity", adminActivityView);
 addRoute("/admin/builder", adminBuilderView);
 addRoute("/admin/translations", adminTranslationsView);
 addRoute("/requests", requestsView);
+addRoute("/favorites", favoritesView);
 addRoute("/lists", listsView);
 addRoute("/list/:id", listView);
 addRoute("/admin/collection/:slug", adminUniverseView);
@@ -199,7 +201,7 @@ function renderHeader() {
 
 /** Stránky, které patří k profilu (zvýraznění @nick v hlavičce i Profilu ve spodní liště). */
 function isProfilePath(path) {
-    return ["/profile", "/stats", "/friends", "/lists", "/settings"].includes(path) || path.startsWith("/compare/");
+    return ["/profile", "/stats", "/friends", "/lists", "/favorites", "/settings"].includes(path) || path.startsWith("/compare/");
 }
 
 // Spodní lišta na telefonu (V4.1.1) – hlavní místa aplikace na dosah palce; na širší

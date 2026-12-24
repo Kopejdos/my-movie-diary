@@ -31,7 +31,8 @@ import { setAccent } from "../theme.js";
 import { loadPref, savePref } from "../prefs.js";
 import { TEXTS, format, movies, steps } from "../texts.js";
 import { listButton } from "./list-button.js";
-import { watchlistStar } from "./film-controls.js";
+import { favoriteButton, heartMark, watchlistStar } from "./film-controls.js";
+import { fetchFavorites } from "../favorites.js";
 import { filmOpener } from "./film-detail.js";
 import {
     h, mount, poster, pill, backdropUrl, yearOf, formatDate, toast, loadingView, errorView,
@@ -42,13 +43,14 @@ export async function universeView(container, context) {
     mount(container, loadingView());
     const signedIn = isSignedIn();
 
-    let universe, counts, watchlist, ratings;
+    let universe, counts, watchlist, ratings, favorites;
     try {
-        [universe, counts, watchlist, ratings] = await Promise.all([
+        [universe, counts, watchlist, ratings, favorites] = await Promise.all([
             fetchUniverse(params.slug),
             fetchMyFilmCounts(signedIn),
             fetchWatchlistIds(signedIn),
             fetchMyRatings(signedIn).catch(() => new Map()),   // hodnocení nesmí shodit stránku
+            fetchFavorites(signedIn),
         ]);
     } catch (error) {
         if (!isCurrent()) return;
@@ -69,7 +71,7 @@ export async function universeView(container, context) {
 
     document.title = `${universe.name} · ${TEXTS.appName}`;
     setAccent(universe.color);
-    const page = new UniversePage(container, universe, counts, watchlist, signedIn, context.query ?? new URLSearchParams(), ratings);
+    const page = new UniversePage(container, universe, counts, watchlist, signedIn, context.query ?? new URLSearchParams(), ratings, favorites);
     page.render();
     // Průměry ostatních se doplní, až dorazí (nezdržují vykreslení stránky)
     fetchRatingStats(universe.items.map((item) => item.film.tmdb_id))
@@ -82,11 +84,12 @@ export async function universeView(container, context) {
  * jen dotčený film, Up next a ukazatel postupu, ne celou stránku.
  */
 export class UniversePage {
-    constructor(container, universe, counts, watchlist, signedIn, query = new URLSearchParams(), ratings = new Map()) {
+    constructor(container, universe, counts, watchlist, signedIn, query = new URLSearchParams(), ratings = new Map(), favorites = null) {
         this.container = container;
         this.universe = universe;
         this.counts = counts;
         this.watchlist = watchlist;     // Set tmdb_id filmů ve watchlistu
+        this.favorites = favorites;     // { films, collections } oblíbených, nebo null (V4.8)
         this.signedIn = signedIn;
         this.rows = new Map();          // tmdb_id → prvek řádku
         this.ratings = ratings;         // tmdb_id → vlastní hodnocení (1–10)
@@ -250,9 +253,11 @@ export class UniversePage {
         return null;
     }
 
-    /** Obsah navíc pod bannerem (seznam: tlačítka autora). */
+    /** Tlačítka pod bannerem: oblíbená kolekce (V4.8); seznam má tlačítka autora. */
     bannerExtras() {
-        return null;
+        if (!this.favorites) return null;
+        return h("div", { class: "banner__actions" },
+            favoriteButton("collection", this.universe.id, this.universe.name, this.favorites.collections));
     }
 
     /** Ovládání navíc u řádku filmu (seznam: přesun a odebrání). */
@@ -419,7 +424,7 @@ export class UniversePage {
             filmOpener(film, poster(film.poster_path, film.title, "film__poster", false, "small"), "film-open film-open--poster"),
             h("div", { class: "film__info" },
                 item.label ? h("span", { class: "film__label" }, item.label) : null,
-                h("h3", { class: "film__title" }, filmOpener(film, film.title)),
+                h("h3", { class: "film__title" }, filmOpener(film, film.title), heartMark(film, this.favorites)),
                 h("div", { class: "film__meta" },
                     pill(yearOf(film.release_date)),
                     film.runtime ? pill(format("minutes", film.runtime)) : null,

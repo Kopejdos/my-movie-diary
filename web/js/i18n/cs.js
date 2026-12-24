@@ -264,6 +264,7 @@ export default {
     compareDifferences: "Největší rozdíly",
     compareRecommends: "@{0} doporučuje",
     compareTimes: "viděno {0}×",
+    compareFavorites: "Oblíbené máte společné",
     compareCollections: "Kolekce v souboji",
     compareFilms: "Filmy",
     compareBoth: "Oba",
@@ -526,6 +527,24 @@ export default {
     watchlistWatched: "Označeno jako viděné.",
     watchlistBrowse: "Procházet kolekce",
     watchlistAddedOn: "Přidáno {0}",
+
+    // Oblíbené a Naskoč zpět (V4.8)
+    favorite: "Oblíbené",
+    favoriteAdd: "Přidat do oblíbených",
+    favoriteRemove: "Odebrat z oblíbených",
+    favoriteAdded: "Přidáno do oblíbených.",
+    favoriteRemoved: "Odebráno z oblíbených.",
+    favoritesTitle: "Oblíbené",
+    favoritesCollections: "Kolekce",
+    favoritesFilms: "Filmy",
+    favoritesEmpty: "Zatím žádné oblíbené. Klepni na ♡ na stránce filmu nebo kolekce a objeví se tady.",
+    favoritesEmptyOther: "Žádné oblíbené k zobrazení.",
+    jumpBackTitle: "Naskoč zpět",
+    jumpBackIntro: "Filmy, které jsi dlouho neviděl",
+    jumpBackLast: "Naposledy {0}",
+    jumpBackLater: "Teď ne",
+    jumpBackLaterTitle: "Schovat film na 30 dní",
+    jumpBackHidden: "{0} – schováno na 30 dní.",
 
     // Úrovně a XP
     levelLabel: "Úroveň {0}",
@@ -795,6 +814,7 @@ export default {
     helpKeyAdd: "Označit film jako viděný – po dalším zhlédnutí znovu",
     helpKeyRemove: "Odebrat poslední zhlédnutí",
     helpKeyStar: "Přidat do watchlistu (★ = už tam je)",
+    helpKeyHeart: "Oblíbený film nebo kolekce – vidět na tvém profilu",
     helpKeyList: "Přidat do některého z tvých seznamů",
     helpKeyRate: "Ohodnotit viděný film – ½ až 5 hvězdiček",
     helpKeySearch: "Hledat filmy a kolekce (na klávesnici /)",
@@ -819,6 +839,7 @@ export default {
         "Viděl jsi film už dávno? „Viděl jsi ho už dřív?“ ho označí jako viděný bez data – započítá se do kolekcí, ne do statistik času.",
         "Volitelné filmy (bonusy, odbočky) se do postupu nepočítají. Chystané filmy se začnou počítat dnem premiéry.",
         "Nad seznamem přepneš pořadí podle premiéry a podle děje (kde se liší) nebo zobrazíš jen filmy, které jsi ještě neviděl.",
+        "Neviděl jsi film už roky? Naskoč zpět na úvodní stránce ti ho zase nabídne – oblíbené dřív.",
     ],
     helpListsTitle: "Watchlist, hodnocení a seznamy",
     helpListsItems: [

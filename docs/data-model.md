@@ -242,6 +242,15 @@ ale může být ve více univerzech.
 | `tmdb_id` | `integer` FK → `films` | |
 | `added_at` | `timestamptz` | |
 
+### `film_favorites`, `collection_favorites`, `jump_back_hidden` – oblíbené a Naskoč zpět (V4.8)
+| Tabulka | Sloupce (klíč tučně) |
+|---|---|
+| `film_favorites` | **`user_id`**, **`tmdb_id`**, `added_at` – i neviděné a chystané filmy |
+| `collection_favorites` | **`user_id`**, **`universe_id`**, `added_at` |
+| `jump_back_hidden` | **`user_id`**, **`tmdb_id`**, `hidden_until` – „Teď ne“: do toho dne se film nenabídne |
+
+Se smazaným účtem, filmem nebo kolekcí zmizí i tyhle řádky. Oblíbené nedávají XP.
+
 ### `ratings` – hodnocení filmů (V3.2)
 | Sloupec | Typ | Poznámka |
 |---|---|---|
@@ -375,6 +384,8 @@ Zapisuje do ní jen GitHub Action přes databázovou funkci `ping()`; drží se 
 - **`is_owner()`** (V4.4.6) – je přihlášený uživatel vlastník? (admin panel podle ní ukáže tlačítka role správce)
 - **`admin_log_action(action, target, details)`** (V4.4.6) – zápis do deníku správců z webu; jen správce (jinak `42501`).
 - **`admin_log_recent(limit)`** (V4.4.6) – posledních N záznamů deníku (max. 500) s nickem správce; jen správce.
+- **`user_favorites(p_username)`** (V4.8) – oblíbené podle nicku `{ films, collections }`, naposledy přidané první; jen
+  veřejný profil, přítel, nebo já sám (jinak `null`). „Teď ne“ nevrací nikdy.
 - **`search_descriptions(p_lang, p_query, p_limit)`** (V4.7) – filmy podle slov v popisu, nejlepší shoda první:
   `tmdb_id` a popis, ve kterém se našla. Smí ji volat kdokoli. Film bez popisu v jazyce se hledá v angličtině.
   Pomocné funkce `search_plain` (bez diakritiky), `search_stem` (slovo bez koncovky), `search_vector`, `search_query`;
@@ -435,6 +446,8 @@ Výpočty běží v databázi, ne v prohlížeči – web dostane hotová čísl
 | `film_requests`, `film_request_items` | autor a správce; souhrn pro všechny přihlášené přes `wanted_films` | založit jen Edge Function `requests`; autor smí zrušit nerozhodnutý požadavek; rozhodnutí jen funkce `admin` (V3.5.1) |
 | `film_request_votes` | jen vlastní | vlastní +1 u čekajícího filmu (V3.5.1) |
 | `watchlist` | jen vlastní řádky (vždy soukromý) | jen vlastní řádky |
+| `film_favorites`, `collection_favorites` | jen vlastní řádky; ostatní přes `user_favorites()` | jen vlastní řádky |
+| `jump_back_hidden` | jen vlastní řádky (vždy soukromé) | jen vlastní řádky |
 | `blocked_words` | jen správce | jen správce |
 | `heartbeat` | nikdo | jen funkce `ping()` |
 

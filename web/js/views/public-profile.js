@@ -18,6 +18,7 @@ import { statsContent } from "./stats.js";
 import { friendButton } from "./friends.js";
 import { fetchUserLists } from "../lists.js";
 import { listGrid } from "./lists.js";
+import { favoritesSection } from "./favorites.js";
 
 export async function publicProfileView(container, context) {
     const { params, isCurrent } = context;
@@ -80,21 +81,24 @@ export async function publicProfileView(container, context) {
     const tabs = h("div", { class: "profile-tabs" });
 
     function renderTabs() {
-        const option = (key, label) => h("button", {
-            class: `segmented__option${tab === key ? " segmented__option--active" : ""}`,
-            type: "button", "aria-pressed": String(tab === key),
+        const option = (key, label, icon = null) => h("button", {
+            class: `segmented__option${icon ? " segmented__option--icon" : ""}${tab === key ? " segmented__option--active" : ""}`,
+            type: "button", "aria-pressed": String(tab === key), "aria-label": icon ? label : null,
             onClick: () => {
                 tab = key;
                 renderTabs();
             },
-        }, label);
+        }, icon ? [h("span", { class: "tab-heart", "aria-hidden": "true" }, icon), h("span", { class: "tab-label" }, label)] : label);
         mount(tabs, h("div", { class: "segmented" },
             option("achievements", TEXTS.profileTabAchievements),
             option("stats", TEXTS.profileTabStats),
-            option("lists", TEXTS.profileTabLists)));
+            option("lists", TEXTS.profileTabLists),
+            option("favorites", TEXTS.favoritesTitle, "♥\uFE0E")));
 
         if (tab === "lists") {
             mount(body, userListsSection(profile.username, isOwn));
+        } else if (tab === "favorites") {
+            mount(body, favoritesSection(profile.username, isOwn));
         } else if (tab === "stats") {
             mount(body, stats.totals.watches > 0
                 ? statsContent(stats)

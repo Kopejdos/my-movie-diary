@@ -11,6 +11,7 @@ import {
     lookupFilmDetails, lookupTrailer, todayLocal,
 } from "../data.js";
 import { isSignedIn } from "../auth.js";
+import { fetchFavorites } from "../favorites.js";
 import { fetchMyRating, saveRating, clearRating, fetchRatingStats, starsText } from "../ratings.js";
 import { needsTrailerLookup, pickOverview, tmdbUrl, youtubeSearchUrl, youtubeUrl } from "../film-detail-data.js";
 import {
@@ -22,7 +23,7 @@ import { setAccent } from "../theme.js";
 import { TEXTS, format, number } from "../texts.js";
 import { h, mount, poster, pill, backdropUrl, yearOf, formatDate, toast, loadingView, errorView } from "../dom.js";
 import { ratingEditor, focusRatingEditor } from "./rating.js";
-import { collectionPill, watchlistStar } from "./film-controls.js";
+import { collectionPill, favoriteButton, watchlistStar } from "./film-controls.js";
 import { soonPill } from "./coming-soon.js";
 import { notFoundView } from "./not-found.js";
 
@@ -37,14 +38,15 @@ export async function filmView(container, context) {
     mount(container, loadingView());
     setAccent(null);
     const signedIn = isSignedIn();
-    let film, memberships, watches, watchlist, rating;
+    let film, memberships, watches, watchlist, rating, favorites;
     try {
-        [film, memberships, watches, watchlist, rating] = await Promise.all([
+        [film, memberships, watches, watchlist, rating, favorites] = await Promise.all([
             fetchFilm(tmdbId),
             fetchFilmMemberships(tmdbId),
             signedIn ? fetchFilmWatches(tmdbId) : [],
             fetchWatchlistIds(signedIn),
             signedIn ? fetchMyRating(tmdbId).catch(() => null) : null,      // hodnocení nesmí shodit stránku
+            fetchFavorites(signedIn),
         ]);
     } catch (error) {
         if (!isCurrent()) return;
@@ -57,7 +59,7 @@ export async function filmView(container, context) {
         return;
     }
     document.title = `${film.title} · ${TEXTS.appName}`;
-    const page = new FilmPage(container, { film, memberships, watches, watchlist, rating, signedIn });
+    const page = new FilmPage(container, { film, memberships, watches, watchlist, rating, favorites, signedIn });
     page.render();
     page.loadRest(isCurrent);
 }
@@ -80,12 +82,13 @@ function renderMissing(container, tmdbId, signedIn) {
 
 /** Stránka drží data filmu; každá část má vlastní místo a překresluje se sama. */
 class FilmPage {
-    constructor(container, { film, memberships, watches, watchlist, rating, signedIn }) {
+    constructor(container, { film, memberships, watches, watchlist, rating, favorites, signedIn }) {
         this.container = container;
         this.film = film;
         this.memberships = memberships;
         this.watches = sortWatches(watches);
         this.watchlist = watchlist;
+        this.favorites = favorites;         // { films, collections }, nebo null
         this.rating = rating;               // vlastní hodnocení 1–10, nebo null
         this.signedIn = signedIn;
         this.upcoming = isUpcoming({ film, is_upcoming: memberships.some((m) => m.is_upcoming) });
@@ -193,6 +196,7 @@ class FilmPage {
             h("a", {
                 class: "btn btn--primary btn--small", href: trailer ?? youtubeSearchUrl(film), target: "_blank", rel: "noopener",
             }, `▶ ${trailer ? TEXTS.filmDetailTrailer : TEXTS.filmDetailFindTrailer}`),
+            this.favorites ? favoriteButton("film", film.tmdb_id, film.title, this.favorites.films) : null,
             this.signedIn ? watchlistStar(film, this.watchlist, "", { labelled: true }) : null,
             this.signedIn
                 ? h("button", {

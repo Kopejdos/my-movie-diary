@@ -10,7 +10,7 @@
 // • Supabase (data, přihlášení) a obrázky TMDB: prohlížeč sám (bez SW).
 // =====================================================================
 
-const VERSION = "mmd-v47";       // V4.7: překlepy a popisy v hledání; od V3.1.5 síť první i pro JS a CSS
+const VERSION = "mmd-v48";       // V4.8: oblíbené, Naskoč zpět; od V3.1.5 síť první i pro JS a CSS
 const CACHE = `${VERSION}-app`;
 
 // Uloží se při instalaci, aby aplikace šla otevřít i offline
@@ -60,6 +60,8 @@ const SHELL = [
     "js/soon-filter.js",
     "js/film-detail-data.js",
     "js/film-page-data.js",
+    "js/favorites.js",
+    "js/jump-back.js",
     "js/filing.js",
     "js/admin-log.js",
     "js/views/universes.js",
@@ -92,6 +94,8 @@ const SHELL = [
     "js/views/film-controls.js",
     "js/views/film-detail.js",
     "js/views/film.js",
+    "js/views/favorites.js",
+    "js/views/jump-back.js",
     "js/views/modal.js",
     "js/views/admin-reports.js",
     "js/views/achievements.js",

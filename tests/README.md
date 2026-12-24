@@ -33,6 +33,8 @@ Jeden soubor: `node --test tests/levels.test.mjs`.
 | `perks.test.mjs` | výhody za úroveň (V4.4): tabulka limitů v JS = SQL (`level_perks`), limity se s úrovní nesnižují, další úroveň / která úroveň zvedne limit, vzorec úrovní a XP achievementů v JS = SQL |
 | `account-language.test.mjs` | jazyk uložený u účtu (V4.4.6.2): registrace, doplnění u starších účtů, změna v Settings (i před přihlášením), opakování po chybě |
 | `film-page.test.mjs` | stránka filmu (V4.5): číslo z adresy, žánry a země (i zaniklé), štáb, kolekce osob, řazení a kontrola dat zhlédnutí |
+| `jump-back.test.mjs` | Naskoč zpět (V4.8): body za čas, počet a oblíbené, kdy se film vrátí, denní losování, „Teď ne“ |
+| `favorites.test.mjs` | oblíbené (V4.8): co mají v oblíbených oba přátelé |
 | `film-details-function.test.mjs` | Edge Function `tmdb`, akce `film-details` (V4.5): výběr údajů z TMDB, uložení, obnova, výpadek TMDB; databázi nahrazuje `stub-edge.mjs`, Node.js bez podpory TypeScriptu test přeskočí |
 | `film-filing.test.mjs` | Edge Function `admin`, automatické řazení (V4.6): režisér rovnou, herec a studio jako návrh, MCU, fronta při výpadku TMDB, propojení kolekcí s osobami, zdroje; Node.js bez podpory TypeScriptu test přeskočí |
 | `filing-web.test.mjs` | web k V4.6: seskupení návrhů, zdroj ze stavitele, filmy bez kolekce v Coming soon a v Co dneska, achievement Starstruck |

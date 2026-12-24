@@ -87,6 +87,12 @@ export function profileTabs(active) {
             tab("friends", "#/friends", [TEXTS.profileTabFriends,
                 pending > 0 ? h("span", { class: "tab-badge", "aria-label": format("friendsPendingAria", pending) }, String(pending)) : null]),
             tab("lists", "#/lists", TEXTS.profileTabLists),
+            // Oblíbené (V4.8) – na telefonu jen srdíčko
+            h("a", {
+                class: `segmented__option segmented__option--icon${active === "favorites" ? " segmented__option--active" : ""}`,
+                href: "#/favorites", title: TEXTS.favoritesTitle, "aria-label": TEXTS.favoritesTitle,
+                "aria-current": active === "favorites" ? "page" : null,
+            }, h("span", { class: "tab-heart", "aria-hidden": "true" }, "♥\uFE0E"), h("span", { class: "tab-label" }, TEXTS.favoritesTitle)),
             // Nastavení (V4.0) – jen ikona, ať se pět záložek vejde i na úzký telefon
             h("a", {
                 class: `segmented__option segmented__option--icon${active === "settings" ? " segmented__option--active" : ""}`,

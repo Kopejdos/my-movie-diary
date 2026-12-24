@@ -5,14 +5,15 @@
 import { fetchPublicProfile } from "../social.js";
 import { fetchAchievementData } from "../achievements.js";
 import { fetchMyRatings, starsText } from "../ratings.js";
-import { computeComparison } from "../compare.js";
+import { fetchFavorites, fetchUserFavorites } from "../favorites.js";
+import { computeComparison, sharedFavorites } from "../compare.js";
 import { isSignedIn, getProfile } from "../auth.js";
 import { navigate } from "../router.js";
 import { setAccent, inkFor } from "../theme.js";
 import { TEXTS, format, movies } from "../texts.js";
 import { h, mount, poster, yearOf, loadingView, errorView } from "../dom.js";
 import { friendButton } from "./friends.js";
-import { filmLink } from "./film-controls.js";
+import { collectionPill, filmGrid, filmLink, heartIcon } from "./film-controls.js";
 
 const FILMS_SHOWN = 48;          // kolik filmů v záložce ukázat před tlačítkem „Show all“
 
@@ -31,12 +32,14 @@ export async function compareView(container, context) {
     document.title = `${format("compareTitle", params.username)} · ${TEXTS.appName}`;
     mount(container, loadingView());
 
-    let found, mine, myRatings;
+    let found, mine, myRatings, myFavorites, theirFavorites;
     try {
-        [found, mine, myRatings] = await Promise.all([
+        [found, mine, myRatings, myFavorites, theirFavorites] = await Promise.all([
             fetchPublicProfile(params.username),
             fetchAchievementData(),
             fetchMyRatings(true).catch(() => new Map()),
+            fetchFavorites(true),
+            fetchUserFavorites(params.username).catch(() => null),      // oblíbené nesmí shodit porovnání
         ]);
     } catch (error) {
         if (!isCurrent()) return;
@@ -72,6 +75,7 @@ export async function compareView(container, context) {
     mount(container,
         back,
         hero(own?.username ?? "", them, result),
+        favoritesSection(sharedFavorites(myFavorites, theirFavorites, mine.universes)),
         ratingsSection(them, result.ratings, found.friendship),
         result.recommended.length > 0
             ? section(format("compareRecommends", them), filmGrid(result.recommended.map((x) => ({
@@ -81,6 +85,14 @@ export async function compareView(container, context) {
         result.collections.length > 0 ? section(TEXTS.compareCollections, collectionsTable(them, result.collections)) : null,
         filmsSection(them, result),
     );
+}
+
+/** Oblíbené, které máte oba (V4.8); bez společných se neukáže. */
+function favoritesSection({ films, collections }) {
+    if (films.length === 0 && collections.length === 0) return null;
+    return section([heartIcon(), ` ${TEXTS.compareFavorites}`],
+        collections.length > 0 ? h("div", { class: "pills" }, collections.map((universe) => collectionPill(universe))) : null,
+        films.length > 0 ? filmGrid(films.map((film) => ({ film, note: yearOf(film.release_date) }))) : null);
 }
 
 /** Hlavička: dvě iniciály, velké procento společných filmů, počty a čas. */
@@ -201,14 +213,6 @@ function filmsSection(them, result) {
     }
     render();
     return section(TEXTS.compareFilms, h("div", { class: "toolbar" }, bar), body);
-}
-
-/** Mřížka malých plakátů s názvem a poznámkou (rok, hodnocení…). */
-function filmGrid(entries) {
-    return h("ul", { class: "cmp-grid" }, entries.map(({ film, note }) => h("li", { class: "cmp-film" },
-        poster(film.poster_path, film.title, "cmp-film__poster", false, "small"),
-        h("span", { class: "cmp-film__title" }, filmLink(film, film.title)),
-        note ? h("span", { class: "cmp-film__note" }, note) : null)));
 }
 
 /** Sekce s nadpisem. */
