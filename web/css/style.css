@@ -96,12 +96,18 @@
     --shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
     --gloss: rgba(255, 255, 255, 0.07);
 
+    /* hlavní tlačítko (V4.9) – běžně akcent, vzhled může mít jinou barvu než text v akcentu */
+    --btn: var(--accent);
+    --btn-strong: var(--accent-strong);
+    --btn-ink: var(--accent-ink);
+
     --u: var(--accent);
     --u-ink: var(--accent-ink);
 
     --star: #fbbf24;                /* hvězdičky hodnocení (V3.2) */
     --radius: 16px;
     --radius-small: 10px;
+    --radius-pill: 999px;           /* tlačítka, štítky a žetony (V4.9 – vzhled je může zhranatit) */
     --content-width: 1140px;
     --gutter: 16px;
     --font-display: "Chakra Petch", "Inter", system-ui, sans-serif;
@@ -133,9 +139,9 @@
     --border: #ddd2c0;
     --text: #22262c;
     --heading: #1a1d22;
-    --muted: #646a73;
-    --accent: #8f6522;           /* tmavší mosaz – bílý text má kontrast 5 : 1 (V3.6.2) */
-    --accent-strong: #7a561c;
+    --muted: #5b6169;
+    --accent: #825a1c;           /* tmavší mosaz – bílý text má kontrast 5 : 1 (V3.6.2) */
+    --accent-strong: #6d4a14;
     --accent-ink: #ffffff;
     --success: #146640;          /* tmavší zelená – kontrast 4,5 : 1 i na tmavším pozadí (V4.3.1) */
     --danger: #c53a3a;
@@ -143,29 +149,6 @@
     --shadow: 0 14px 34px rgba(60, 45, 20, 0.14);
     --gloss: rgba(255, 255, 255, 0.6);
     color-scheme: light;
-}
-
-/* Bez ručně zvoleného režimu se řídí nastavením systému */
-@media (prefers-color-scheme: light) {
-    :root:not([data-theme]) {
-        --bg: #f1ebe0;
-        --bg-deep: #e7dfd1;
-        --panel: #fffaf2;
-        --panel-hover: #f6efe3;
-        --border: #ddd2c0;
-        --text: #22262c;
-        --heading: #1a1d22;
-        --muted: #646a73;
-        --accent: #8f6522;
-        --accent-strong: #7a561c;
-        --accent-ink: #ffffff;
-        --success: #146640;          /* tmavší zelená – kontrast 4,5 : 1 i na tmavším pozadí (V4.3.1) */
-        --danger: #c53a3a;
-        --dot: rgba(34, 38, 44, 0.09);
-        --shadow: 0 14px 34px rgba(60, 45, 20, 0.14);
-        --gloss: rgba(255, 255, 255, 0.6);
-        color-scheme: light;
-    }
 }
 
 /* ---------- Základ ---------- */
@@ -262,13 +245,25 @@ button {
     color: var(--u);
 }
 
+/* Světlý režim: světlá barva kolekce (např. žlutá) by se na světlém pozadí ztratila (V4.9) */
+:root[data-theme="light"] .eyebrow,
+:root[data-theme="light"] .film__seen,
+:root[data-theme="light"] .soon-card__date,
+:root[data-theme="light"] .film--watched .film__status {
+    color: color-mix(in srgb, var(--u) 48%, var(--heading));
+}
+
+:root[data-theme="light"] .today-card__label {
+    color: color-mix(in srgb, var(--c) 48%, var(--heading));
+}
+
 /* Pilulka s údajem (rok, délka, počet) */
 .pill {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     padding: 3px 10px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     border: 1px solid var(--border);
     background: color-mix(in srgb, var(--panel) 70%, transparent);
     font-size: 0.78rem;
@@ -348,7 +343,7 @@ button {
 .nav__link {
     color: var(--muted);
     padding: 7px 12px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     font-weight: 600;
     font-size: 0.92rem;
     white-space: nowrap;
@@ -375,7 +370,7 @@ button {
     color: var(--accent);
     font-weight: 700;
     padding: 7px 10px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     white-space: nowrap;
     max-width: 150px;
     min-width: 0;          /* smí se zúžit – zkrátí se nick (viz .nav__nick) */
@@ -491,7 +486,7 @@ button {
     justify-content: center;
     gap: 8px;
     padding: 10px 18px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     border: 1px solid var(--border);
     background: var(--panel);
     color: var(--heading);
@@ -516,15 +511,15 @@ button {
 }
 
 .btn--primary {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--accent-ink);
+    background: var(--btn);
+    border-color: var(--btn);
+    color: var(--btn-ink);
 }
 
 .btn--primary:hover {
-    background: var(--accent-strong);
-    border-color: var(--accent-strong);
-    color: var(--accent-ink);
+    background: var(--btn-strong);
+    border-color: var(--btn-strong);
+    color: var(--btn-ink);
 }
 
 /* Tlačítko v barvě univerza */
@@ -558,7 +553,7 @@ button {
 .progress {
     height: 6px;
     background: color-mix(in srgb, var(--border) 85%, transparent);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     overflow: hidden;
 }
 
@@ -931,7 +926,7 @@ button {
     right: 10px;
     z-index: 2;
     padding: 3px 9px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: var(--c);
     color: var(--c-ink, #111);
     font-family: var(--font-display);
@@ -1057,7 +1052,7 @@ button {
     align-items: center;
     gap: 8px;
     padding: 8px 14px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     border: 1px solid var(--border);
     background: var(--panel);
     color: var(--muted);
@@ -1090,7 +1085,7 @@ button {
 .chip__count {
     min-width: 22px;
     padding: 1px 7px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: color-mix(in srgb, currentColor 10%, transparent);
     font-size: 0.75rem;
     text-align: center;
@@ -1199,7 +1194,7 @@ button {
     align-items: center;
     gap: 6px;
     padding: 7px 14px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     border: 1px solid var(--border);
     background: color-mix(in srgb, var(--bg-deep) 65%, transparent);
     backdrop-filter: blur(6px);
@@ -1415,7 +1410,7 @@ button {
 .coming-soon__count {
     min-width: 26px;
     padding: 2px 8px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     text-align: center;
     font-size: 0.8rem;
     font-weight: 700;
@@ -1672,7 +1667,7 @@ button {
     display: inline-flex;
     align-items: center;
     padding: 3px 10px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     border: 1px dashed var(--border);
     background: transparent;
     color: var(--muted);
@@ -1995,7 +1990,7 @@ button {
 
 .tab {
     padding: 8px 16px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     border: 1px solid var(--border);
     background: var(--panel);
     color: var(--muted);
@@ -2313,7 +2308,7 @@ button {
 .segmented {
     display: inline-flex;
     padding: 3px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     border: 1px solid var(--border);
     background: var(--panel);
 }
@@ -2321,7 +2316,7 @@ button {
 .segmented__option {
     padding: 7px 14px;
     border: none;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: transparent;
     color: var(--muted);
     font-weight: 600;
@@ -2348,7 +2343,7 @@ button {
     align-items: center;
     gap: 10px;
     padding: 6px 14px 6px 8px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     border: 1px solid var(--border);
     background: var(--panel);
     color: var(--heading);
@@ -2440,7 +2435,18 @@ button {
 
 @media (max-width: 430px) {
     .nav__install {
-        padding: 6px 8px;
+        padding: 6px 10px;
+    }
+
+    /* na telefonu jen šipka – s textem hlavička na 320 px přetékala (V4.9) */
+    .nav__install-text {
+        display: none;
+    }
+}
+
+@media (max-width: 340px) {
+    .header .brand__name {
+        font-size: 0.98rem;
     }
 }
 
@@ -2548,7 +2554,7 @@ button {
     justify-self: start;
     display: inline-block;
     padding: 2px 10px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     border: 1px solid var(--accent);
     color: var(--accent);
     font-size: 0.75rem;
@@ -2598,7 +2604,7 @@ button {
 
 .toast {
     padding: 12px 16px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: var(--panel);
     border: 1px solid var(--border);
     box-shadow: var(--shadow);
@@ -2624,7 +2630,7 @@ button {
     flex-shrink: 0;
     padding: 6px 14px;
     border: none;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: var(--accent);
     color: var(--accent-ink);
     font-weight: 700;
@@ -2660,7 +2666,7 @@ button {
     min-width: 22px;
     height: 22px;
     padding: 0 6px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -2736,7 +2742,7 @@ button {
     align-items: baseline;
     gap: 6px;
     padding: 5px 12px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     border: 1px solid var(--border);
     background: color-mix(in srgb, var(--panel) 70%, transparent);
     font-size: 0.82rem;
@@ -2852,7 +2858,7 @@ button {
 /* úroveň: bronz, stříbro, zlato, platina… */
 .tier {
     padding: 1px 8px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     font-family: var(--font-body);
     font-size: 0.68rem;
     font-weight: 700;
@@ -2877,7 +2883,7 @@ button {
 .tier-dot {
     width: 22px;
     height: 6px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: var(--border);
 }
 
@@ -2897,7 +2903,7 @@ button {
     align-items: center;
     gap: 8px;
     padding: 7px 14px 7px 8px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     border: 1px solid color-mix(in srgb, var(--c) 60%, var(--border));
     background: color-mix(in srgb, var(--c) 14%, var(--panel));
     color: var(--heading);
@@ -3044,7 +3050,7 @@ button {
     gap: 12px;
     margin: 0 0 14px;
     padding: 12px 16px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     border: 1px solid var(--border);
     background:
         radial-gradient(120% 90% at 0% 0%, var(--gloss), transparent 55%),
@@ -3089,7 +3095,7 @@ button {
     align-items: center;
     gap: 12px;
     padding: 0 8px 0 18px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     border: 1px solid var(--border);
     background: var(--bg);
     color: var(--muted);
@@ -3179,7 +3185,7 @@ button {
     left: 10px;
     z-index: 2;
     padding: 3px 9px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: color-mix(in srgb, var(--bg-deep) 78%, transparent);
     border: 1px solid color-mix(in srgb, var(--c) 60%, transparent);
     color: var(--heading);
@@ -3484,14 +3490,14 @@ button {
 
 .bar-rows__track {
     height: 10px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: var(--panel-hover);
 }
 
 .bar-rows__bar {
     display: block;
     height: 100%;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: var(--bar, var(--accent));
 }
 
@@ -4045,7 +4051,7 @@ button {
     min-width: 18px;
     height: 18px;
     padding: 0 5px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -4111,7 +4117,7 @@ button {
     width: 0;              /* jinak by výchozí šířka pole roztáhla stránku na úzkém telefonu */
     min-width: 0;
     padding: 10px 14px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     border: 1px solid var(--border);
     background: var(--bg-deep);
     color: var(--text);
@@ -4339,7 +4345,7 @@ a.friend-row__name:hover {
 .cmp-venn {
     display: flex;
     height: 26px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     overflow: hidden;
     gap: 2px;
 }
@@ -4499,7 +4505,7 @@ a.friend-row__name:hover {
 .cmp-bar {
     position: relative;
     height: 16px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: color-mix(in srgb, var(--heading) 8%, transparent);
     overflow: hidden;
 }
@@ -4507,7 +4513,7 @@ a.friend-row__name:hover {
 .cmp-bar__fill {
     position: absolute;
     inset: 0 auto 0 0;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
 }
 
 .cmp-bar--mine .cmp-bar__fill { background: var(--you); }
@@ -5174,7 +5180,7 @@ a.friend-row__name:hover {
 
 .sort-select {
     padding: 6px 30px 6px 12px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     border: 1px solid var(--border);
     background-color: var(--panel);
     color: var(--text);
@@ -5402,7 +5408,7 @@ a.friend-row__name:hover {
 .list-card__updated {
     justify-self: start;
     padding: 1px 8px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: var(--accent);
     color: var(--accent-ink);
     font-size: 0.68rem;
@@ -5807,6 +5813,23 @@ a.friend-row__name:hover {
 
 /* ---------- Pevné barvy akcentu (tmavý režim) ---------- */
 /* kontrast: text v akcentu na pozadí ≥ 6,7 : 1, tmavý text na tlačítku ≥ 7,6 : 1 */
+/* mosaz výslovně (V4.9) – vzhledy mají vlastní výchozí akcent, dřív byla mosaz jen „žádná změna“ */
+:root[data-accent="brass"] {
+    --accent: #d4a75a;
+    --accent-strong: #e8bd6d;
+}
+
+/* pevná barva platí i pro hlavní tlačítka, ať si vzhled nastaví cokoli */
+:root[data-accent="brass"],
+:root[data-accent="pink"],
+:root[data-accent="blue"],
+:root[data-accent="green"],
+:root[data-accent="purple"] {
+    --btn: var(--accent);
+    --btn-strong: var(--accent-strong);
+    --btn-ink: var(--accent-ink);
+}
+
 :root[data-accent="pink"] {
     --accent: #f287b7;
     --accent-strong: #f7a3c9;
@@ -5828,6 +5851,11 @@ a.friend-row__name:hover {
 }
 
 /* ---------- Pevné barvy akcentu (světlý režim) – bílý text na tlačítku ≥ 5,8 : 1 ---------- */
+:root[data-theme="light"][data-accent="brass"] {
+    --accent: #825a1c;
+    --accent-strong: #6d4a14;
+}
+
 :root[data-theme="light"][data-accent="pink"] {
     --accent: #b0305f;
     --accent-strong: #962750;
@@ -5839,8 +5867,8 @@ a.friend-row__name:hover {
 }
 
 :root[data-theme="light"][data-accent="green"] {
-    --accent: #1c7349;
-    --accent-strong: #165f3c;
+    --accent: #196c44;
+    --accent-strong: #135536;
 }
 
 :root[data-theme="light"][data-accent="purple"] {
@@ -6049,7 +6077,7 @@ a.friend-row__name:hover {
     align-items: center;
     gap: 8px;
     padding: 6px 12px 6px 6px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     border: 1px solid var(--border);
     background: var(--panel);
     color: var(--text);
@@ -6082,10 +6110,10 @@ a.friend-row__name:hover {
 .swatch__dot--green { background: #56c993; }
 .swatch__dot--purple { background: #b896f2; }
 
-:root[data-theme="light"] .swatch__dot--brass { background: #8f6522; }
+:root[data-theme="light"] .swatch__dot--brass { background: #825a1c; }
 :root[data-theme="light"] .swatch__dot--pink { background: #b0305f; }
 :root[data-theme="light"] .swatch__dot--blue { background: #1d5fa6; }
-:root[data-theme="light"] .swatch__dot--green { background: #1c7349; }
+:root[data-theme="light"] .swatch__dot--green { background: #196c44; }
 :root[data-theme="light"] .swatch__dot--purple { background: #6a42b3; }
 
 .settings-field {
@@ -6382,7 +6410,7 @@ a.friend-row__name:hover {
         min-width: 17px;
         height: 17px;
         padding: 0 4px;
-        border-radius: 999px;
+        border-radius: var(--radius-pill);
         font-size: 10px;
         font-weight: 800;
         line-height: 17px;
@@ -7309,7 +7337,7 @@ a.friend-row__name:hover {
     align-items: center;
     gap: 10px;
     padding: 10px 12px 10px 18px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     border: 1px solid color-mix(in srgb, var(--u) 60%, var(--border));
     background: var(--bg);
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
@@ -7695,7 +7723,7 @@ a.friend-row__name:hover {
 .translation-status {
     font-size: 0.75rem;
     padding: 1px 8px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     border: 1px solid var(--border);
     color: var(--muted);
 }
@@ -7882,7 +7910,7 @@ a.friend-row__name:hover {
     height: 36px;
     padding: 0 8px;
     box-sizing: border-box;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     border: 1px solid var(--border);
     background: var(--bg);
     color: var(--heading);
@@ -8036,7 +8064,7 @@ a.friend-row__name:hover {
     align-self: center;
     margin-left: 6px;
     padding: 1px 8px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.03em;

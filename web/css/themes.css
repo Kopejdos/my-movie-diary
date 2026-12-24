@@ -1,0 +1,785 @@
+/* =====================================================================
+   My Movie Diary – vzhledy Simple, Theater a Party (V4.9)
+   Vrstva nad style.css: jen barvy, písmo a ozdoby, rozložení se nemění.
+
+   Přednost pravidel: proměnné vzhledu jsou v :where(), takže mají stejnou váhu jako
+   výchozí barvy v style.css a pevná barva z nastavení (data-accent) je vždycky přebije.
+   Čitelnost všech kombinací hlídá tests/styles.test.mjs.
+   Náklony používají vlastnost rotate (ne transform), aby se nepraly s posuny při najetí.
+   ===================================================================== */
+
+/* ---------- Písma (OFL) – stáhnou se jen tomu, kdo vzhled používá ---------- */
+@font-face {
+    font-family: "Oswald";
+    font-style: normal;
+    font-weight: 200 700;
+    font-display: swap;
+    src: url("../fonts/oswald-latin-wght-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+@font-face {
+    font-family: "Oswald";
+    font-style: normal;
+    font-weight: 200 700;
+    font-display: swap;
+    src: url("../fonts/oswald-latin-ext-wght-normal.woff2") format("woff2");
+    unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "Oswald";
+    font-style: normal;
+    font-weight: 200 700;
+    font-display: swap;
+    src: url("../fonts/oswald-cyrillic-wght-normal.woff2") format("woff2");
+    unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
+}
+
+@font-face {
+    font-family: "Nunito";
+    font-style: normal;
+    font-weight: 200 1000;
+    font-display: swap;
+    src: url("../fonts/nunito-latin-wght-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+@font-face {
+    font-family: "Nunito";
+    font-style: normal;
+    font-weight: 200 1000;
+    font-display: swap;
+    src: url("../fonts/nunito-latin-ext-wght-normal.woff2") format("woff2");
+    unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "Nunito";
+    font-style: normal;
+    font-weight: 200 1000;
+    font-display: swap;
+    src: url("../fonts/nunito-cyrillic-wght-normal.woff2") format("woff2");
+    unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
+}
+
+/* =====================================================================
+   SIMPLE – bílá, černá a nic navíc
+   ===================================================================== */
+:root:where([data-style="simple"]) {
+    --bg: #101010;
+    --bg-deep: #0a0a0a;
+    --panel: #181818;
+    --panel-hover: #232323;
+    --border: #333333;
+    --text: #e6e6e6;
+    --heading: #ffffff;
+    --muted: #a0a0a0;
+    --accent: #f0f0f0;
+    --accent-strong: #ffffff;
+    --accent-ink: #111111;
+    --dot: transparent;
+    --gloss: transparent;
+    --shadow: none;
+    --radius: 8px;
+    --radius-small: 6px;
+    --radius-pill: 8px;
+    --font-display: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+:root[data-theme="light"]:where([data-style="simple"]) {
+    --bg: #ffffff;
+    --bg-deep: #f5f5f5;
+    --panel: #fefefe;
+    --panel-hover: #f2f2f2;
+    --border: #dddddd;
+    --text: #1f1f1f;
+    --heading: #000000;
+    --muted: #636363;
+    --accent: #222222;
+    --accent-strong: #000000;
+    --accent-ink: #ffffff;
+    --dot: transparent;
+    --gloss: transparent;
+    --shadow: none;
+}
+
+:root[data-style="simple"] body { background: var(--bg); }
+:root[data-style="simple"] body::before,
+:root[data-style="simple"] .hero-card::after { display: none; }
+
+:root[data-style="simple"] .header {
+    background: var(--bg);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+}
+
+:root[data-style="simple"] .brand__name {
+    background: none;
+    color: var(--heading);
+}
+
+:root[data-style="simple"] h1,
+:root[data-style="simple"] h2,
+:root[data-style="simple"] h3,
+:root[data-style="simple"] .brand__name { font-weight: 600; }
+
+:root[data-style="simple"] .eyebrow,
+:root[data-style="simple"] .today-card__label,
+:root[data-style="simple"] .universe-card__badge,
+:root[data-style="simple"] .universe-card__kind,
+:root[data-style="simple"] .setting__legend {
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+:root[data-style="simple"] .hero-card,
+:root[data-style="simple"] .today,
+:root[data-style="simple"] .today-card,
+:root[data-style="simple"] .level-card,
+:root[data-style="simple"] .profile-hero,
+:root[data-style="simple"] .auth-form {
+    border-color: var(--border);
+    border-radius: var(--radius);
+    background: var(--panel);
+}
+
+:root[data-style="simple"] .btn--universe,
+:root[data-style="simple"] .progress__bar,
+:root[data-style="simple"] .universe-card .progress__bar,
+:root[data-style="simple"] .universe-card:hover,
+:root[data-style="simple"] .today-card__poster,
+:root[data-style="simple"] .level-card__badge { box-shadow: none; }
+:root[data-style="simple"] .level-card__badge { background: var(--accent); }
+:root[data-style="simple"] .universe-card:hover { transform: none; }
+
+/* =====================================================================
+   THEATER – světlý: klasické divadlo, tmavý: noční multikino
+   Sametová červená a zlatá jsou v obou stejné (--velvet…, --trim).
+   ===================================================================== */
+:root:where([data-style="theater"]) {
+    --bg: #12102a;
+    --bg-deep: #0c0a1f;
+    --panel: #1c1940;
+    --panel-hover: #27234f;
+    --border: #4a4170;
+    --text: #ebe7fa;
+    --heading: #fff3d6;
+    --muted: #b3add6;
+    --accent: #f0c14b;
+    --accent-strong: #ffd873;
+    --accent-ink: #2b1a17;
+    --btn: #a81c28;
+    --btn-strong: #8f1520;
+    --btn-ink: #ffffff;
+    --gold: #f0c14b;
+    --trim: #d9a526;
+    --velvet: #7d121d;
+    --velvet-panel: #5e0f17;
+    --velvet-heading: #fff3d6;
+    --velvet-muted: #f0d9b5;
+    --velvet-gold: #f5cb5c;
+    --velvet-folds: repeating-linear-gradient(90deg, #5e0f17 0, #8a1520 16px, #a81c28 24px, #7d121d 34px, #5e0f17 44px);
+    --stars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cpolygon points='143.5,63.8 142.5,69.1 146.9,72.1 141.6,72.8 140.2,77.9 137.9,73.1 132.5,73.3 136.4,69.6 134.6,64.6 139.3,67.2' fill='%23fff3d6' opacity='0.75'/%3E%3Cpolygon points='271.5,32.1 272.4,36.9 277.3,37.9 273.0,40.3 273.6,45.2 269.9,41.9 265.4,43.9 267.5,39.4 264.1,35.8 269.0,36.4' fill='%23f0c14b' opacity='0.75'/%3E%3Cpolygon points='229.7,149.8 227.8,155.4 232.2,159.4 226.3,159.3 223.9,164.7 222.1,159.0 216.2,158.4 221.1,155.0 219.8,149.2 224.6,152.7' fill='%23a9a3cf' opacity='0.75'/%3E%3Cpolygon points='37.8,205.7 36.5,211.6 41.5,215.1 35.5,215.7 33.8,221.5 31.3,216.0 25.3,216.1 29.7,212.1 27.7,206.4 33.0,209.4' fill='%23fff3d6' opacity='0.75'/%3E%3Cpolygon points='42.1,38.9 41.2,44.8 46.2,48.0 40.3,48.9 38.9,54.7 36.2,49.4 30.2,49.8 34.5,45.6 32.2,40.0 37.5,42.8' fill='%23f0c14b' opacity='0.75'/%3E%3Cpolygon points='182.2,334.5 182.2,339.2 186.5,341.1 182.0,342.5 181.6,347.2 178.8,343.4 174.2,344.4 177.0,340.6 174.6,336.6 179.1,338.0' fill='%23a9a3cf' opacity='0.75'/%3E%3Cpolygon points='59.7,92.2 61.3,96.9 66.3,97.2 62.3,100.3 63.6,105.1 59.5,102.3 55.3,104.9 56.7,100.2 52.8,97.0 57.8,96.9' fill='%23fff3d6' opacity='0.75'/%3E%3Cpolygon points='261.0,383.0 261.9,388.1 267.1,389.1 261.9,390.0 261.0,395.2 260.0,390.0 254.9,389.1 260.0,388.1' fill='%23f0c14b' opacity='0.75'/%3E%3Cpolygon points='400.5,21.5 401.6,27.5 407.6,28.6 401.6,29.7 400.5,35.8 399.4,29.7 393.4,28.6 399.4,27.5' fill='%23a9a3cf' opacity='0.75'/%3E%3Cpolygon points='353.4,118.8 354.5,124.7 360.4,125.8 354.5,126.9 353.4,132.9 352.3,126.9 346.4,125.8 352.3,124.7' fill='%23fff3d6' opacity='0.75'/%3E%3Cpolygon points='133.4,327.7 134.8,335.1 142.2,336.5 134.8,337.8 133.4,345.2 132.0,337.8 124.6,336.5 132.0,335.1' fill='%23f0c14b' opacity='0.75'/%3E%3Cpolygon points='82.3,232.8 83.8,241.1 92.1,242.6 83.8,244.2 82.3,252.5 80.8,244.2 72.5,242.6 80.8,241.1' fill='%23a9a3cf' opacity='0.75'/%3E%3Cpolygon points='282.2,173.2 283.4,179.8 289.9,181.0 283.4,182.2 282.2,188.8 280.9,182.2 274.4,181.0 280.9,179.8' fill='%23fff3d6' opacity='0.75'/%3E%3Cpolygon points='135.7,234.5 137.2,242.7 145.4,244.2 137.2,245.7 135.7,254.0 134.1,245.7 125.9,244.2 134.1,242.7' fill='%23f0c14b' opacity='0.75'/%3E%3Ccircle cx='328' cy='290' r='1.8' fill='%23a9a3cf' opacity='0.75'/%3E%3Ccircle cx='220' cy='360' r='1.8' fill='%23fff3d6' opacity='0.75'/%3E%3Ccircle cx='302' cy='125' r='1.2' fill='%23f0c14b' opacity='0.75'/%3E%3Ccircle cx='26' cy='277' r='1.0' fill='%23a9a3cf' opacity='0.75'/%3E%3Ccircle cx='316' cy='239' r='1.0' fill='%23fff3d6' opacity='0.75'/%3E%3Ccircle cx='346' cy='388' r='1.0' fill='%23f0c14b' opacity='0.75'/%3E%3Ccircle cx='200' cy='276' r='1.0' fill='%23a9a3cf' opacity='0.75'/%3E%3Ccircle cx='121' cy='176' r='1.4' fill='%23fff3d6' opacity='0.75'/%3E%3Ccircle cx='246' cy='115' r='1.7' fill='%23f0c14b' opacity='0.75'/%3E%3Ccircle cx='391' cy='286' r='1.6' fill='%23a9a3cf' opacity='0.75'/%3E%3Ccircle cx='360' cy='329' r='1.3' fill='%23fff3d6' opacity='0.75'/%3E%3Ccircle cx='167' cy='170' r='1.5' fill='%23f0c14b' opacity='0.75'/%3E%3Ccircle cx='51' cy='155' r='1.6' fill='%23a9a3cf' opacity='0.75'/%3E%3Ccircle cx='20' cy='360' r='0.9' fill='%23fff3d6' opacity='0.75'/%3E%3Ccircle cx='196' cy='204' r='1.5' fill='%23f0c14b' opacity='0.75'/%3E%3Ccircle cx='147' cy='116' r='1.7' fill='%23a9a3cf' opacity='0.75'/%3E%3Ccircle cx='342' cy='75' r='1.6' fill='%23fff3d6' opacity='0.75'/%3E%3Ccircle cx='221' cy='69' r='1.6' fill='%23f0c14b' opacity='0.75'/%3E%3Ccircle cx='227' cy='21' r='1.3' fill='%23a9a3cf' opacity='0.75'/%3E%3Ccircle cx='77' cy='319' r='1.0' fill='%23fff3d6' opacity='0.75'/%3E%3C/svg%3E");
+    --dot: transparent;
+    --shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+    --gloss: rgba(240, 193, 75, 0.07);
+    --radius: 8px;
+    --radius-small: 5px;
+    --radius-pill: 6px;
+    --font-display: "Oswald", "Arial Narrow", "Inter", system-ui, sans-serif;
+}
+
+:root[data-theme="light"]:where([data-style="theater"]) {
+    --bg: #f6efe0;
+    --bg-deep: #ede2cb;
+    --panel: #fffaf0;
+    --panel-hover: #f8eed9;
+    --border: #dfc88f;
+    --text: #2b1a17;
+    --heading: #5e0f17;
+    --muted: #6b5648;
+    --accent: #a81c28;
+    --accent-strong: #8f1520;
+    --accent-ink: #ffffff;
+    --gold: #7f5a0e;
+    /* „tmavé hvězdy“ – barvy nočního kina na slonové kosti */
+    --stars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cpolygon points='143.5,63.8 142.5,69.1 146.9,72.1 141.6,72.8 140.2,77.9 137.9,73.1 132.5,73.3 136.4,69.6 134.6,64.6 139.3,67.2' fill='%2335306a' opacity='0.42'/%3E%3Cpolygon points='271.5,32.1 272.4,36.9 277.3,37.9 273.0,40.3 273.6,45.2 269.9,41.9 265.4,43.9 267.5,39.4 264.1,35.8 269.0,36.4' fill='%236a5fc0' opacity='0.42'/%3E%3Cpolygon points='229.7,149.8 227.8,155.4 232.2,159.4 226.3,159.3 223.9,164.7 222.1,159.0 216.2,158.4 221.1,155.0 219.8,149.2 224.6,152.7' fill='%23a9822a' opacity='0.42'/%3E%3Cpolygon points='37.8,205.7 36.5,211.6 41.5,215.1 35.5,215.7 33.8,221.5 31.3,216.0 25.3,216.1 29.7,212.1 27.7,206.4 33.0,209.4' fill='%2335306a' opacity='0.42'/%3E%3Cpolygon points='42.1,38.9 41.2,44.8 46.2,48.0 40.3,48.9 38.9,54.7 36.2,49.4 30.2,49.8 34.5,45.6 32.2,40.0 37.5,42.8' fill='%236a5fc0' opacity='0.42'/%3E%3Cpolygon points='182.2,334.5 182.2,339.2 186.5,341.1 182.0,342.5 181.6,347.2 178.8,343.4 174.2,344.4 177.0,340.6 174.6,336.6 179.1,338.0' fill='%23a9822a' opacity='0.42'/%3E%3Cpolygon points='59.7,92.2 61.3,96.9 66.3,97.2 62.3,100.3 63.6,105.1 59.5,102.3 55.3,104.9 56.7,100.2 52.8,97.0 57.8,96.9' fill='%2335306a' opacity='0.42'/%3E%3Cpolygon points='261.0,383.0 261.9,388.1 267.1,389.1 261.9,390.0 261.0,395.2 260.0,390.0 254.9,389.1 260.0,388.1' fill='%236a5fc0' opacity='0.42'/%3E%3Cpolygon points='400.5,21.5 401.6,27.5 407.6,28.6 401.6,29.7 400.5,35.8 399.4,29.7 393.4,28.6 399.4,27.5' fill='%23a9822a' opacity='0.42'/%3E%3Cpolygon points='353.4,118.8 354.5,124.7 360.4,125.8 354.5,126.9 353.4,132.9 352.3,126.9 346.4,125.8 352.3,124.7' fill='%2335306a' opacity='0.42'/%3E%3Cpolygon points='133.4,327.7 134.8,335.1 142.2,336.5 134.8,337.8 133.4,345.2 132.0,337.8 124.6,336.5 132.0,335.1' fill='%236a5fc0' opacity='0.42'/%3E%3Cpolygon points='82.3,232.8 83.8,241.1 92.1,242.6 83.8,244.2 82.3,252.5 80.8,244.2 72.5,242.6 80.8,241.1' fill='%23a9822a' opacity='0.42'/%3E%3Cpolygon points='282.2,173.2 283.4,179.8 289.9,181.0 283.4,182.2 282.2,188.8 280.9,182.2 274.4,181.0 280.9,179.8' fill='%2335306a' opacity='0.42'/%3E%3Cpolygon points='135.7,234.5 137.2,242.7 145.4,244.2 137.2,245.7 135.7,254.0 134.1,245.7 125.9,244.2 134.1,242.7' fill='%236a5fc0' opacity='0.42'/%3E%3Ccircle cx='328' cy='290' r='1.8' fill='%23a9822a' opacity='0.42'/%3E%3Ccircle cx='220' cy='360' r='1.8' fill='%2335306a' opacity='0.42'/%3E%3Ccircle cx='302' cy='125' r='1.2' fill='%236a5fc0' opacity='0.42'/%3E%3Ccircle cx='26' cy='277' r='1.0' fill='%23a9822a' opacity='0.42'/%3E%3Ccircle cx='316' cy='239' r='1.0' fill='%2335306a' opacity='0.42'/%3E%3Ccircle cx='346' cy='388' r='1.0' fill='%236a5fc0' opacity='0.42'/%3E%3Ccircle cx='200' cy='276' r='1.0' fill='%23a9822a' opacity='0.42'/%3E%3Ccircle cx='121' cy='176' r='1.4' fill='%2335306a' opacity='0.42'/%3E%3Ccircle cx='246' cy='115' r='1.7' fill='%236a5fc0' opacity='0.42'/%3E%3Ccircle cx='391' cy='286' r='1.6' fill='%23a9822a' opacity='0.42'/%3E%3Ccircle cx='360' cy='329' r='1.3' fill='%2335306a' opacity='0.42'/%3E%3Ccircle cx='167' cy='170' r='1.5' fill='%236a5fc0' opacity='0.42'/%3E%3Ccircle cx='51' cy='155' r='1.6' fill='%23a9822a' opacity='0.42'/%3E%3Ccircle cx='20' cy='360' r='0.9' fill='%2335306a' opacity='0.42'/%3E%3Ccircle cx='196' cy='204' r='1.5' fill='%236a5fc0' opacity='0.42'/%3E%3Ccircle cx='147' cy='116' r='1.7' fill='%23a9822a' opacity='0.42'/%3E%3Ccircle cx='342' cy='75' r='1.6' fill='%2335306a' opacity='0.42'/%3E%3Ccircle cx='221' cy='69' r='1.6' fill='%236a5fc0' opacity='0.42'/%3E%3Ccircle cx='227' cy='21' r='1.3' fill='%23a9822a' opacity='0.42'/%3E%3Ccircle cx='77' cy='319' r='1.0' fill='%2335306a' opacity='0.42'/%3E%3C/svg%3E");
+    --dot: transparent;
+    --shadow: 0 12px 30px rgba(94, 15, 23, 0.16);
+    --gloss: rgba(255, 255, 255, 0.6);
+}
+
+:root[data-style="theater"] body { background: var(--bg); }
+
+/* hvězdy po celém pozadí */
+:root[data-style="theater"] body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;               /* za oponou */
+    pointer-events: none;
+    background: var(--stars) center top / 420px 420px;
+}
+
+:root[data-style="theater"][data-theme="dark"] body::after { animation: theater-twinkle 5s ease-in-out infinite alternate; }
+
+@keyframes theater-twinkle {
+    from { opacity: 0.55; }
+    to { opacity: 1; }
+}
+
+/* samet: hlavička, uvítání, Co dneska?, úroveň a profil */
+:root[data-style="theater"] .header,
+:root[data-style="theater"] .tabbar,
+:root[data-style="theater"] .hero-card,
+:root[data-style="theater"] .level-card,
+:root[data-style="theater"] .profile-hero {
+    --heading: var(--velvet-heading);
+    --text: var(--velvet-heading);
+    --muted: var(--velvet-muted);
+    --panel: var(--velvet-panel);
+    --panel-hover: #4a0b12;
+    --border: color-mix(in srgb, var(--trim) 55%, transparent);
+    --accent: var(--velvet-gold);
+    --accent-strong: #ffe08a;
+    --accent-ink: #2b1a17;
+    --btn: var(--velvet-gold);
+    --btn-strong: #ffe08a;
+    --btn-ink: #2b1a17;
+    --u: var(--velvet-gold);
+    --u-fill: var(--velvet-gold);
+    --u-ink: #2b1a17;
+    --danger: #ffb3ab;
+    --success: #a6e3bd;
+    color: var(--text);
+}
+
+:root[data-style="theater"] .header,
+:root[data-style="theater"] .tabbar {
+    background: var(--velvet);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+}
+
+:root[data-style="theater"] .header { border-bottom: 3px solid var(--trim); }
+:root[data-style="theater"] .tabbar { border-top: 3px solid var(--trim); }
+
+/* řasená opona se zlatým lemem pod hlavičkou */
+:root[data-style="theater"] .header::after {
+    content: "";
+    position: absolute;
+    top: calc(100% + 3px);
+    left: 0;
+    right: 0;
+    height: 15px;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 0, var(--velvet) 0 11px, var(--trim) 11.5px 13.5px, transparent 14px) 50% 0 / 28px 15px repeat-x;
+}
+
+@media (max-width: 599px) {
+    :root[data-style="theater"] .header::after {
+        height: 10px;
+        background: radial-gradient(circle at 50% 0, var(--velvet) 0 7px, var(--trim) 7.5px 9px, transparent 9.5px) 50% 0 / 19px 10px repeat-x;
+    }
+}
+
+:root[data-style="theater"] .brand__name {
+    background-image: linear-gradient(100deg, #fff3d6 20%, var(--velvet-gold) 80%);
+    letter-spacing: 0.04em;
+}
+
+/* opona po stranách – jen kde vedle obsahu zbývá místo */
+@media (min-width: 1240px) {
+    :root[data-style="theater"] body::before {
+        --curtain: max(0px, (100vw - var(--content-width)) / 2 - 16px);
+        background:
+            linear-gradient(var(--trim), var(--trim)) var(--curtain) 0 / 4px 100% no-repeat,
+            linear-gradient(var(--trim), var(--trim)) calc(100% - var(--curtain)) 0 / 4px 100% no-repeat,
+            var(--velvet-folds) 0 0 / var(--curtain) 100% no-repeat,
+            var(--velvet-folds) 100% 0 / var(--curtain) 100% no-repeat;
+    }
+}
+
+:root[data-style="theater"] .hero-card,
+:root[data-style="theater"] .today,
+:root[data-style="theater"] .level-card,
+:root[data-style="theater"] .profile-hero {
+    border: 2px solid var(--trim);
+    border-radius: var(--radius);
+    background:
+        linear-gradient(180deg, rgba(43, 5, 10, 0.25), rgba(43, 5, 10, 0.55)),
+        var(--velvet-folds);
+    box-shadow: inset 0 0 0 4px var(--velvet-panel), inset 0 0 0 5px var(--trim), var(--shadow);
+}
+
+:root[data-style="theater"] .today__title { color: var(--velvet-heading); }
+:root[data-style="theater"] .today .eyebrow { color: var(--velvet-gold); }
+:root[data-style="theater"] .today-card--empty { background: var(--panel); }
+
+/* nadpisy: úzké kinové písmo velkými písmeny, pod nimi zlaté žárovky */
+:root[data-style="theater"] h1,
+:root[data-style="theater"] h2,
+:root[data-style="theater"] h3,
+:root[data-style="theater"] .btn,
+:root[data-style="theater"] .kind-tab,
+:root[data-style="theater"] .nav__link,
+:root[data-style="theater"] .tab,
+:root[data-style="theater"] .universe-card__title,
+:root[data-style="theater"] .stat-tile__value {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+:root[data-style="theater"] h1,
+:root[data-style="theater"] h2,
+:root[data-style="theater"] h3 {
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+:root[data-style="theater"] .section-title,
+:root[data-style="theater"] .page-header,
+:root[data-style="theater"] .film-page h2 {
+    padding-bottom: 9px;
+    background: radial-gradient(circle, var(--trim) 0 2.2px, transparent 2.8px) 0 100% / 13px 6px repeat-x;
+}
+
+:root[data-style="theater"] .film-mine h2 {
+    padding-bottom: 0;
+    background: none;
+}
+
+:root[data-style="theater"] .section-title h2::before,
+:root[data-style="theater"] .film-page h2::before,
+:root[data-style="theater"] .coming-soon__head h2::before {
+    content: "★";
+    content: "★" / "";
+    margin-right: 0.4em;
+    font-size: 0.75em;
+    color: var(--trim);
+}
+
+/* zlatá na drobných textech */
+:root[data-style="theater"] .universe-card__meta,
+:root[data-style="theater"] .today-card__reason,
+:root[data-style="theater"] .kind-heading .muted,
+:root[data-style="theater"] .kind-tab__count,
+:root[data-style="theater"] .stat-tile__label,
+:root[data-style="theater"] .stat-tile__sub,
+:root[data-style="theater"] .soon-card__date,
+:root[data-style="theater"] .today-card__label,
+:root[data-style="theater"] .section-title .muted,
+:root[data-style="theater"] .jump-back__intro,
+:root[data-style="theater"] .footer,
+:root[data-style="theater"] .footer a,
+:root[data-style="theater"] .setting__legend,
+:root[data-style="theater"] .film-hero__line,
+:root[data-style="theater"] .pill { color: var(--gold); }
+
+:root[data-style="theater"] .header .pill,
+:root[data-style="theater"] .hero-card .pill,
+:root[data-style="theater"] .level-card .pill,
+:root[data-style="theater"] .profile-hero .pill { color: var(--velvet-gold); }
+:root[data-style="theater"] .pill { border-color: color-mix(in srgb, var(--trim) 60%, transparent); }
+
+/* karty jako vstupenky: zlatá linka uvnitř okraje */
+:root[data-style="theater"] .universe-card,
+:root[data-style="theater"] .today-card,
+:root[data-style="theater"] .film,
+:root[data-style="theater"] .stat-tile,
+:root[data-style="theater"] .stats-panel,
+:root[data-style="theater"] .settings-card,
+:root[data-style="theater"] .soon-card,
+:root[data-style="theater"] .list-card,
+:root[data-style="theater"] .achievement,
+:root[data-style="theater"] .modal,
+:root[data-style="theater"] .auth-form,
+:root[data-style="theater"] .film-mine,
+:root[data-style="theater"] .up-next {
+    border-color: color-mix(in srgb, var(--trim) 65%, var(--border));
+}
+
+:root[data-style="theater"] .stat-tile,
+:root[data-style="theater"] .stats-panel,
+:root[data-style="theater"] .settings-card,
+:root[data-style="theater"] .today-card,
+:root[data-style="theater"] .modal,
+:root[data-style="theater"] .film-mine,
+:root[data-style="theater"] .up-next {
+    outline: 1px solid color-mix(in srgb, var(--trim) 45%, transparent);
+    outline-offset: -5px;
+}
+
+:root[data-style="theater"] .universe-card:hover {
+    border-color: var(--trim);
+    box-shadow: 0 0 0 2px var(--trim), 0 16px 34px color-mix(in srgb, var(--trim) 30%, transparent);
+}
+
+:root[data-style="theater"] .btn {
+    border-color: var(--trim);
+    font-weight: 500;
+}
+
+:root[data-style="theater"] .kind-tab--active,
+:root[data-style="theater"] .nav__link--active {
+    border-color: transparent;
+    background: radial-gradient(circle, var(--trim) 0 2px, transparent 2.6px) 50% 100% / 9px 5px repeat-x;
+}
+
+:root[data-style="theater"] .footer { border-top: 3px solid var(--trim); }
+
+/* =====================================================================
+   PARTY – barevné, natočené a bez hlavy a paty
+   Šest sytých barev (--party-1 až 6) je stejných ve světlém i tmavém režimu; prvky
+   v řadě se v nich střídají přes --pc. Písmo na nich je vždycky --party-ink.
+   ===================================================================== */
+:root:where([data-style="party"]) {
+    --bg: #1c1130;
+    --bg-deep: #150c26;
+    --panel: #2a1b46;
+    --panel-hover: #37245b;
+    --border: #5a4388;
+    --text: #f3ecff;
+    --heading: #ffffff;
+    --muted: #c0b1db;
+    --accent: #c9a2ff;
+    --accent-strong: #dcc2ff;
+    --accent-ink: #1c1130;
+    --btn: #7a2fe0;
+    --btn-strong: #6a22cc;
+    --btn-ink: #ffffff;
+    --party-1: #ffcb2e;
+    --party-2: #ff7ab3;
+    --party-3: #5fb0ff;
+    --party-4: #ff8a1f;
+    --party-5: #b993ff;
+    --party-6: #ff7468;
+    --party-ink: #2a1745;
+    --confetti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Crect x='-5' y='-3' width='10' height='6' rx='1' transform='translate(164 200) rotate(173) scale(1)' fill='%23ffcb2e'/%3E%3Ccircle r='4' transform='translate(323 168) rotate(176) scale(1)' fill='%23ff8a1f'/%3E%3Cpath d='M0-6 5 4-5 4z' transform='translate(74 184) rotate(112) scale(1)' fill='%23ff5fa2'/%3E%3Crect x='-2' y='-7' width='4' height='14' rx='2' transform='translate(224 278) rotate(126) scale(1)' fill='%232f8bff'/%3E%3Cpath transform='translate(44 114) rotate(148) scale(1)' d='M-9 0q3-6 6 0t6 0 6 0' fill='none' stroke='%23f04438' stroke-width='2.5' stroke-linecap='round'/%3E%3Crect x='-5' y='-3' width='10' height='6' rx='1' transform='translate(42 284) rotate(176) scale(1)' fill='%238b45f0'/%3E%3Ccircle r='4' transform='translate(245 26) rotate(22) scale(1)' fill='%23ffcb2e'/%3E%3Cpath d='M0-6 5 4-5 4z' transform='translate(342 336) rotate(56) scale(1)' fill='%23ff8a1f'/%3E%3Crect x='-2' y='-7' width='4' height='14' rx='2' transform='translate(232 219) rotate(112) scale(1)' fill='%23ff5fa2'/%3E%3Cpath transform='translate(65 17) rotate(134) scale(1)' d='M-9 0q3-6 6 0t6 0 6 0' fill='none' stroke='%232f8bff' stroke-width='2.5' stroke-linecap='round'/%3E%3Crect x='-5' y='-3' width='10' height='6' rx='1' transform='translate(190 32) rotate(143) scale(1)' fill='%23f04438'/%3E%3Ccircle r='4' transform='translate(22 168) rotate(74) scale(1)' fill='%238b45f0'/%3E%3Cpath d='M0-6 5 4-5 4z' transform='translate(160 295) rotate(143) scale(1)' fill='%23ffcb2e'/%3E%3Crect x='-2' y='-7' width='4' height='14' rx='2' transform='translate(166 105) rotate(163) scale(1)' fill='%23ff8a1f'/%3E%3Cpath transform='translate(294 250) rotate(42) scale(1)' d='M-9 0q3-6 6 0t6 0 6 0' fill='none' stroke='%23ff5fa2' stroke-width='2.5' stroke-linecap='round'/%3E%3Crect x='-5' y='-3' width='10' height='6' rx='1' transform='translate(118 89) rotate(133) scale(1)' fill='%232f8bff'/%3E%3Ccircle r='4' transform='translate(109 36) rotate(131) scale(1)' fill='%23f04438'/%3E%3Cpath d='M0-6 5 4-5 4z' transform='translate(269 147) rotate(143) scale(1)' fill='%238b45f0'/%3E%3Crect x='-2' y='-7' width='4' height='14' rx='2' transform='translate(12 82) rotate(65) scale(1)' fill='%23ffcb2e'/%3E%3Cpath transform='translate(37 223) rotate(79) scale(1)' d='M-9 0q3-6 6 0t6 0 6 0' fill='none' stroke='%23ff8a1f' stroke-width='2.5' stroke-linecap='round'/%3E%3Crect x='-5' y='-3' width='10' height='6' rx='1' transform='translate(274 103) rotate(171) scale(1)' fill='%23ff5fa2'/%3E%3Ccircle r='4' transform='translate(336 267) rotate(97) scale(1)' fill='%232f8bff'/%3E%3Cpath d='M0-6 5 4-5 4z' transform='translate(200 162) rotate(156) scale(1)' fill='%23f04438'/%3E%3Crect x='-2' y='-7' width='4' height='14' rx='2' transform='translate(114 309) rotate(53) scale(1)' fill='%238b45f0'/%3E%3Cpath transform='translate(46 344) rotate(77) scale(1)' d='M-9 0q3-6 6 0t6 0 6 0' fill='none' stroke='%23ffcb2e' stroke-width='2.5' stroke-linecap='round'/%3E%3Crect x='-5' y='-3' width='10' height='6' rx='1' transform='translate(137 164) rotate(36) scale(1)' fill='%23ff8a1f'/%3E%3Ccircle r='4' transform='translate(73 64) rotate(139) scale(1)' fill='%23ff5fa2'/%3E%3Cpath d='M0-6 5 4-5 4z' transform='translate(260 328) rotate(134) scale(1)' fill='%232f8bff'/%3E%3Crect x='-2' y='-7' width='4' height='14' rx='2' transform='translate(92 249) rotate(69) scale(1)' fill='%23f04438'/%3E%3Cpath transform='translate(212 111) rotate(146) scale(1)' d='M-9 0q3-6 6 0t6 0 6 0' fill='none' stroke='%238b45f0' stroke-width='2.5' stroke-linecap='round'/%3E%3Crect x='-5' y='-3' width='10' height='6' rx='1' transform='translate(320 81) rotate(127) scale(1)' fill='%23ffcb2e'/%3E%3Ccircle r='4' transform='translate(293 297) rotate(51) scale(1)' fill='%23ff8a1f'/%3E%3Cpath d='M0-6 5 4-5 4z' transform='translate(305 26) rotate(105) scale(1)' fill='%23ff5fa2'/%3E%3Crect x='-2' y='-7' width='4' height='14' rx='2' transform='translate(186 255) rotate(137) scale(1)' fill='%232f8bff'/%3E%3C/svg%3E");
+    --dot: transparent;
+    --gloss: transparent;
+    --shadow: 0 8px 0 rgba(0, 0, 0, 0.3);
+    --radius: 20px;
+    --radius-small: 12px;
+    --font-display: "Nunito", system-ui, sans-serif;
+    --font-body: "Nunito", system-ui, sans-serif;
+}
+
+:root[data-theme="light"]:where([data-style="party"]) {
+    --bg: #fff6e9;
+    --bg-deep: #ffeccf;
+    --panel: #ffffff;
+    --panel-hover: #fff0fa;
+    --border: #d9c2f2;
+    --text: #2a1745;
+    --heading: #2a1746;
+    --muted: #655480;
+    --accent: #7a2fe0;
+    --accent-strong: #6a22cc;
+    --accent-ink: #ffffff;
+    --dot: transparent;
+    --gloss: transparent;
+    --shadow: 0 8px 0 rgba(42, 23, 69, 0.12);
+}
+
+:root[data-style="party"] body { background: var(--bg); }
+
+/* padající konfety: vrstva je o jednu dlaždici vyšší a posouvá se přesně o ni */
+:root[data-style="party"] body::after {
+    content: "";
+    position: fixed;
+    inset: -360px 0 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--confetti) center top / 360px 360px;
+    opacity: 0.5;
+    animation: party-fall 24s linear infinite;
+}
+
+@keyframes party-fall {
+    to { transform: translateY(360px); }
+}
+
+@keyframes party-wobble {
+    0%, 100% { rotate: 0deg; }
+    30% { rotate: -3deg; }
+    65% { rotate: 3deg; }
+}
+
+:root[data-style="party"] h1,
+:root[data-style="party"] h2,
+:root[data-style="party"] h3,
+:root[data-style="party"] .brand__name,
+:root[data-style="party"] .btn,
+:root[data-style="party"] .chip,
+:root[data-style="party"] .kind-tab,
+:root[data-style="party"] .nav__link,
+:root[data-style="party"] .tab,
+:root[data-style="party"] .film__title,
+:root[data-style="party"] .segmented__option { font-weight: 900; }
+
+/* střídání barev v řadách */
+:root[data-style="party"] :is(.universe-grid, .film-list, .today__grid, .stat-tiles, .stats-grid, .achievement-grid, .list-grid, .soon-card__grid, .coming-soon__grid, .settings-column, .chips, .pills, .film__meta, .kind-tabs, .cmp-grid) > :nth-child(6n+1) { --pc: var(--party-1); }
+:root[data-style="party"] :is(.universe-grid, .film-list, .today__grid, .stat-tiles, .stats-grid, .achievement-grid, .list-grid, .soon-card__grid, .coming-soon__grid, .settings-column, .chips, .pills, .film__meta, .kind-tabs, .cmp-grid) > :nth-child(6n+2) { --pc: var(--party-2); }
+:root[data-style="party"] :is(.universe-grid, .film-list, .today__grid, .stat-tiles, .stats-grid, .achievement-grid, .list-grid, .soon-card__grid, .coming-soon__grid, .settings-column, .chips, .pills, .film__meta, .kind-tabs, .cmp-grid) > :nth-child(6n+3) { --pc: var(--party-3); }
+:root[data-style="party"] :is(.universe-grid, .film-list, .today__grid, .stat-tiles, .stats-grid, .achievement-grid, .list-grid, .soon-card__grid, .coming-soon__grid, .settings-column, .chips, .pills, .film__meta, .kind-tabs, .cmp-grid) > :nth-child(6n+4) { --pc: var(--party-4); }
+:root[data-style="party"] :is(.universe-grid, .film-list, .today__grid, .stat-tiles, .stats-grid, .achievement-grid, .list-grid, .soon-card__grid, .coming-soon__grid, .settings-column, .chips, .pills, .film__meta, .kind-tabs, .cmp-grid) > :nth-child(6n+5) { --pc: var(--party-5); }
+:root[data-style="party"] :is(.universe-grid, .film-list, .today__grid, .stat-tiles, .stats-grid, .achievement-grid, .list-grid, .soon-card__grid, .coming-soon__grid, .settings-column, .chips, .pills, .film__meta, .kind-tabs, .cmp-grid) > :nth-child(6n+6) { --pc: var(--party-6); }
+
+/* hlavička s pruhem všech barev */
+:root[data-style="party"] .header,
+:root[data-style="party"] .tabbar {
+    --stripes: repeating-linear-gradient(90deg, var(--party-1) 0 26px, var(--party-2) 26px 52px, var(--party-3) 52px 78px, var(--party-4) 78px 104px, var(--party-5) 104px 130px, var(--party-6) 130px 156px) 6;
+    box-shadow: none;
+}
+
+:root[data-style="party"] .header {
+    border-bottom: 6px solid;
+    border-image: var(--stripes);
+}
+
+:root[data-style="party"] .tabbar {
+    border-top: 6px solid;
+    border-image: var(--stripes);
+}
+
+:root[data-style="party"] .brand__name { background-image: linear-gradient(90deg, #ff7ab3, #ff8a1f 45%, #b993ff); }
+:root[data-style="party"][data-theme="light"] .brand__name { background-image: linear-gradient(90deg, #7a2fe0, #d6246e 55%, #c2410c); }
+:root[data-style="party"] .brand:hover .brand__icon { animation: party-wobble 0.5s ease-in-out infinite; }
+
+/* nadpisy: h1 s barevným stínem, h2 jako nakřivo nalepená samolepka */
+:root[data-style="party"] h1 {
+    rotate: -1deg;
+    text-shadow: 2px 2px 0 var(--party-2), 4px 4px 0 var(--party-1);
+}
+
+:root[data-style="party"][data-theme="dark"] h1 { text-shadow: 2px 2px 0 #7a2fe0, 4px 4px 0 #d6246e; }
+
+:root[data-style="party"] .section-title h2,
+:root[data-style="party"] .film-page h2,
+:root[data-style="party"] .coming-soon__head h2,
+:root[data-style="party"] .kind-heading h3 {
+    --ps: var(--party-1);
+    width: fit-content;
+    padding: 0.15em 0.65em;
+    border-radius: 14px;
+    background: var(--ps);
+    color: var(--party-ink);
+    rotate: -2deg;
+    box-shadow: 0 4px 0 color-mix(in srgb, var(--ps) 60%, #000);
+}
+
+:root[data-style="party"] .section-title:nth-of-type(even) h2,
+:root[data-style="party"] .jump-back .section-title h2,
+:root[data-style="party"] .film-page > :nth-child(even) h2,
+:root[data-style="party"] .collection-section:nth-of-type(even) h3 {
+    --ps: var(--party-3);
+    rotate: 1.5deg;
+}
+
+:root[data-style="party"] .film-page > :nth-child(3n) h2,
+:root[data-style="party"] .coming-soon__head h2,
+:root[data-style="party"] .collection-section:nth-of-type(3n) h3 { --ps: var(--party-2); }
+:root[data-style="party"] .film-page > :nth-child(5n) h2,
+:root[data-style="party"] .collection-section:nth-of-type(4n) h3 { --ps: var(--party-4); }
+
+/* odložené vykreslení sekcí ořezává obsah přesně po okraj – nakloněné karty potřebují rezervu */
+:root[data-style="party"] .collection-section {
+    margin-inline: -10px;
+    padding: 6px 10px 12px;
+}
+
+:root[data-style="party"] .eyebrow {
+    padding: 2px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--party-2);
+    color: var(--party-ink);
+    rotate: -2deg;
+    justify-self: start;
+}
+
+/* vystouplá tlačítka; vedlejší tlačítka střídají barvy */
+:root[data-style="party"] .btn {
+    border-color: transparent;
+    box-shadow: 0 4px 0 color-mix(in srgb, var(--pb, var(--btn)) 60%, #000);
+    transition: rotate 0.15s, scale 0.15s, translate 0.1s, box-shadow 0.1s, background 0.15s;
+}
+
+:root[data-style="party"] .btn:not(.btn--primary, .btn--universe, .btn--today, .btn--danger, .btn--google) {
+    --pb: var(--party-1);
+    background: var(--pb);
+    color: var(--party-ink);
+    rotate: -1.5deg;
+}
+
+:root[data-style="party"] .btn:not(.btn--primary, .btn--universe, .btn--today, .btn--danger, .btn--google):nth-child(4n+2) { --pb: var(--party-3); rotate: 1.5deg; }
+:root[data-style="party"] .btn:not(.btn--primary, .btn--universe, .btn--today, .btn--danger, .btn--google):nth-child(4n+3) { --pb: var(--party-2); rotate: -1deg; }
+:root[data-style="party"] .btn:not(.btn--primary, .btn--universe, .btn--today, .btn--danger, .btn--google):nth-child(4n+4) { --pb: var(--party-4); rotate: 2deg; }
+:root[data-style="party"] .btn--universe { --pb: var(--u-fill, var(--u)); }
+:root[data-style="party"] .btn--today { --pb: var(--c-fill, var(--c)); }
+:root[data-style="party"] .btn--block { rotate: none; }
+
+:root[data-style="party"] .btn:hover:not(:disabled) {
+    rotate: 0deg;
+    scale: 1.06;
+}
+
+:root[data-style="party"] .btn:active:not(:disabled) {
+    translate: 0 3px;
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--pb, var(--btn)) 60%, #000);
+}
+
+/* zapnutá volba musí být v té barevnosti poznat: tmavý podklad, žluté písmo a rámeček */
+:root[data-style="party"] .btn.favorite-btn--on,
+:root[data-style="party"] .btn.star-label--active,
+:root[data-style="party"] .btn.list-follow--on,
+:root[data-style="party"] .btn.req-vote--on,
+:root[data-style="party"] .chip.chip--active,
+:root[data-style="party"] .chip.chip--active:hover {
+    background: var(--party-ink);
+    border-color: var(--party-1);
+    color: var(--party-1);
+}
+
+/* žetony a štítky jako samolepky */
+:root[data-style="party"] .chip {
+    border-color: transparent;
+    background: var(--pc, var(--party-1));
+    color: var(--party-ink);
+}
+
+:root[data-style="party"] .chip:hover { color: var(--party-ink); }
+:root[data-style="party"] .chip:nth-child(odd) { rotate: -2deg; }
+:root[data-style="party"] .chip:nth-child(even) { rotate: 1.5deg; }
+
+:root[data-style="party"] .pill:not(.pill--danger) {
+    border-color: transparent;
+    background: var(--pc, var(--party-1));
+    color: var(--party-ink);
+    font-weight: 800;
+}
+
+:root[data-style="party"] .pill:not(.pill--danger) .pill__sub { color: inherit; }
+:root[data-style="party"] .pill:nth-child(odd) { rotate: -3deg; }
+:root[data-style="party"] .pill:nth-child(even) { rotate: 2deg; }
+:root[data-style="party"] .universe-card__badge { rotate: 5deg; }
+
+/* karty: přerušovaný barevný rámeček a mírný náklon */
+:root[data-style="party"] .universe-card,
+:root[data-style="party"] .today-card,
+:root[data-style="party"] .film,
+:root[data-style="party"] .stat-tile,
+:root[data-style="party"] .stats-panel,
+:root[data-style="party"] .settings-card,
+:root[data-style="party"] .soon-card,
+:root[data-style="party"] .list-card,
+:root[data-style="party"] .achievement,
+:root[data-style="party"] .auth-form,
+:root[data-style="party"] .modal,
+:root[data-style="party"] .film-mine,
+:root[data-style="party"] .up-next,
+:root[data-style="party"] .public-card,
+:root[data-style="party"] .about-card,
+:root[data-style="party"] .danger-card {
+    border: 2px dashed var(--pc, var(--party-2));
+}
+
+:root[data-style="party"] .stat-tile,
+:root[data-style="party"] .achievement--unlocked { background: color-mix(in srgb, var(--pc, var(--party-2)) 14%, var(--panel)); }
+
+:root[data-style="party"] .universe-card,
+:root[data-style="party"] .soon-card,
+:root[data-style="party"] .list-card,
+:root[data-style="party"] .stat-tile { transition: rotate 0.2s, scale 0.2s, transform 0.18s, box-shadow 0.18s; }
+:root[data-style="party"] .universe-card:nth-child(odd),
+:root[data-style="party"] .soon-card:nth-child(odd),
+:root[data-style="party"] .list-card:nth-child(odd),
+:root[data-style="party"] .stat-tile:nth-child(odd) { rotate: -1.6deg; }
+:root[data-style="party"] .universe-card:nth-child(even),
+:root[data-style="party"] .soon-card:nth-child(even),
+:root[data-style="party"] .list-card:nth-child(even),
+:root[data-style="party"] .stat-tile:nth-child(even) { rotate: 1.4deg; }
+:root[data-style="party"] .universe-card:nth-child(3n),
+:root[data-style="party"] .stat-tile:nth-child(3n) { rotate: 2.4deg; }
+:root[data-style="party"] .today-card:nth-child(odd) { rotate: -0.7deg; }
+:root[data-style="party"] .today-card:nth-child(even) { rotate: 0.7deg; }
+
+:root[data-style="party"] .universe-card:hover,
+:root[data-style="party"] .soon-card:hover,
+:root[data-style="party"] .list-card:hover,
+:root[data-style="party"] .stat-tile:hover {
+    rotate: 0deg;
+    scale: 1.04;
+}
+
+/* v dlouhém seznamu filmů se naklání jen plakát, řádky zůstanou rovné a čitelné */
+:root[data-style="party"] .film-list > :nth-child(odd) .film__poster { rotate: -4deg; }
+:root[data-style="party"] .film-list > :nth-child(even) .film__poster { rotate: 3deg; }
+:root[data-style="party"] .today-card__poster,
+:root[data-style="party"] .film-hero__poster { rotate: -2.5deg; }
+
+:root[data-style="party"] .hero-card,
+:root[data-style="party"] .today,
+:root[data-style="party"] .level-card,
+:root[data-style="party"] .profile-hero {
+    border: 3px dashed var(--party-2);
+    background:
+        linear-gradient(color-mix(in srgb, var(--panel) 72%, transparent), color-mix(in srgb, var(--panel) 72%, transparent)),
+        var(--confetti) center / 300px 300px,
+        var(--panel);
+}
+
+/* konfety i v kartách a patičce – panel je přes ně z většiny neprůhledný, ať jde text číst */
+:root[data-style="party"] .settings-card,
+:root[data-style="party"] .film-mine,
+:root[data-style="party"] .up-next,
+:root[data-style="party"] .auth-form,
+:root[data-style="party"] .modal,
+:root[data-style="party"] .stats-panel {
+    background:
+        linear-gradient(color-mix(in srgb, var(--panel) 84%, transparent), color-mix(in srgb, var(--panel) 84%, transparent)),
+        var(--confetti) center / 340px 340px,
+        var(--panel);
+}
+
+:root[data-style="party"] .footer {
+    background:
+        linear-gradient(color-mix(in srgb, var(--bg-deep) 74%, transparent), color-mix(in srgb, var(--bg-deep) 74%, transparent)),
+        var(--confetti) center / 300px 300px,
+        var(--bg-deep);
+}
+
+:root[data-style="party"] .film-cast > :nth-child(odd) .film-actor__photo { rotate: -2deg; }
+:root[data-style="party"] .film-cast > :nth-child(even) .film-actor__photo { rotate: 2deg; }
+
+:root[data-style="party"] .level-card__badge { animation: party-wobble 3s ease-in-out infinite; }
+
+/* aktivní záložky */
+:root[data-style="party"] .nav__link--active,
+:root[data-style="party"] .kind-tab--active {
+    border-color: transparent;
+    border-radius: 12px;
+    background: var(--party-1);
+    color: var(--party-ink);
+    rotate: -2deg;
+}
+
+:root[data-style="party"] .kind-tab--active .kind-tab__count { color: inherit; }
+:root[data-style="party"] .kind-tabs { padding: 4px 2px; }
+:root[data-style="party"] .segmented__option--active,
+:root[data-style="party"] .segmented__option.is-checked,
+:root[data-style="party"] .tab--active { rotate: -2deg; }
+:root[data-style="party"] .counter__btn,
+:root[data-style="party"] .star-btn,
+:root[data-style="party"] .icon-btn { box-shadow: 0 3px 0 color-mix(in srgb, var(--border) 70%, #000); }
+:root[data-style="party"] .progress { height: 10px; }
+
+:root[data-style="party"] .footer {
+    border-top: 6px solid;
+    border-image: repeating-linear-gradient(90deg, var(--party-4) 0 26px, var(--party-5) 26px 52px, var(--party-6) 52px 78px, var(--party-1) 78px 104px, var(--party-2) 104px 130px, var(--party-3) 130px 156px) 6;
+}

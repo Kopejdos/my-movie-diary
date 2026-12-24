@@ -1,6 +1,6 @@
 // Nastavení vzhledu (V4.0) – uložené v prohlížeči, platí hned bez obnovení stránky.
-//   mode     light / dark / system (podle systému, mění se s ním)
-//   style    modern (výchozí) / paper (Paper classic – papírový deník)
+//   mode     dark (výchozí od V4.9) / light / system (podle systému, mění se s ním)
+//   style    modern (výchozí) / paper (style.css) / simple / theater / party (themes.css, V4.9)
 //   accent   collection (barva podle kolekce, dnešní chování) / brass / pink / blue / green / purple
 //   density  comfortable / compact (menší karty a řádky filmů)
 //   motion   system (podle systému) / reduce (bez animací)
@@ -14,7 +14,7 @@ const OLD_THEME_KEY = "mmd-theme";          // do V3.6 jen světlý / tmavý re�
 
 export const SETTING_OPTIONS = {
     mode: ["system", "light", "dark"],
-    style: ["modern", "paper"],
+    style: ["simple", "modern", "paper", "theater", "party"],
     accent: ["collection", "brass", "pink", "blue", "green", "purple"],
     density: ["comfortable", "compact"],
     motion: ["system", "reduce"],
@@ -22,7 +22,7 @@ export const SETTING_OPTIONS = {
 };
 
 export const DEFAULT_SETTINGS = {
-    mode: "system", style: "modern", accent: "collection", density: "comfortable", motion: "system", language: "auto",
+    mode: "dark", style: "modern", accent: "collection", density: "comfortable", motion: "system", language: "auto",
 };
 
 const listeners = new Set();

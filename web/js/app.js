@@ -133,11 +133,11 @@ function renderHeader() {
             h("nav", { class: `nav${user && profile?.is_admin ? " nav--admin" : ""}` },
                 canInstall()
                     ? h("button", {
-                        class: "nav__link nav__button nav__install", type: "button",
+                        class: "nav__link nav__button nav__install", type: "button", "aria-label": TEXTS.install,
                         onClick: async () => {
                             if (await promptInstall()) toast(TEXTS.installThanks);
                         },
-                    }, `⤓ ${TEXTS.install}`)
+                    }, "⤓", h("span", { class: "nav__install-text" }, ` ${TEXTS.install}`))
                     : null,
                 settingsButton(),
                 navLink("#/", TEXTS.navUniverses, path === "/" || path.startsWith("/collection/"), " nav__link--home"),

@@ -118,9 +118,10 @@ my-movie-diary/
     ├── manifest.webmanifest  PWA – název, ikony, režim na celou obrazovku
     ├── sw.js                 service worker – aktualizace a spuštění bez internetu
     ├── icons/                ikony aplikace (filmová klapka „MMD“)
-    ├── fonts/                písma Inter a Chakra Petch (woff2, latinka + latin-ext)
+    ├── fonts/                písma Inter, Chakra Petch, Oswald a Nunito (woff2; všechna OFL)
     ├── vendor/               knihovna supabase-js jako jeden soubor (verze v názvu)
-    ├── css/style.css
+    ├── css/style.css         základ, vzhledy Modern a Paper
+    ├── css/themes.css        vzhledy Simple, Theater a Party (V4.9)
     └── js/
         ├── app.js            start, hlavička, reakce na přihlášení
         ├── config.js         veřejné adresy a klíče, pravidla registrace
@@ -390,7 +391,7 @@ Nejdřív se uklidí a rozšíří to, co už na webu je (V3.0), a teprve podle 
 | 49 | V4.6 | Samostatné filmy a automatické řazení ✅ | film nemusí být v kolekci (schválený požadavek *No collection* – dnes jen v hledání – dostane stránku a je vidět všude); **nový film se sám zařadí** do kolekcí svého režiséra, herců a studia (režisér rovnou, herec a studio jako návrh pro agenty); typ kolekce **Actors**; první vlna samostatných filmů z požadavků |
 | 50 | V4.7 | Lepší hledání ✅ | **překlepy a podobné názvy** („Harry Poter“ → *Harry Potter*, „Možná jsi myslel…“) v prohlížeči; **hledání v popisech filmů** (fulltext na serveru, všechny jazyky) – najde slova, ne smysl |
 | 51 | V4.8 | Favorites a Naskoč zpět ✅ | ❤ **oblíbené filmy i kolekce** (vidět na veřejném profilu a u přátel); řada **Naskoč zpět** – filmy, které jsi dlouho neviděl, podle bodování (oblíbený film, oblíbená kolekce, kdy naposledy, kolikrát) |
-| 52 | V4.9 | Vzhledy | nové vzhledy **Simple**, **Theater** a **Party** (pořadí Simple, Modern, Paper, Theater, Party), každý ve světlé i tmavé verzi; jen barvy, písmo a ozdoby – rozložení a funkce beze změny; výchozí **Modern tmavý** |
+| 52 | V4.9 | Vzhledy ✅ | nové vzhledy **Simple**, **Theater** a **Party** (pořadí Simple, Modern, Paper, Theater, Party), každý ve světlé i tmavé verzi; jen barvy, písmo a ozdoby – rozložení a funkce beze změny; výchozí **Modern tmavý** |
 | 53 | V4.10 | Dýško | dobrovolný příspěvek na provoz přes externí odkaz (Ko-fi / Buy Me a Coffee / GitHub Sponsors) – **nic neodemyká**, žádné platby na webu, nikde se neukazuje, kdo přispěl |
 | 54 | V4.11 | Optimalizace před seriály | úklid a výkon s velkým katalogem (načítání, hledání, import), **katalog v mezipaměti prohlížeče** pro opakované návštěvy – připravit půdu pro kapitolu V5 (dřív V4.6) |
 | 55 | V4.12 | Wrapped | rok v kostce – **poprvé za rok 2027** (vydat nejpozději v prosinci 2027): první celý rok dat bude 2027; filmy „Seen before“ se nepočítají (dřív V4.5) |
@@ -607,7 +608,7 @@ před seriály.
   - Víc filmů nad hranicí → každý den se losuje, víc bodů = větší šance (střídá se). Tlačítko **Teď ne**
     schová film na 30 dní (uložené k účtu). Nevydané filmy ne.
 
-**V4.9 – Vzhledy**
+**V4.9 – Vzhledy** ✅ (hotovo, podrobnosti a odchylky od plánu ve *Fázi 52*)
 - Pořadí v Settings: **Simple, Modern, Paper, Theater, Party**. Nové tři – každý **světlý i tmavý**.
 - **Jen vzhled:** barvy, písmo, ozdoby, nanejvýš drobně jiné velikosti. Rozložení, tlačítka, kolekce,
   řazení a funkce beze změny (proměnné CSS nad stejnou stránkou, `data-style` jako dnes Paper).
@@ -2910,11 +2911,31 @@ testovacích seznamů byla vymyšlená.
   viděné filmy.
 - **Zásady soukromí** doplněné o oblíbené a opravené: přátelé vidí deník i u soukromého profilu (platí od V3.4.1).
 
+### Fáze 52 – Vzhledy ✅ (24. 12. 2026) – **V4.9**
+- **Tři nové vzhledy** v `web/css/themes.css`, vrstva nad `style.css` (`data-style`), každý světlý i tmavý:
+  - **Simple** – bílá, černá, systémové písmo, žádné stíny ani ozdoby.
+  - **Theater** – sametová hlavička s lemem, opona po stranách (od 1240 px), zlaté žárovky a drobné texty, hvězdy na
+    pozadí: v tmavém zlaté a krémové, ve světlém „tmavé hvězdy“ v barvách tmavé verze (nápad vlastníka).
+  - **Party** – šest střídajících se barev, nakřivo nalepené štítky, tlačítka a karty, padající konfety.
+- **Písma** Oswald (Theater) a Nunito (Party), latinka, latin-ext i cyrilice; stáhnou se jen se zapnutým vzhledem.
+- **Výchozí režim je tmavý** (`DEFAULT_SETTINGS.mode`, stejně i skript v `<head>` tří HTML stránek).
+- Ověřeno: `node --test`; v prohlížeči s podvrženou Supabase měřený kontrast a šířka šesti obrazovek ve všech
+  10 kombinacích (320 a 1280 px), hlavička na 320 px v pěti jazycích.
+
+#### Rozhodnutí ve fázi 52
+- **Samostatný soubor `themes.css`** – vzhledy se budou ladit podle zpětné vazby, základ zůstane beze změny.
+- **Proměnné vzhledů v `:where()`** – mají stejnou váhu jako výchozí barvy, takže pevná barva z nastavení vždy vyhraje.
+- **Hlavní tlačítko má vlastní proměnné** (`--btn`) – v tmavém Theateru je zvýrazněný text zlatý, tlačítko červené.
+- **Mosaz je skutečná barva**, ne „žádná změna“ – jinak by v Theateru byla červená.
+- **Náklony přes `rotate`, ne `transform`** – nehádají se s posuny při najetí. V dlouhém seznamu filmů se naklání jen
+  plakát, řádky zůstávají rovné, aby šly číst.
+- **Omezené animace** zastaví konfety i blikání hvězd, ozdoby zůstanou stát.
+- **Opravy čitelnosti i ve starých vzhledech:** tmavší mosaz, zelená a šedá ve světlém režimu, drobné texty v barvě
+  kolekce se ve světlém režimu ztmavují.
+- **Tlačítko Nainstalovat je na telefonu jen šipka** – hlavička se teď vejde i na 320 px.
+
 ## Drobnosti k dořešení
 - Prohlížeč může do pole *Nový e-mail* v Settings sám doplnit přezdívku, kterou se uživatel přihlašuje; pole má zůstat
   prázdné (24. 12. 2026, nespěchá).
-- Hlavička je na 320 px v češtině a němčině o 10–19 px širší než displej (tlačítko *Nainstalovat* + ikona požadavků),
-  stránka jde proto kousek posunout do strany. Agentům přetéká víc, mají navíc tlačítko *Admin*. Zjištěno 24. 12. 2026,
-  je to starší chyba.
 - Nausicaä se v TMDB může zobrazovat pod starým americkým názvem *Warriors of the Wind* – případně doplnit možnost přepsat zobrazovaný název (admin panel).
 - GitHub vypne plánované workflow (keep-alive) ve veřejném repozitáři po 60 dnech bez aktivity v repozitáři – přijde e-mail, zapne se jedním kliknutím.

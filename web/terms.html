@@ -17,7 +17,7 @@
         try {
             const s = JSON.parse(localStorage.getItem("mmd-settings") || "{}");
             const old = localStorage.getItem("mmd-theme");
-            const mode = s.mode || old || "system";
+            const mode = s.mode || old || "dark";
             const root = document.documentElement;
             root.dataset.theme = mode === "light" || mode === "dark" ? mode
                 : (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
@@ -28,6 +28,7 @@
         } catch { }
     </script>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/themes.css">
     <!-- Podmínky používání a pravidla komunity (V2.2) – odkaz je i v nastavení Google přihlášení -->
 </head>
 <body>

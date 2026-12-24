@@ -22,7 +22,7 @@ Jeden soubor: `node --test tests/levels.test.mjs`.
 | `achievements.test.mjs` | XP za nové filmy, opakování a dokončené kolekce; Auteur (kolekce režisérů, V4.3.5); *Seen before* se nepočítá do času ani Marathonu; datum odemčení |
 | `search.test.mjs` | normalizace textu (diakritika, apostrofy, `&`, cyrilice), pořadí výsledků, „spiderman“ = „Spider-Man“, hledání podle roku i podle anglického názvu přeloženého filmu; od V4.7 překlepy, krátká slova a úryvek popisu |
 | `soon-filter.test.mjs` | hledání a filtr na stránce Coming soon (V4.4.5): text v názvu, roku i kolekci, „spiderman“, druh a žánr na téže kolekci, jen watchlist, počty u záložek a žánrů |
-| `settings.test.mjs` | nastavení vzhledu (V4.0): výchozí hodnoty, neplatné volby se ignorují, zápis na `<html>` |
+| `settings.test.mjs` | nastavení vzhledu (V4.0): výchozí hodnoty, pořadí vzhledů (V4.9), neplatné volby se ignorují, zápis na `<html>` |
 | `texts.test.mjs` | jazyky (V4.2): každý slovník má všechny texty mimo admin, žádné navíc, stejné `{0}` jako angličtina a tvary podle počtu (1 / 2 / 5 / 21…) |
 | `catalog-i18n.test.mjs` | přeložená data katalogu (V4.2.2): soubory `catalog.<jazyk>.json` mají správný tvar, žádné prázdné texty a stejné kolekce ve všech jazycích |
 | `add-pack.test.mjs` | balíček kolekcí do seedu (V4.3.2): nové kolekce na konec, úpravy existujících, `addFilms` – filmy na konec existující kolekce (V4.4.5), od V4.4.6 do své skupiny podle roku (`insertAfter`), `fix` – doplnění ID filmu v TMDB a přejmenování ve všech kolekcích, ostatní řádky beze změny, opakované spuštění nic nepřidá, CRLF; platnost balíčků V4.3.2, V4.3.5 (režiséři po desetiletích, cesty s poznámkami, 98 vítězů Oscara) V4.3.6 (bez kolekcí, které už v katalogu jsou) V4.3.7 (nové kategorie, Ghibli + Anime), V4.3.8 (jen existující kategorie) V4.4.1 (28 kolekcí, režiséři po desetiletích, úpravy jen typu a popisu) V4.4.2 (16 režisérů – desetiletí sedí s rokem, 6 výběrů, Neon) V4.4.3 (AFI 100 se štítky pořadí, 70 mezinárodních vítězů se zemí) V4.4.4 (10 zemí a 40 režisérů po desetiletích) V4.4.5 (jen `addFilms`, filmy od 2026) a V4.4.6 (opravy bez duplicit, filmy Bud Spencera a Terence Hilla ve svých skupinách, série Short Circuit); další cíl katalogu (2 000, pak po 500) |
@@ -41,6 +41,7 @@ Jeden soubor: `node --test tests/levels.test.mjs`.
 | `email-change.test.mjs` | změna e-mailu (V4.4.6.3): ověření hesla, první heslo u účtu z Googlu, opakovaná žádost, kódy chyb, čekající adresa, návrat z odkazu |
 | `email-templates.test.mjs` | šablony e-mailů a předměty v `supabase/templates/` (V4.4.6.2): pět jazyků, nic nezůstalo anglicky, neznámý jazyk = angličtina, oslovení s nickem i bez něj, předmět do 255 znaků; oznámení na starou adresu neprozradí novou (V4.4.6.3) |
 | `theme.test.mjs` | každá barva kolekce ze `supabase/seed/universes.json` dá tlačítko s kontrastem aspoň 4,5 : 1 (WCAG AA) |
+| `styles.test.mjs` | vzhledy (V4.9): kontrast textu a tlačítek aspoň 4,5 : 1 pro 5 vzhledů × světlý / tmavý × 6 barev; hodnoty čte přímo z CSS |
 
 ## Pomocné soubory
 

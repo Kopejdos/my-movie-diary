@@ -10,7 +10,7 @@
 // • Supabase (data, přihlášení) a obrázky TMDB: prohlížeč sám (bez SW).
 // =====================================================================
 
-const VERSION = "mmd-v48";       // V4.8: oblíbené, Naskoč zpět; od V3.1.5 síť první i pro JS a CSS
+const VERSION = "mmd-v49";       // V4.9: vzhledy (themes.css); od V3.1.5 síť první i pro JS a CSS
 const CACHE = `${VERSION}-app`;
 
 // Uloží se při instalaci, aby aplikace šla otevřít i offline
@@ -21,6 +21,7 @@ const SHELL = [
     "terms.html",
     "manifest.webmanifest",
     "css/style.css",
+    "css/themes.css",
     "vendor/supabase-lite-2.119.0.min.js",
     "fonts/inter-latin-wght-normal.woff2",
     "fonts/chakra-petch-latin-600-normal.woff2",

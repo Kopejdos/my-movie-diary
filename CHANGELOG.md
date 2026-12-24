@@ -3,6 +3,12 @@
 All notable changes to My Movie Diary. Versions follow **V<major>.<minor>.<patch>** –
 see [docs/decisions.md](docs/decisions.md#verzování) for the rules.
 
+## V4.9 – December 2026
+- Three new looks in Settings → Style: **Simple** (black, white and nothing else), **Theater** (velvet curtains, gold and stars) and **Party** (confetti, stickers and crooked buttons) – each in light and dark
+- Dark mode is now the default. If you never changed your appearance settings, the app may switch to dark – pick *Light* or *System* in ⚙ to change it back
+- *Brass* is now really brass in every look
+- Better readable small texts in light mode, and the header fits the narrowest phones
+
 ## V4.8 – December 2026
 - Favorites: tap ♡ on a movie or a collection. Your favorites have their own tab on your profile; friends can see them, and everyone can if your profile is public
 - Comparing with a friend shows the favorites you share

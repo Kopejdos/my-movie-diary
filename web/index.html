@@ -4,8 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="Track every movie collection you love – MCU, Star Wars, Disney, Pixar, Studio Ghibli and more.">
-    <meta name="theme-color" content="#12161c" media="(prefers-color-scheme: dark)">
-    <meta name="theme-color" content="#f1ebe0" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#12161c">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -29,7 +28,7 @@
         try {
             const s = JSON.parse(localStorage.getItem("mmd-settings") || "{}");
             const old = localStorage.getItem("mmd-theme");
-            const mode = s.mode || old || "system";
+            const mode = s.mode || old || "dark";
             const root = document.documentElement;
             root.dataset.theme = mode === "light" || mode === "dark" ? mode
                 : (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
@@ -40,6 +39,7 @@
         } catch { }
     </script>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/themes.css">
     <!-- Moduly potřebné hned při startu se stahují najednou (jinak by je prohlížeč objevoval
          postupně). Ostatní obrazovky (admin, hledání, statistiky, profil…) se načtou až při
          prvním otevření – app.js je importuje dynamicky (V2.1.1). -->

@@ -52,6 +52,8 @@ jobs:
             --minify --charset=utf8 --outdir=web --outbase=web --allow-overwrite --log-level=warning
           npx --yes esbuild@0.24.0 web/css/style.css \
             --minify --charset=utf8 --outfile=web/css/style.css --allow-overwrite --log-level=warning
+          npx --yes esbuild@0.24.0 web/css/themes.css \
+            --minify --charset=utf8 --outfile=web/css/themes.css --allow-overwrite --log-level=warning
 
       - name: Configure Pages
         uses: actions/configure-pages@v6

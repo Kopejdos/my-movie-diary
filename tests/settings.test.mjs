@@ -34,3 +34,20 @@ test("neplatná volba se ignoruje", () => {
     setSetting("nesmysl", "x");
     assert.deepEqual(getSettings(), before);
 });
+
+// ---------------------------------------------------------------------
+// V4.9 – pět vzhledů, výchozí tmavý režim
+// ---------------------------------------------------------------------
+test("vzhledů je pět a jdou v domluveném pořadí", () => {
+    assert.deepEqual(SETTING_OPTIONS.style, ["simple", "modern", "paper", "theater", "party"]);
+});
+
+test("výchozí je Modern v tmavém režimu", () => {
+    assert.equal(DEFAULT_SETTINGS.style, "modern");
+    assert.equal(DEFAULT_SETTINGS.mode, "dark");
+});
+
+test("každý vzhled má název v překladech", async () => {
+    const { default: en } = await import(web("i18n/en.js")).then((m) => ({ default: m.default ?? Object.values(m)[0] }));
+    for (const style of SETTING_OPTIONS.style) assert.ok(en[`settingsStyle_${style}`], style);
+});

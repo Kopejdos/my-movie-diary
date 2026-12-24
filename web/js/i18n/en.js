@@ -30,8 +30,11 @@ export default {
     settingsMode_light: "Light",
     settingsMode_dark: "Dark",
     settingsStyle: "Style",
+    settingsStyle_simple: "Simple",
     settingsStyle_modern: "Modern",
     settingsStyle_paper: "Paper classic",
+    settingsStyle_theater: "Theater",
+    settingsStyle_party: "Party",
     settingsAccent: "Color",
     settingsAccentHint: "Collection colors change the app's color on every collection page; a fixed color keeps one color everywhere.",
     settingsAccent_collection: "Collection colors",
@@ -715,7 +718,7 @@ export default {
     aboutDataText: "Your diary is private by default. We store only what the app needs to work, never sell it, and you can have your account deleted at any time.",
     aboutReadPrivacy: "Read the Privacy Policy →",
     aboutCreditsTitle: "Credits",
-    aboutCreditsText: "Movie titles, posters and backdrops come from TMDB. Fonts: Inter and Chakra Petch.",
+    aboutCreditsText: "Movie titles, posters and backdrops come from TMDB. Fonts: Inter, Chakra Petch, Oswald and Nunito.",
     aboutChangelog: "What's new",
 
     // Souhlas s podmínkami (registrace, Google)

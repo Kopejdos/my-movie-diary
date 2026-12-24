@@ -28,8 +28,11 @@ export default {
     settingsMode_light: "Světlý",
     settingsMode_dark: "Tmavý",
     settingsStyle: "Styl",
+    settingsStyle_simple: "Jednoduchý",
     settingsStyle_modern: "Moderní",
     settingsStyle_paper: "Papírový deník",
+    settingsStyle_theater: "Kino",
+    settingsStyle_party: "Párty",
     settingsAccent: "Barva",
     settingsAccentHint: "Barvy kolekcí přebarví aplikaci na stránce každé kolekce; pevná barva drží všude jednu.",
     settingsAccent_collection: "Barvy kolekcí",
@@ -503,7 +506,7 @@ export default {
     aboutDataText: "Tvůj deník je ve výchozím stavu soukromý. Ukládáme jen to, co aplikace potřebuje, nikdy nic neprodáváme a účet si můžeš kdykoli smazat.",
     aboutReadPrivacy: "Přečíst zásady ochrany soukromí →",
     aboutCreditsTitle: "Poděkování",
-    aboutCreditsText: "Názvy filmů, plakáty a obrázky pocházejí z TMDB. Písma: Inter a Chakra Petch.",
+    aboutCreditsText: "Názvy filmů, plakáty a obrázky pocházejí z TMDB. Písma: Inter, Chakra Petch, Oswald a Nunito.",
     aboutChangelog: "Co je nového",
 
     // Souhlas s podmínkami

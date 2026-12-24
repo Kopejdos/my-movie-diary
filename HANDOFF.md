@@ -23,7 +23,7 @@ filmy, úrovně a achievementy, pět jazyků a admin panel pro tým agentů.
   `tmdb`, `admin`, `requests`, `account`, `login`), data o filmech z TMDB přes Edge Function.
 - **Velikost:** 428 kolekcí, ~4 160 různých filmů v kolekcích + filmy mimo kolekce z požadavků.
 
-## Aktuální verze: V4.8 (hotová, čeká na vydání podle `docs/setup.md`, krok 39)
+## Aktuální verze: V4.9 (hotová, čeká na vydání podle `docs/setup.md`, krok 40)
 
 Poslední hotové věci:
 - **V4.4.6** – okno s detailem filmu (klik na plakát / název: popis, kolekce, trailer na YouTube, TMDB),
@@ -44,20 +44,21 @@ Poslední hotové věci:
   od začátku slov.
 - **V4.8** – oblíbené filmy a kolekce (`web/js/favorites.js`, stránka `#/favorites`, funkce `user_favorites`) a řada
   Naskoč zpět na přehledu (bodování `web/js/jump-back.js`).
+- **V4.9** – vzhledy Simple, Theater a Party (`web/css/themes.css`), výchozí tmavý režim, test kontrastu
+  `tests/styles.test.mjs`. Vlastník chce vzhledy ještě ladit, až je uvidí na webu.
 
 Tým: vlastník (balíčky, import, migrace, nasazení) + agent, který přidává kolekce režisérů a filmy přes
 admin panel. Změny z admin panelu se při dalším importu propíšou do seedu (`scripts/sync-seed.sh`).
 
-## Další krok: V4.9 – Vzhledy
+## Další krok: doladění vzhledů podle zpětné vazby, pak V4.10 – Dýško
 
 Podrobný plán je v `docs/decisions.md`, oddíl **„V4.4.6.2–V5.0 – stránka filmu, samostatné filmy, hledání,
 oblíbené, vzhledy, nové jméno“**. Před programováním navrhnout postup a počkat na schválení vlastníka.
 
-## Plán od V4.9
+## Plán od V4.10
 
 | Verze | Obsah |
 |---|---|
-| V4.9 | Vzhledy Simple / Theater / Party (+ Modern, Paper), každý světlý i tmavý, jen vizuálně; výchozí Modern tmavý; automatické kontroly kontrastu |
 | V4.10 | Dýško – externí odkaz (Ko-fi / Buy Me a Coffee / GitHub Sponsors), nic neodemyká, žádné platby na webu |
 | V4.11 | Optimalizace před seriály – výkon s velkým katalogem, katalog v mezipaměti prohlížeče |
 | V4.12 | Wrapped – poprvé za rok 2027, vydat nejpozději v prosinci 2027 |
@@ -92,6 +93,6 @@ filmy, kolekce podle herců, časem seriály a knihy.
 ## Jak začít v Claude Code
 
 1. Přečti `CLAUDE.md`, tenhle soubor a v `docs/decisions.md` oddíly *Plán fází* a *V4.4.6.2–V5.0*.
-2. Spusť `node --test` – výchozí stav musí projít (V4.8: 206 testů, 0 chyb).
-3. U V4.9 shrň, jak ji chápeš, navrhni datový model a pořadí kroků
+2. Spusť `node --test` – výchozí stav musí projít (V4.9: 221 testů, 0 chyb).
+3. U V4.10 shrň, jak ji chápeš, navrhni datový model a pořadí kroků
    a počkej na schválení vlastníka.
